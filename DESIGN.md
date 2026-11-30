@@ -95,6 +95,8 @@ Cada estado tiene su token de rol. Los rellenos llevan texto `--color-sobre-acci
 
 Big Shoulders va siempre en mayúsculas y **nunca por debajo de 24 px** ni en párrafos (brandboard §4).
 
+**Las fuentes van autoalojadas**, nunca desde Google Fonts ni otro CDN: el brand board y la herramienta no dependen de servicios externos para verse bien con la conectividad del evento. Los archivos `.woff2` (subsets latin y latin-ext) y sus licencias SIL OFL 1.1 viven en `docs/diseno/fonts/`; la app usa una copia en `public/fonts/` y declara los `@font-face` en el archivo de tokens. Sora es variable: un solo archivo cubre los pesos 400 y 600.
+
 | Nivel | Fuente · tamaño / alto de línea · peso | Uso |
 | --- | --- | --- |
 | `--texto-cifra` | Display · 64 / 0.85 · 900 (44 en celular) | Números del Indicador del tablero |
@@ -159,11 +161,11 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 
 - Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar avance», «Asignar», «Entendido»).
 - Un solo botón primario por pantalla, y cuenta como el bloque morado de esa pantalla (principio 2).
-- Deshabilitado: usa `aria-disabled="true"`, sigue siendo enfocable y muestra el motivo en texto cerca, asociado con `aria-describedby` («Faltan 3 pasos por marcar», R11; H-12).
+- Deshabilitado: usa `aria-disabled="true"`, sigue siendo enfocable y muestra el motivo en texto cerca, asociado con `aria-describedby` («Faltan 3 pasos por marcar», R11.1; H-12).
 
 ### 7.2 Campo de formulario
 
-- Etiqueta arriba, en `--texto-kicker` y `--color-accion`; si es opcional lo dice: «Observaciones · opcional» (R13).
+- Etiqueta arriba, en `--texto-kicker` y `--color-accion`; si es opcional lo dice: «Observaciones · opcional» (R13.1).
 - Campo con fondo `--color-superficie`, borde 2 px `--color-borde-control`, texto `--texto-base` (16 px), alto mínimo `--alto-tactil`. El área de observaciones mide al menos 96 px.
 - Texto de ejemplo (`placeholder`) en `--color-texto-suave` con opacidad 1 (8.18:1); el color por defecto del navegador da 4.3:1 y no cumple.
 - Ayuda debajo en `--texto-meta` y `--color-texto-suave` («Las ven todos los responsables de la tarea»).
@@ -276,16 +278,16 @@ En el formulario de tarea del administrador.
 - Lista de pasos numerados («01», «02»…, numeral en `--texto-tarea` y `--color-accion`), cada uno con un campo de texto de una línea en `--texto-base`.
 - Cada paso tiene un botón «Quitar» con icono ×, área de 44 × 44 px y nombre accesible con su número: `aria-label="Quitar paso 3"`.
 - Debajo, botón secundario «Agregar paso». El foco pasa al campo del paso nuevo.
-- Se exige al menos un paso (R6, S-02): con un solo paso, «Quitar» queda deshabilitado con su motivo («La tarea necesita al menos un paso»); al guardar sin pasos, error en `--color-vencida` bajo la lista.
+- Se exige al menos un paso (R6.2, S-02): con un solo paso, «Quitar» queda deshabilitado con su motivo («La tarea necesita al menos un paso»); al guardar sin pasos, error en `--color-vencida` bajo la lista.
 
 ### 7.13 Selector de responsables
 
 En el formulario de tarea del administrador.
 
 - Campo de búsqueda por nombre y, debajo, la lista de estudiantes con la misma casilla del Ítem de checklist (§7.5): nombre en `--texto-base`, correo en `--texto-meta`. Fila completa tocable, alto mínimo 52 px.
-- Solo aparecen estudiantes con cuenta activa (R7, R24); nunca administradores.
+- Solo aparecen estudiantes con cuenta activa (R7.1, R24.1); nunca administradores.
 - Los elegidos se muestran arriba como chips (radio 0, borde 2 px `--color-borde`, Sora 600 de 13 px, alto 44 px) con su × para quitarlos.
-- Se puede guardar sin responsables; la ayuda lo dice: «Sin responsables, la tarea queda No asignada» (R6, R9).
+- Se puede guardar sin responsables; la ayuda lo dice: «Sin responsables, la tarea queda No asignada» (R6.3, R9).
 
 ### 7.14 Fila de estudiante
 

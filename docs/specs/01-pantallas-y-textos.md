@@ -1,0 +1,329 @@
+# Spec 01 · Pantallas y textos
+
+**Versión:** 1.0 · **Fecha:** 30 de noviembre de 2026
+**Cubre:** todas las épicas. Esta spec es la **fuente de todos los textos** de la interfaz (DESIGN.md §9). El código los copia tal cual en `src/ui/copy/`; si un texto falta aquí, se agrega aquí primero.
+
+Convenciones:
+
+- Tono directo y en «tú» (brandboard §11, H-26). Verbos claros en los botones.
+- Los componentes y tokens se citan por su nombre de DESIGN.md; esta spec no repite valores.
+- `{llaves}` = dato variable. Las comillas «» alrededor de `{titulo}` son parte del texto.
+- Los textos en Big Shoulders (`--fuente-display`) se escriben aquí en tipo oración; el CSS los pasa a mayúsculas.
+- Horas en 24 h `hh:mm`. Fechas en palabras según spec 00 §2.1.
+
+## 1. Rutas y guards
+
+| Ruta | Perfil | Pantalla | Guard |
+| --- | --- | --- | --- |
+| `/` | Cualquiera | Redirige: sin sesión → `/ingresar`; administrador → `/tablero`; estudiante → `/mis-tareas`. | — |
+| `/ingresar` | Sin sesión | Inicio de sesión | Con sesión → redirige como `/`. |
+| `/recuperar` | Sin sesión | Pedir enlace de recuperación | — |
+| `/restablecer` | Desde el enlace del correo | Nueva contraseña | Sin token de recuperación → `/ingresar`. |
+| `/cuenta` | Cualquiera con sesión | Cambiar contraseña | Sesión |
+| `/mis-tareas` | Estudiante | Mis tareas (+ Novedades, Campana, Panel de avisos) | Estudiante |
+| `/tareas/:id` | Estudiante responsable o administrador | Detalle de tarea (el estudiante ejecuta; el administrador solo ve) | Sesión. Si RLS no devuelve la tarea → pantalla «No encontrada». |
+| `/tablero` | Administrador | Tablero de cumplimiento | Administrador |
+| `/tareas/nueva` | Administrador | Formulario de tarea (crear) | Administrador |
+| `/tareas/:id/editar` | Administrador | Formulario de tarea (editar / reagendar) | Administrador |
+| `/estudiantes` | Administrador | Gestión de estudiantes | Administrador |
+| `/estudiantes/nuevo` | Administrador | Formulario de estudiante (crear) | Administrador |
+| `/estudiantes/:id/editar` | Administrador | Formulario de estudiante (editar) | Administrador |
+| `*` | — | No encontrada | — |
+
+Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mensaje.
+
+## 2. Marco común
+
+**Encabezado** (todas las pantallas con sesión):
+
+| Elemento | Texto |
+| --- | --- |
+| Marca (enlace a `/`) | «Staff · Interact2Hack» |
+| Navegación del administrador | «Tablero» · «Estudiantes» · «Mi cuenta» · «Salir» |
+| Navegación del estudiante | «Mis tareas» · «Mi cuenta» · «Salir» + Campana (DESIGN.md §7.9) |
+| Nombre accesible de la Campana | «Avisos, {n} sin leer» · con 0: «Avisos» |
+| Enlace para saltar al contenido | «Saltar al contenido» |
+
+En celular, la navegación cabe en una fila; la Campana queda arriba a la derecha (DESIGN.md §6).
+
+**Errores genéricos:**
+
+| Clave | Texto |
+| --- | --- |
+| `error.red` | «No hay conexión. Revisa tu internet e inténtalo otra vez.» |
+| `error.desconocido` | «Algo salió mal. Inténtalo otra vez.» |
+| `error.sesion_vencida` | «Tu sesión terminó. Vuelve a ingresar.» |
+| `accion.reintentar` | «Reintentar» |
+| `estado.cargando` (nombre accesible del esqueleto) | «Cargando» |
+
+**No encontrada:** título «No encontramos esta página», texto «Puede que la tarea se haya archivado o que no sea tuya.», enlace «Volver al inicio».
+
+## 3. Acceso (E1)
+
+### 3.1 `/ingresar`
+
+| Clave | Texto |
+| --- | --- |
+| Título (`--texto-pantalla`) | «Ingresar» |
+| Subtítulo | «Organización del staff del Interact2Hack» |
+| Campo correo | «Correo» |
+| Campo contraseña | «Contraseña» |
+| Botón primario | «Ingresar» |
+| Enlace | «Olvidé mi contraseña» |
+| Error: credenciales | «El correo o la contraseña no coinciden.» |
+| Error: cuenta deshabilitada (R24.1) | «Tu cuenta está deshabilitada. Habla con un administrador del staff.» |
+| Error: campo vacío | «Escribe tu correo.» · «Escribe tu contraseña.» |
+| Nota bajo el botón (R3.1) | «No hay registro: tu cuenta la crea un administrador.» |
+
+### 3.2 `/recuperar` (R5.2)
+
+| Clave | Texto |
+| --- | --- |
+| Título | «Recuperar contraseña» |
+| Texto | «Te enviaremos un enlace a tu correo para que pongas una contraseña nueva.» |
+| Campo | «Correo» |
+| Botón primario | «Enviar enlace» |
+| Aviso de éxito (tipo «hecho») | Título «Revisa tu correo» · texto «Si {correo} tiene una cuenta, te llegará un enlace en unos minutos.» |
+| Enlace | «Volver a ingresar» |
+
+El mensaje de éxito es el mismo exista o no la cuenta, para no revelar qué correos están registrados.
+
+### 3.3 `/restablecer`
+
+| Clave | Texto |
+| --- | --- |
+| Título | «Nueva contraseña» |
+| Campos | «Contraseña nueva» · «Repite la contraseña» |
+| Ayuda | «Mínimo 8 caracteres.» |
+| Botón primario | «Guardar contraseña» |
+| Error: cortas | «La contraseña necesita al menos 8 caracteres.» |
+| Error: no coinciden | «Las contraseñas no coinciden.» |
+| Error: enlace vencido | «El enlace ya no sirve. Pide uno nuevo.» + enlace «Pedir otro enlace» |
+| Éxito | Redirige a `/` con Aviso «hecho»: «Listo, ya tienes tu contraseña nueva.» |
+
+### 3.4 `/cuenta` (R5.1)
+
+| Clave | Texto |
+| --- | --- |
+| Título | «Mi cuenta» |
+| Datos (solo lectura, R4.4) | «{nombre}» · «{correo}» · «{telefono}» |
+| Nota (solo estudiante, R4.4) | «Si tus datos están mal, pídele a un administrador que los corrija.» |
+| Sección | «Cambiar contraseña» |
+| Campos | «Contraseña actual» · «Contraseña nueva» · «Repite la contraseña» |
+| Botón primario | «Cambiar contraseña» |
+| Error: actual incorrecta | «Tu contraseña actual no coincide.» |
+| Éxito | Aviso «hecho»: «Cambiaste tu contraseña.» |
+
+## 4. Estudiante (E3, E5)
+
+### 4.1 `/mis-tareas` (R18)
+
+- Título (`--texto-pantalla`): «Mis tareas».
+- Arriba: Tarjeta de Novedades (§4.4), si hay novedades.
+- Grupos en el orden de R19.3, solo los que tienen tareas. Título de grupo (`--texto-kicker`): «Vencidas · {n}», «En ejecución · {n}», «Pendientes · {n}», «Completadas · {n}». (Un estudiante no tiene tareas No asignadas: si es responsable, la tarea tiene al menos uno.)
+- Cada tarea es una Franja de tarea (DESIGN.md §7.4).
+
+**Franja en la lista del estudiante:**
+
+| Línea | Contenido |
+| --- | --- |
+| Insignias | Insignia de estado + «Próxima:» «{n} min» si aplica (R16.3) |
+| Título | «{titulo}» |
+| Meta | «{lugar}» · responsables separados por coma (R18.4). En Completada: «Confirmó {nombre} · {hh:mm}» en lugar de los responsables (R11.4). |
+| Vencimiento | Izquierda: fecha en palabras. Derecha: «{hh:mm}». |
+
+**Vacío:** «No tienes tareas asignadas. Cuando un administrador te asigne una, aparecerá aquí.» (DESIGN.md §7.15)
+
+### 4.2 Insignia de estado
+
+| Estado | Texto |
+| --- | --- |
+| No asignada | «No asignada» |
+| Pendiente | «Pendiente» |
+| En ejecución | «En ejecución» |
+| Completada | «Completada» |
+| Vencida | «Vencida» |
+| Marca próxima a vencer | «Próxima:» + «{n} min» (dos partes; DESIGN.md §7.3) |
+
+### 4.3 `/tareas/:id` · Detalle de tarea, vista del estudiante (R10–R15)
+
+**Encabezado:** insignias, título «{titulo}», y debajo «{lugar}», «{fecha en palabras} · {hh:mm}» y «Responsables: {nombres}». Enlace de regreso: «‹ Mis tareas».
+
+**Checklist:**
+
+| Clave | Texto |
+| --- | --- |
+| Avance | «{marcados} de {total} pasos» |
+| Numeral | «01», «02»… |
+| Nombre accesible de la casilla | «Paso {n}: {texto}» |
+
+**Observaciones (R13):** etiqueta «Observaciones · opcional», ayuda «Las ven todos los responsables de la tarea.», placeholder «Escribe algo que deba saber el resto del staff».
+
+**Barra inferior fija (DESIGN.md §7.6):**
+
+| Situación | Ayuda | Botón |
+| --- | --- | --- |
+| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar avance» |
+| Todos los pasos marcados | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar avance» |
+| Completada (solo lectura) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» | Sin botón |
+| Vencida con pasos pendientes (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | Primario «Guardar avance» |
+
+**Diálogo de confirmación (R12.2, R11, D-15):**
+
+| Clave | Texto |
+| --- | --- |
+| Título | «¿Confirmar la ejecución?» |
+| Texto (varios responsables) | «Se marcará como completada para {nombre1} y {nombre2}. Quedará registrada a tu nombre.» |
+| Texto (un responsable) | «Se marcará como completada. Quedará registrada a tu nombre.» |
+| Botón primario | «Confirmar ejecución» |
+| Botón secundario | «Aún no» |
+
+«Aún no» guarda el avance sin confirmar (ya se guardó al tocar «Guardar avance») y cierra el diálogo. Lista de nombres: «A», «A y B», «A, B y C».
+
+**Resultados:**
+
+| Clave | Texto |
+| --- | --- |
+| Guardado (Aviso «hecho») | Título «Avance guardado» · texto «{marcados} de {total} pasos · {hh:mm}» |
+| Confirmada (Aviso «hecho», D-15) | Título «Completaste la tarea» · texto «Completaste «{titulo}» · {hh:mm}» |
+| Error al guardar (Aviso rojo, `role="alert"`) | Título «No se pudo guardar tu avance» · texto «Tus pasos marcados siguen aquí.» · botón «Reintentar» |
+| Error: pasos incompletos (RPC `pasos_incompletos`) | «Faltan {n} pasos por marcar. Alguien pudo desmarcar uno; revisa la lista.» (con 1: «Falta 1 paso por marcar. Alguien pudo desmarcarlo; revisa la lista.») |
+| Error: ya confirmada (`ya_confirmada`) | «{nombre} ya confirmó esta tarea a las {hh:mm}.» |
+| Error: archivada (`tarea_archivada`) | «Esta tarea se archivó y ya no se puede modificar.» |
+| Botón deshabilitado: motivo (D-14) | «Faltan {n} pasos por marcar» (con 1: «Falta 1 paso por marcar») |
+
+### 4.4 Tarjeta de Novedades (R25, DESIGN.md §7.8)
+
+| Clave | Texto |
+| --- | --- |
+| Rótulo | «Novedades» |
+| Titular | «{total} novedad» / «{total} novedades» |
+| Línea: asignadas | «1 tarea nueva» / «{n} tareas nuevas» |
+| Línea: completada por otro | «1 completada por {nombre}» / «{n} completadas por otras personas» (si son de distintas personas) / «{n} completadas por {nombre}» (si es la misma) |
+| Línea: vencidas | «1 venció» / «{n} vencieron» |
+| Línea: hora o lugar | «1 cambió de hora o lugar» / «{n} cambiaron de hora o lugar» |
+| Línea: retirado o archivada | «1 ya no es tuya» / «{n} ya no son tuyas» |
+| Botón (variante «Sobre morado») | «Entendido» |
+
+Solo aparecen las líneas con al menos uno (DESIGN.md §7.8).
+
+### 4.5 Campana y Panel de avisos (R26, DESIGN.md §7.9 y §7.10)
+
+| Clave | Texto |
+| --- | --- |
+| Título del panel | «Avisos» |
+| Botón cerrar (nombre accesible) | «Cerrar avisos» |
+| Hora de cada aviso | «{fecha en palabras del aviso} · {hh:mm}» (p. ej. «Hoy · 09:42», «Ayer · 18:10») |
+| Vacío | «Todavía no tienes avisos.» |
+| Contador | «{n}»; más de 9: «9+»; con 0 no se muestra |
+
+### 4.6 Textos del Aviso por tipo (DESIGN.md §7.7)
+
+Cada aviso tiene título (`--texto-aviso`) y texto (`--texto-meta`). Los datos salen de `avisos.datos` (spec 00 §3.1).
+
+| Tipo | Título | Texto |
+| --- | --- | --- |
+| `asignada` | «Nueva tarea para ti» | ««{titulo}» · {lugar} · {fecha en palabras} {hh:mm}» |
+| `proxima` | «Próxima a vencer» | ««{titulo}» vence en {n} min · faltan {p} pasos» (con 0 pasos pendientes: ««{titulo}» vence en {n} min · ya puedes confirmarla») |
+| `vencida` | «Tarea vencida» | ««{titulo}» venció a las {hh:mm}. Todavía puedes completarla.» |
+| `cambio_hora_lugar` (hora) | «Cambió la hora» | ««{titulo}» ahora vence {fecha en palabras en minúscula} a las {hh:mm}» |
+| `cambio_hora_lugar` (lugar) | «Cambió el lugar» | ««{titulo}» ahora es en {lugar}» |
+| `cambio_hora_lugar` (ambos) | «Cambió la hora y el lugar» | ««{titulo}» ahora vence {fecha} a las {hh:mm} en {lugar}» |
+| `retirado` | «Ya no es tuya» | «Te retiraron de «{titulo}»» |
+| `archivada` | «Ya no es tuya» | «Se archivó «{titulo}»» |
+| `completada_por_otro` | «Completada por otra persona» | «{nombre} completó «{titulo}» · {hh:mm}» |
+| hecho (local, no se guarda) | «Completaste la tarea» | «Completaste «{titulo}» · {hh:mm}» |
+
+Colores e iconos por tipo: DESIGN.md §7.7 (el `archivada` usa los mismos que `retirado`).
+
+## 5. Administrador (E1, E2, E4)
+
+### 5.1 `/tablero` (R19–R22)
+
+- Título: «Tablero». Botón primario arriba a la derecha: «Crear tarea» (el bloque morado de la pantalla).
+- Indicador del tablero (DESIGN.md §7.11), en el orden de R19.3: «Vencidas», «En ejecución», «Pendientes», «No asignadas», «Completadas», cada una con su número.
+- Grupos con título «Vencidas · {n}», «En ejecución · {n}», «Pendientes · {n}», «No asignadas · {n}», «Completadas · {n}». Un grupo vacío no se muestra (DESIGN.md §7.15).
+
+**Franja en el tablero (R21):**
+
+| Línea | Contenido |
+| --- | --- |
+| Insignias | Insignia de estado + «Próxima:» «{n} min» si aplica (R16.2) |
+| Título | «{titulo}» |
+| Meta | «{lugar}» · responsables, o «Sin responsables» si no tiene |
+| Vencimiento | Izquierda: «{fecha en palabras} ({marcados} de {total})». Derecha: «{hh:mm}». |
+
+**Vacío (sin tareas):** título «Todavía no hay tareas», texto «Crea la primera y asígnala a tu staff.», botón «Crear tarea».
+
+### 5.2 `/tareas/:id` · Detalle de tarea, vista del administrador (R19.4)
+
+Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitadas sin motivo (no es su tarea), observaciones como texto, sin barra inferior. Enlace de regreso «‹ Tablero».
+
+| Clave | Texto |
+| --- | --- |
+| Sin observaciones | «Sin observaciones.» |
+| Confirmación (R11.4) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» |
+| Responsable dado de baja que confirmó (R24.4) | «Confirmó {nombre} (cuenta deshabilitada) el {fecha} a las {hh:mm}.» |
+| Acciones | Secundario «Editar» · Peligro «Archivar» |
+| Diálogo archivar: título | «¿Archivar «{titulo}»?» |
+| Diálogo archivar: texto (R17) | «Dejará de verse en el tablero y en la lista de sus responsables. No se puede deshacer.» |
+| Diálogo archivar: botones | Peligro «Archivar» · Secundario «Cancelar» |
+| Éxito archivar | Vuelve a `/tablero` con Aviso «hecho»: «Archivaste «{titulo}».» |
+
+### 5.3 `/tareas/nueva` y `/tareas/:id/editar` · Formulario de tarea (R6, R7, R14)
+
+| Clave | Texto |
+| --- | --- |
+| Título (crear) | «Crear tarea» |
+| Título (editar) | «Editar tarea» |
+| Campo | «Título» · placeholder «Por ejemplo: Check-in de participantes» |
+| Campo | «Fecha y hora de vencimiento» |
+| Campo | «Lugar o aula» · ayuda «Escribe el lugar donde se hace la tarea.» |
+| Editor de pasos (DESIGN.md §7.12) | Etiqueta «Pasos del checklist» · placeholder de cada paso «Describe el paso {n}» · botón «Agregar paso» · nombre accesible «Quitar paso {n}» · motivo deshabilitado «La tarea necesita al menos un paso» |
+| Selector de responsables (DESIGN.md §7.13) | Etiqueta «Responsables» · búsqueda «Busca por nombre» · ayuda «Sin responsables, la tarea queda No asignada.» · sin resultados «Ningún estudiante activo coincide con «{busqueda}».» · nombre accesible del chip «Quitar a {nombre}» |
+| Botón primario (crear) | «Crear tarea» |
+| Botón primario (editar) | «Guardar cambios» |
+| Botón secundario | «Cancelar» |
+| Error: título vacío | «Escribe un título.» |
+| Error: fecha vacía | «Elige la fecha y la hora de vencimiento.» |
+| Error: lugar vacío | «Escribe el lugar o aula.» |
+| Error: sin pasos (D-22) | «Agrega al menos un paso.» |
+| Error: paso vacío | «Escribe el paso {n} o quítalo.» |
+| Ayuda al reagendar una Completada (R14.3) | «La tarea sigue completada y conserva quién la confirmó.» |
+| Ayuda al reagendar una Vencida (R14.4) | «Con la nueva fecha, la tarea vuelve a su estado según su avance.» |
+| Pasos bloqueados en una Completada | «Los pasos de una tarea completada no se pueden cambiar.» |
+| Aviso en edición: cambio de hora o lugar | «Sus responsables verán que cambió la hora o el lugar.» |
+| Éxito (crear) | Va a `/tablero` con Aviso «hecho»: «Creaste «{titulo}».» |
+| Éxito (editar) | Va al detalle con Aviso «hecho»: «Guardaste los cambios de «{titulo}».» |
+
+Una fecha en el pasado se permite (la tarea nace Vencida) y se avisa bajo el campo: «Esta fecha ya pasó: la tarea aparecerá como vencida.» `[DECISIÓN DE SPEC]`
+
+### 5.4 `/estudiantes` · Gestión de estudiantes (R3, R4, R24)
+
+| Clave | Texto |
+| --- | --- |
+| Título | «Estudiantes» |
+| Botón primario | «Crear estudiante» |
+| Fila de estudiante (DESIGN.md §7.14) | «{nombre}» · «{correo} · {telefono}» · botones «Editar» y «Dar de baja» |
+| Vacío | «Todavía no hay estudiantes. Crea el primero para asignarle tareas.» |
+| Diálogo baja: título | «¿Dar de baja a {nombre}?» |
+| Diálogo baja: texto | «Perderá el acceso y se retirará de sus {n} tareas. Se conserva quién confirmó cada una.» (con 0 tareas: «Perderá el acceso a la herramienta.») |
+| Diálogo baja: botones | Peligro «Dar de baja» · Secundario «Cancelar» |
+| Éxito baja | Aviso «hecho»: «Diste de baja a {nombre}.» |
+
+Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en esta versión). `[DECISIÓN DE SPEC]`
+
+### 5.5 `/estudiantes/nuevo` y `/estudiantes/:id/editar` (R3.3, R4)
+
+| Clave | Texto |
+| --- | --- |
+| Título | «Crear estudiante» · «Editar estudiante» |
+| Campos | «Nombre» · «Correo» · «Teléfono» · «Contraseña inicial» (solo al crear) |
+| Ayuda contraseña | «Mínimo 8 caracteres. Compártela con el estudiante; podrá cambiarla en Mi cuenta.» |
+| Botón primario | «Crear estudiante» · «Guardar cambios» |
+| Botón secundario | «Cancelar» |
+| Error: vacío | «Escribe el nombre.» · «Escribe el correo.» · «Escribe el teléfono.» · «Escribe una contraseña inicial.» |
+| Error: correo inválido | «Revisa el correo: debe tener la forma nombre@dominio.» |
+| Error: correo repetido (R4.3) | «Ya hay un usuario con este correo.» |
+| Error: contraseña corta | «La contraseña necesita al menos 8 caracteres.» |
+| Éxito | Vuelve a `/estudiantes` con Aviso «hecho»: «Creaste a {nombre}.» · «Guardaste los cambios de {nombre}.» |

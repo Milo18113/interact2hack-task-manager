@@ -1,6 +1,6 @@
 # PRD · Organización del staff del Interact2Hack
 
-**Versión:** 1.0 · **Fecha:** 25 de noviembre de 2026 · **Equipo:** Juan Burgos Landazuri y Emilio Puga
+**Versión:** 1.1 · **Fecha:** 30 de noviembre de 2026 (la 1.1 separa cada regla en sub-reglas de una sola decisión, por el feedback del Avance 2; la 1.0 es del 25 de noviembre) · **Equipo:** Juan Burgos Landazuri y Emilio Puga
 **Fuentes:** descripción del proyecto final (`docs/fuentes/descripcion-proyecto.md`) y respuestas del cliente del 11 de noviembre y aclaraciones del profesor (A-xx) (`docs/cliente/preguntas.md`).
 
 Este documento describe **qué** debe hacer la herramienta y **qué no**. No describe cómo se construye: las tecnologías, los datos y las pantallas se deciden en las specs, y cómo se ve se define en `DESIGN.md`.
@@ -60,34 +60,105 @@ Los avisos los pidió el cliente (P-13). Van en Should porque la herramienta cum
 
 ## 6. Reglas de negocio
 
+Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es una sola decisión**: un permiso, un dato o una validación. Las specs escriben sus criterios DADO / CUANDO / ENTONCES contra las sub-reglas. Citar la regla padre (por ejemplo, R18) equivale a citar todas sus sub-reglas.
+
 | Id | Regla |
 | --- | --- |
-| R1 | Hay dos perfiles: **administrador** y **estudiante (staff)**. Cada usuario tiene un solo perfil. |
-| R2 | **No hay usuario master.** Los administradores vienen **creados de antemano**. Desde la herramienta, un administrador no crea, edita ni elimina a otros administradores `[SUPUESTO S-01]`. |
-| R3 | No hay registro. Solo un administrador crea estudiantes y, al crearlos, les asigna una contraseña inicial. |
-| R4 | Cada usuario tiene **nombre, correo, teléfono** y perfil. Entra con su correo y su contraseña. Dos usuarios no pueden tener el mismo correo `[SUPUESTO S-19]`. |
-| R5 | Cada usuario puede cambiar su contraseña cuando quiera. Si la olvida, la restablece con un enlace que recibe en su correo. |
-| R6 | Una tarea tiene **título, fecha y hora de vencimiento, lugar o aula, checklist** y **cero, uno o varios responsables**. Son obligatorios el título, la fecha y hora, el lugar y al menos un paso en el checklist `[SUPUESTO S-02]`. Las tareas no tienen categorías. |
-| R7 | Solo los **estudiantes** pueden ser responsables de una tarea, y una tarea puede tener **uno o varios** responsables. |
+| **R1** | **Perfiles** |
+| R1.1 | Hay dos perfiles: **administrador** y **estudiante (staff)**. |
+| R1.2 | Cada usuario tiene **un solo perfil**. |
+| **R2** | **Administradores** |
+| R2.1 | **No hay usuario master** ni super administrador. |
+| R2.2 | Los administradores vienen **creados de antemano**. |
+| R2.3 | Desde la herramienta, un administrador no crea, edita ni elimina a otros administradores `[SUPUESTO S-01]`. |
+| **R3** | **Alta de estudiantes** |
+| R3.1 | No hay registro: nadie crea su propia cuenta. |
+| R3.2 | Solo un administrador crea estudiantes. |
+| R3.3 | Al crear un estudiante, el administrador le asigna una **contraseña inicial**. |
+| **R4** | **Datos de un usuario** |
+| R4.1 | Cada usuario tiene **nombre, correo, teléfono** y perfil. |
+| R4.2 | Un usuario entra con su **correo y su contraseña**. |
+| R4.3 | Dos usuarios no pueden tener el mismo correo `[SUPUESTO S-19]`. |
+| R4.4 | Solo un administrador edita el nombre, el correo y el teléfono de un estudiante; el estudiante no edita sus propios datos `[SUPUESTO S-17]`. |
+| **R5** | **Contraseña** |
+| R5.1 | Cada usuario puede **cambiar su propia contraseña** cuando quiera. |
+| R5.2 | Si la olvida, la restablece con un **enlace que recibe en su correo**. |
+| **R6** | **Datos de una tarea** |
+| R6.1 | Una tarea tiene **título, fecha y hora de vencimiento, lugar o aula, checklist** y responsables. |
+| R6.2 | Son obligatorios el título, la fecha y hora, el lugar y **al menos un paso** en el checklist `[SUPUESTO S-02]`. |
+| R6.3 | Los responsables no son obligatorios: una tarea se puede guardar con **cero** responsables `[SUPUESTO S-02]`. |
+| R6.4 | Las tareas **no tienen categorías**. |
+| R6.5 | Solo un administrador crea, edita y archiva tareas. |
+| **R7** | **Responsables** |
+| R7.1 | Solo los **estudiantes** pueden ser responsables de una tarea; un administrador nunca lo es. |
+| R7.2 | Una tarea puede tener **uno o varios** responsables. |
+| R7.3 | Solo un administrador asigna responsables o los retira de una tarea. |
 | R8 | Una tarea está en uno de cinco estados: **No asignada**, **Pendiente**, **En ejecución**, **Completada** o **Vencida**. |
 | R9 | El estado se decide con la primera condición que se cumpla, en este orden `[SUPUESTO S-03]`: 1) **Completada**: un responsable confirmó su ejecución. 2) **Vencida**: pasó su fecha y hora de vencimiento sin confirmarse. 3) **No asignada**: no tiene responsables. 4) **En ejecución**: tiene al menos un paso marcado y guardado. 5) **Pendiente**: tiene responsables y ningún paso marcado. |
 | R10 | Todos los responsables de una tarea trabajan sobre **el mismo checklist**: un paso que marca uno queda marcado para todos. |
-| R11 | Una tarea solo se puede confirmar con **todos sus pasos marcados**. La confirma cualquiera de sus responsables, sin aprobación de un administrador, y queda completada para todos. Se registra quién la confirmó y cuándo `[SUPUESTO S-05]`. |
-| R12 | Un responsable puede **guardar** los pasos marcados y las observaciones sin confirmar la tarea. Si guarda con todos los pasos marcados, la herramienta le pregunta si quiere confirmar la ejecución `[SUPUESTO S-04]`. |
-| R13 | Las **observaciones son opcionales** y no impiden confirmar una tarea. Hay un solo campo de observaciones por tarea, compartido por sus responsables `[SUPUESTO S-06]`. |
-| R14 | Un administrador puede reagendar una tarea completada o vencida fijando una nueva fecha y hora de vencimiento. Se conservan el avance y la confirmación registrada. Una tarea completada conserva su estado. Una tarea vencida se recalcula según R9 con el nuevo vencimiento `[SUPUESTO S-08]`. |
-| R15 | Una tarea **vencida no desaparece**: se muestra con prioridad alta y sus responsables todavía la pueden completar `[SUPUESTO S-07]`. Al confirmarla pasa a Completada. |
-| R16 | El tablero muestra la marca **«próxima a vencer»** en las tareas No asignadas, Pendientes o En ejecución cuando faltan 30 minutos o menos y el plazo aún no ha vencido `[SUPUESTO S-09]`. |
-| R17 | **Eliminar una tarea la archiva**: deja de verse en el tablero y en las listas de los estudiantes, y su información se conserva. Una tarea archivada no se puede restaurar en esta versión `[SUPUESTO S-10]`. |
-| R18 | Un estudiante solo ve las tareas no archivadas en las que es responsable, pendientes y completadas, separadas por estado y en el mismo orden que el tablero `[SUPUESTO S-13]`. En cada tarea suya ve también a los demás responsables. |
-| R19 | **Solo los administradores ven el tablero.** Muestra todas las tareas no archivadas como tarjetas, separadas por estado en este orden: **Vencidas, En ejecución, Pendientes, No asignadas, Completadas** `[SUPUESTO S-11]`. |
+| **R11** | **Confirmación de la ejecución** |
+| R11.1 | Una tarea solo se puede confirmar con **todos sus pasos marcados**. |
+| R11.2 | La confirma **cualquiera de sus responsables**, sin aprobación de un administrador. |
+| R11.3 | Al confirmarse, la tarea queda **completada para todos** sus responsables. |
+| R11.4 | Se registra **quién la confirmó y cuándo** `[SUPUESTO S-05]`. |
+| **R12** | **Guardar el avance** |
+| R12.1 | Un responsable puede **guardar** los pasos marcados y las observaciones sin confirmar la tarea. |
+| R12.2 | Si guarda con todos los pasos marcados, la herramienta le **pregunta si quiere confirmar** la ejecución `[SUPUESTO S-04]`. |
+| R12.3 | Solo los responsables de una tarea marcan sus pasos, escriben sus observaciones y guardan su avance. Un administrador ve el detalle, pero no lo modifica. |
+| **R13** | **Observaciones** |
+| R13.1 | Las **observaciones son opcionales** y no impiden confirmar una tarea. |
+| R13.2 | Hay **un solo campo** de observaciones por tarea, compartido por sus responsables `[SUPUESTO S-06]`. |
+| **R14** | **Reagendar** `[SUPUESTO S-08]` |
+| R14.1 | Un administrador puede reagendar una tarea **completada o vencida** fijando una nueva fecha y hora de vencimiento. |
+| R14.2 | Al reagendar se conservan el avance del checklist y la confirmación registrada (R11.4). |
+| R14.3 | Una tarea completada que se reagenda **sigue Completada**. |
+| R14.4 | Una tarea vencida que se reagenda **recalcula su estado** según R9 con el nuevo vencimiento. |
+| **R15** | **Tareas vencidas** |
+| R15.1 | Una tarea **vencida no desaparece**: se muestra con prioridad alta (primera sección, R19.3). |
+| R15.2 | Sus responsables **todavía la pueden completar**; al confirmarla pasa a Completada `[SUPUESTO S-07]`. |
+| **R16** | **Próxima a vencer** `[SUPUESTO S-09]` |
+| R16.1 | Una tarea No asignada, Pendiente o En ejecución está **«próxima a vencer»** cuando faltan **30 minutos o menos** y el plazo aún no ha vencido. Es una marca, no un estado. |
+| R16.2 | El tablero muestra la marca en la tarjeta de la tarea. |
+| R16.3 | La lista del estudiante muestra la marca en sus tareas, igual que el tablero `[SUPUESTO S-13]`. |
+| **R17** | **Archivar** |
+| R17.1 | **Eliminar una tarea la archiva**: su información se conserva. |
+| R17.2 | Una tarea archivada deja de verse en el tablero y en las listas de los estudiantes. |
+| R17.3 | Una tarea archivada no se puede restaurar en esta versión `[SUPUESTO S-10]`. |
+| **R18** | **Lista del estudiante** |
+| R18.1 | Un estudiante solo ve las tareas **no archivadas en las que es responsable**. |
+| R18.2 | Su lista muestra sus tareas pendientes y completadas. |
+| R18.3 | La lista separa las tareas por estado, **en el mismo orden que el tablero** (R19.3, R20) `[SUPUESTO S-13]`. |
+| R18.4 | En cada tarea suya, el estudiante ve también a los **demás responsables**. |
+| **R19** | **Tablero** |
+| R19.1 | **Solo los administradores ven el tablero.** |
+| R19.2 | El tablero muestra **todas las tareas no archivadas** como tarjetas `[SUPUESTO S-11]`. |
+| R19.3 | Las tarjetas se separan por estado en este orden: **Vencidas, En ejecución, Pendientes, No asignadas, Completadas** `[SUPUESTO S-11]`. |
+| R19.4 | Un administrador puede abrir el detalle de cualquier tarea no archivada, con su checklist y sus observaciones. |
 | R20 | Dentro de cada sección del tablero va primero la tarea cuya fecha y hora de vencimiento está **más cerca del momento actual** `[SUPUESTO S-12]`. |
 | R21 | Cada tarjeta del tablero muestra el **estado, título, responsables, lugar y fecha y hora de vencimiento**, la marca «próxima a vencer» cuando aplica y el avance del checklist, por ejemplo «2 de 5 pasos» `[SUPUESTO S-14]`. |
 | R22 | Sobre las tarjetas, el tablero muestra un resumen con **cuántas tareas hay en cada estado** `[SUPUESTO S-14]`. |
-| R23 | Cada estudiante recibe un **aviso dentro de la aplicación** cuando se le asigna una nueva tarea, cuando una tarea a su cargo pasa a **«próxima a vencer»** (R16) y cuando una tarea a su cargo vence. Los administradores no reciben avisos `[SUPUESTO S-15]`. |
-| R24 | Al dar de baja a un estudiante, el administrador deshabilita su cuenta y el estudiante pierde el acceso a la herramienta. Se lo retira de la lista de responsables de todas sus tareas, incluidas las completadas y archivadas. Se aplican las condiciones de estado de R9 y se conserva el registro de confirmación de R11 `[SUPUESTO S-16]`. |
-| R25 | Al abrir la herramienta, el estudiante ve un **resumen de novedades** ocurridas desde la última vez que la abrió: tareas nuevas asignadas a él, tareas que comparte y que otro responsable completó, tareas suyas que vencieron, tareas suyas a las que un administrador les cambió la hora o el lugar, y tareas de las que lo retiraron o que se archivaron. El resumen se queda hasta que el estudiante lo descarta; si no hay novedades, no se muestra. Los administradores no ven este resumen `[SUPUESTO S-20]`. |
-| R26 | Los avisos de R23 se guardan. El estudiante puede consultar **todos sus avisos del evento**, del más reciente al más antiguo y con su hora, y ve cuántos no ha leído; al consultarlos quedan como leídos. Los administradores no tienen avisos `[SUPUESTO S-21]`. |
+| **R23** | **Avisos** |
+| R23.1 | Un estudiante recibe un aviso cuando se le **asigna una nueva tarea**. |
+| R23.2 | Un estudiante recibe un aviso cuando una tarea a su cargo pasa a **«próxima a vencer»** (R16.1) `[SUPUESTO S-15]`. |
+| R23.3 | Un estudiante recibe un aviso cuando una tarea a su cargo **vence** `[SUPUESTO S-15]`. |
+| R23.4 | Los avisos se muestran **dentro de la aplicación**. |
+| R23.5 | Los administradores no reciben avisos `[SUPUESTO S-15]`. |
+| **R24** | **Dar de baja a un estudiante** `[SUPUESTO S-16]` |
+| R24.1 | Dar de baja a un estudiante **deshabilita su cuenta**: pierde el acceso a la herramienta. |
+| R24.2 | El estudiante dado de baja se **retira de la lista de responsables** de todas sus tareas, incluidas las completadas y las archivadas. |
+| R24.3 | Las tareas de las que se lo retira recalculan su estado según R9. |
+| R24.4 | Se conserva el registro de quién confirmó cada tarea (R11.4). |
+| **R25** | **Resumen de novedades** `[SUPUESTO S-20]` |
+| R25.1 | Al abrir la herramienta, el estudiante ve un **resumen de novedades** ocurridas desde la última vez que la abrió. |
+| R25.2 | El resumen cuenta cinco tipos de cambio: tareas nuevas asignadas a él, tareas que comparte y que otro responsable completó, tareas suyas que vencieron, tareas suyas a las que un administrador les cambió la hora o el lugar, y tareas de las que lo retiraron o que se archivaron. |
+| R25.3 | El resumen se queda hasta que el estudiante lo **descarta**. |
+| R25.4 | Si no hay novedades, el resumen no se muestra. |
+| R25.5 | Los administradores no ven este resumen. |
+| **R26** | **Historial de avisos** `[SUPUESTO S-21]` |
+| R26.1 | Los avisos de R23 **se guardan**. |
+| R26.2 | El estudiante puede consultar **todos sus avisos del evento**, del más reciente al más antiguo y con su hora. |
+| R26.3 | El estudiante ve **cuántos avisos no ha leído**. |
+| R26.4 | Al consultar sus avisos, quedan como leídos. |
 
 ## 7. Épicas
 
@@ -136,29 +207,69 @@ Los avisos los pidió el cliente (P-13). Van en Should porque la herramienta cum
 
 | Regla | Origen |
 | --- | --- |
-| R1 | Descripción («perfiles»), P-05 y A-01 |
-| R2 | A-01 y S-01. A-01 corrige P-02: no hay usuario master. |
-| R3 | Descripción («no es necesario un proceso de registro»), P-10 y A-01 |
-| R4 | P-12 (nombre, correo, teléfono), P-02 (recuperación por correo) y S-19 |
-| R5 | P-10 y P-02 |
-| R6 | Descripción («Como crear las tareas»), P-09 (título), Extras («categorías no son relevantes») y S-02 |
-| R7 | Descripción («uno o varios estudiantes») y P-05 |
+| R1.1 | Descripción («perfiles») y A-01 |
+| R1.2 | P-05 |
+| R2.1 | A-01. A-01 corrige P-02: no hay usuario master. |
+| R2.2 | A-01 |
+| R2.3 | S-01 |
+| R3.1 | Descripción («no es necesario un proceso de registro») |
+| R3.2 | Descripción («gestión de usuarios») y A-01 |
+| R3.3 | P-10 («Inicialmente el admin asigna una contraseña») |
+| R4.1 | P-12 (nombre, correo, teléfono) y P-05 (perfil) |
+| R4.2 | Descripción («el acceso al sistema es mediante login») y P-02 |
+| R4.3 | S-19 |
+| R4.4 | Descripción («gestión de usuarios») y S-17 |
+| R5.1 | P-10 |
+| R5.2 | P-02 |
+| R6.1 | Descripción («Como crear las tareas») y P-09 (título) |
+| R6.2 | P-06 y S-02 |
+| R6.3 | P-15 (estado «No asignado») y S-02 |
+| R6.4 | Extras («categorías no son relevantes») |
+| R6.5 | Descripción («gestión de tareas» del administrador) |
+| R7.1 | P-05 |
+| R7.2 | Descripción («uno o varios estudiantes») |
+| R7.3 | Descripción («asignación de tareas» del administrador) |
 | R8 | P-15 |
 | R9 | P-15, P-14 y S-03 |
 | R10 | P-07 |
-| R11 | P-06, P-07 (clave), P-08 y S-05 |
-| R12 | Descripción («el botón de guardar») y S-04 |
-| R13 | P-01 y S-06 |
-| R14 | Decisión del equipo sobre reagendar tareas completadas o vencidas (S-08) |
-| R15 | P-14 y S-07 |
-| R16 | Descripción («tareas próximas a vencer») y decisión del equipo sobre el umbral de 30 minutos (S-09) |
-| R17 | P-17 y S-10. La descripción dice «eliminar tareas»; manda la respuesta del cliente: se archivan. |
-| R18 | Descripción («ver lista de tareas asignadas»), P-03 y S-13 |
-| R19 | P-04, P-04 (clave) y S-11 |
+| R11.1 | P-06 |
+| R11.2 | P-08 y P-07 (clave) |
+| R11.3 | P-07 (clave) |
+| R11.4 | S-05 |
+| R12.1 | Descripción («el botón de guardar») |
+| R12.2 | S-04 |
+| R12.3 | Descripción («Funcionalidades del estudiante») y sección 2 |
+| R13.1 | P-01 |
+| R13.2 | S-06 |
+| R14.1 a R14.4 | Decisión del equipo sobre reagendar tareas completadas o vencidas (S-08) |
+| R15.1 | P-14 |
+| R15.2 | S-07 |
+| R16.1 | Descripción («tareas próximas a vencer») y decisión del equipo sobre el umbral de 30 minutos (S-09) |
+| R16.2 | Descripción («tablero de cumplimiento», tareas próximas a vencer) |
+| R16.3 | S-13 |
+| R17.1 | P-17. La descripción dice «eliminar tareas»; manda la respuesta del cliente: se archivan. |
+| R17.2 | P-17 («no sea visible») |
+| R17.3 | S-10 |
+| R18.1 | Descripción («ver lista de tareas asignadas») |
+| R18.2 | P-03 |
+| R18.3 | S-13 |
+| R18.4 | P-07 (varios responsables comparten la tarea) |
+| R19.1 | Descripción (el tablero está entre las funcionalidades del administrador) |
+| R19.2 | P-04 y S-11 |
+| R19.3 | P-04 (clave) y S-11 |
+| R19.4 | P-03 («los administradores pueden consultar las tareas de todos») y P-08 |
 | R20 | P-04 (clave) y S-12 |
 | R21 | P-09, P-04 (clave) y S-14 |
 | R22 | Descripción («resumen general del estado de las tareas») y S-14 |
-| R23 | P-13 y decisión del equipo sobre destinatarios y momentos de aviso (S-15) |
-| R24 | Descripción («eliminar usuarios») y decisión del equipo sobre deshabilitación y retiro de asignaciones (S-16) |
-| R25 | P-13, R11 (quién confirmó y cuándo) y S-20 |
-| R26 | P-13, R23 y S-21 |
+| R23.1 | P-13 («nuevas tareas») |
+| R23.2 | P-13 («vencimiento») y S-15 |
+| R23.3 | P-13 («vencimiento») y S-15 |
+| R23.4 | P-13 («Dentro de la aplicación») |
+| R23.5 | S-15 |
+| R24.1 | Descripción («eliminar usuarios») y S-16 |
+| R24.2 a R24.4 | Decisión del equipo sobre deshabilitación y retiro de asignaciones (S-16); R24.4 se apoya en R11.4 |
+| R25.1 | P-13 y S-20 |
+| R25.2 | S-20 y R11.4 (quién confirmó y cuándo) |
+| R25.3 a R25.5 | S-20; R25.5 sigue S-15 |
+| R26.1 | P-13, R23 y S-21 |
+| R26.2 a R26.4 | S-21 |

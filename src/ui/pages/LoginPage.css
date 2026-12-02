@@ -1,0 +1,90 @@
+.login {
+  max-width: calc(var(--espacio-8) * 7);
+  margin-inline: auto;
+  padding: var(--espacio-8) var(--espacio-4) var(--espacio-6);
+}
+
+.login h1 {
+  margin: 0;
+  font: var(--texto-pantalla);
+  text-transform: uppercase;
+}
+
+.login__subtitle {
+  margin: var(--espacio-3) 0 var(--espacio-6);
+  color: var(--color-texto-suave);
+}
+
+.login__form,
+.login__field {
+  display: grid;
+  gap: var(--espacio-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.login__field {
+  gap: var(--espacio-2);
+}
+
+.login__field label {
+  color: var(--color-accion);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.login__field input {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: var(--texto-base);
+}
+
+.login__field input:focus-visible {
+  outline-width: var(--borde-paso);
+}
+
+.login__field input[aria-invalid='true'] {
+  border-color: var(--color-vencida);
+}
+
+.login__field p,
+.login__error,
+.login__note,
+.login [role='status'] {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+.login__field p,
+.login__error {
+  color: var(--color-vencida);
+}
+
+.login__button {
+  min-height: var(--alto-boton);
+  padding-inline: var(--espacio-4);
+  border: var(--borde-componente) solid transparent;
+  border-radius: var(--radio);
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+  font: var(--texto-boton);
+  letter-spacing: var(--tracking-boton);
+  cursor: pointer;
+}
+
+.login__button:hover {
+  background: var(--color-ahora);
+}
+
+.login__button[aria-disabled='true'] {
+  border: var(--borde-componente) dotted var(--color-borde-control);
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: wait;
+}

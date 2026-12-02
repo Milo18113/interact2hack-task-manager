@@ -1,21 +1,34 @@
-import { createClient } from '@supabase/supabase-js';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { loadConfig } from '../infrastructure/config/env';
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-/**
- * Cliente único de Supabase (patrón Singleton): una sola conexión y una sola sesión de Auth
- * para toda la app. Se crea perezosamente para que las pantallas y los tests que no tocan
- * Supabase no necesiten las variables de entorno.
- * Usa la publishable key: es pública y la protege RLS. La secret key nunca llega aquí.
- */
-let client: SupabaseClient | null = null;
+function getPublicKey(): string | undefined {
+  return (
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+  );
+}
 
-export function getSupabaseClient(): SupabaseClient {
-  if (client === null) {
-    const { supabaseUrl, supabasePublishableKey } = loadConfig();
-    client = createClient(supabaseUrl, supabasePublishableKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    });
+export function getConfigurationError(): string | null {
+  const url: unknown = import.meta.env.VITE_SUPABASE_URL;
+  try {
+    if (
+      typeof url !== "string" ||
+      !["http:", "https:"].includes(new URL(url).protocol)
+    )
+      return "Set a valid Supabase project URL in the local configuration.";
+  } catch {
+    return "Set a valid Supabase project URL in the local configuration.";
   }
+  if (!getPublicKey())
+    return "Set the public Supabase client key in the local configuration.";
+  return null;
+}
+let client: SupabaseClient | undefined;
+export function getSupabase(): SupabaseClient {
+  const error = getConfigurationError();
+  if (error) throw new Error(error);
+  client ??= createClient(
+    import.meta.env.VITE_SUPABASE_URL,
+    getPublicKey() ?? "",
+  );
   return client;
 }

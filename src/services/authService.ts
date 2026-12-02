@@ -5,7 +5,7 @@ import { getActiveRole } from "./profileService";
 
 export { getConfigurationError } from "../lib/supabase";
 
-function mapAuthError(error: AuthError): AppError {
+export function mapAuthError(error: AuthError): AppError {
   switch (error.code) {
     case "invalid_credentials":
       return new AppError("credenciales_invalidas", undefined, { cause: error });

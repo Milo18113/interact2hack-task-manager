@@ -20,9 +20,13 @@ export interface StudentNoticesValue {
 
 export const StudentNoticesContext = createContext<StudentNoticesValue | null>(null);
 
+export function useOptionalStudentNotices(): StudentNoticesValue | null {
+  return useContext(StudentNoticesContext);
+}
+
 /** Estado compartido por la Campana, la Señal de urgencia y el Panel de avisos (R27.5). Solo estudiantes. */
 export function useStudentNotices(): StudentNoticesValue {
-  const value = useContext(StudentNoticesContext);
+  const value = useOptionalStudentNotices();
   if (value === null) {
     throw new Error('useStudentNotices() debe usarse dentro de <StudentNoticesProvider> (solo estudiantes).');
   }

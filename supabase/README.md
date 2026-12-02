@@ -4,9 +4,11 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 
 1. `schema.sql` para inicializar las tablas y las políticas de acceso.
 2. `migrations/000_rpc_tareas.sql` para instalar las funciones de tareas.
+3. `migrations/001_staff_task_execution.sql` para habilitar la atribución histórica y distinguir
+   las tareas archivadas al guardar o confirmar desde un detalle abierto.
 
 Aplica cada archivo una sola vez. Las siguientes migraciones siguen el orden numérico.
-Copia `.env.example` a `.env` y completa la URL y la clave pública del proyecto.
+Copia `.env.example` a `.env`, configura `VITE_DATA_SOURCE=supabase` y completa la URL y la clave pública del proyecto.
 El inicio de sesión usa correo y contraseña y consulta el perfil en `public.perfiles`
 por ID de Auth. Deshabilita el registro público desde la configuración de Auth del proyecto.
 

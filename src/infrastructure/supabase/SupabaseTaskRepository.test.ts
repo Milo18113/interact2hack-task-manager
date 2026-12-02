@@ -1,0 +1,93 @@
+import { createClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { createSupabaseTaskRepository } from './SupabaseTaskRepository';
+
+const taskId = '10000000-0000-4000-8000-000000000001';
+const studentId = '10000000-0000-4000-8000-000000000002';
+const confirmerId = '10000000-0000-4000-8000-000000000003';
+const timestamp = '2026-12-01T14:00:00Z';
+const row = {
+  id: taskId,
+  titulo: 'Check-in',
+  lugar: 'Hall principal',
+  vence_en: timestamp,
+  observaciones: '',
+  archivada_en: null,
+  confirmada_por: null,
+  confirmada_en: null,
+  pasos: [
+    { id: 'paso-2', orden: 2, texto: 'Listo', marcado: false, marcado_por: null, marcado_en: null },
+    { id: 'paso-1', orden: 1, texto: 'Abrir', marcado: true, marcado_por: studentId, marcado_en: timestamp },
+  ],
+  responsables: [{ estudiante: { id: studentId, nombre: 'Ana Torres' } }],
+};
+
+function setup(responses: Response[]) {
+  const fetcher = vi.fn<typeof fetch>();
+  for (const response of responses) fetcher.mockResolvedValueOnce(response);
+  const client = createClient('http://test.example', 'test-key', {
+    global: { fetch: fetcher },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  vi.spyOn(client.auth, 'getSession').mockResolvedValue({
+    data: { session: {
+      user: { id: studentId, app_metadata: {}, user_metadata: {}, aud: '', created_at: '' },
+      access_token: 'test-token', refresh_token: '', expires_in: 0, token_type: 'bearer',
+    } },
+    error: null,
+  });
+  return { repository: createSupabaseTaskRepository(client), fetcher };
+}
+
+describe('SupabaseTaskRepository', () => {
+  it('filtra por el usuario con sesión y conserva todos los responsables y el orden de pasos', async () => {
+    const { repository, fetcher } = setup([Response.json([row])]);
+    const [task] = await repository.listMine();
+    expect(task).toMatchObject({
+      title: 'Check-in',
+      dueAt: new Date(timestamp),
+      assignees: [{ id: studentId, name: 'Ana Torres' }],
+      steps: [{ id: 'paso-1', checkedAt: new Date(timestamp) }, { id: 'paso-2', checkedAt: null }],
+    });
+    const requestUrl = new URL(String(fetcher.mock.calls[0]?.[0]));
+    expect(requestUrl.searchParams.get('mi_asignacion.estudiante_id')).toBe(`eq.${studentId}`);
+    expect(requestUrl.searchParams.get('select')).toContain('mi_asignacion:responsables!inner');
+  });
+
+  it('manda solo los cambios de avance y vuelve a leer la fila guardada', async () => {
+    const { repository, fetcher } = setup([new Response(null, { status: 204 }), Response.json([row])]);
+    const saved = await repository.saveProgress(taskId, [{ stepId: 'paso-1', checked: true }], '');
+    expect(saved.steps[0]?.checked).toBe(true);
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_avance');
+    expect(fetcher.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({
+      tarea_id: taskId, cambios: [{ paso_id: 'paso-1', marcado: true }], observaciones: '',
+    }));
+  });
+
+  it('recupera el nombre de quien confirmó aunque ya no esté asignado', async () => {
+    const { repository, fetcher } = setup([
+      Response.json([{ ...row, confirmada_por: confirmerId, confirmada_en: timestamp }]),
+      Response.json([{ tarea_id: taskId, confirmada_por: confirmerId, nombre: 'Luis Mena' }]),
+    ]);
+    expect((await repository.getById(taskId))?.confirmation).toEqual({
+      by: { id: confirmerId, name: 'Luis Mena' }, at: new Date(timestamp),
+    });
+    expect(String(fetcher.mock.calls[1]?.[0])).toContain('/rpc/confirmantes_de_tareas');
+  });
+
+  it.each(['pasos_incompletos', 'tarea_archivada', 'ya_confirmada', 'no_autorizado'])(
+    'traduce el error %s de la RPC',
+    async (message) => {
+      const { repository, fetcher } = setup([Response.json({ code: 'P0001', message }, { status: 400 })]);
+      await expect(repository.confirm(taskId)).rejects.toMatchObject({ code: message });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('devuelve null si RLS no devuelve una fila o el ID no es válido', async () => {
+    const { repository, fetcher } = setup([Response.json([])]);
+    await expect(repository.getById(taskId)).resolves.toBeNull();
+    await expect(repository.getById('no-es-uuid')).resolves.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});

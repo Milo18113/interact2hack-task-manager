@@ -30,7 +30,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
 }
 
 export interface Harness {
-  services: Services;
+  services: Services & { notices: NonNullable<Services['notices']> };
   /** Hora que ve la app; se puede mover para probar lo que pasa «un minuto después». */
   clock: { current: Date };
 }
@@ -42,7 +42,7 @@ export function createHarness(start: Date = NOW): Harness {
     clock: { now: () => clock.current },
     timeZone: TZ,
   });
-  const services: Services = {
+  const services = {
     dataSource: 'memory',
     clock: { now: () => clock.current },
     timeZone: TZ,
@@ -50,7 +50,7 @@ export function createHarness(start: Date = NOW): Harness {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
-  };
+  } satisfies Services;
   return { services, clock };
 }
 

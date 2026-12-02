@@ -2,6 +2,7 @@ import type { AuthService, Clock, NoticeRepository, TaskRepository, UserReposito
 import { getDataSource, getEventTimeZone } from '../infrastructure/config/env';
 import type { DataSource } from '../infrastructure/config/env';
 import { createMemoryServices } from '../infrastructure/memory';
+import { createSupabaseServices } from '../infrastructure/supabase/createSupabaseServices';
 import { systemClock } from '../infrastructure/systemClock';
 
 /**
@@ -13,27 +14,11 @@ export interface Services {
   auth: AuthService;
   users: UserRepository;
   tasks: TaskRepository;
-  notices: NoticeRepository;
+  notices: NoticeRepository | null;
   clock: Clock;
   /** Zona horaria del evento para la fecha en palabras (spec 00 §2.1). */
   timeZone: string;
 }
-
-type RepositoryServices = Pick<Services, 'auth' | 'users' | 'tasks' | 'notices'>;
-
-/**
- * Contrato con Juanda: `src/infrastructure/supabase/createSupabaseServices.ts` exporta esta
- * función y devuelve los cuatro adapters. Se busca con `import.meta.glob` (y no con un import
- * normal) para que la app compile y corra en modo `memory` mientras ese archivo no exista.
- */
-interface SupabaseServicesModule {
-  createSupabaseServices: () => RepositoryServices;
-}
-
-const supabaseModules = import.meta.glob<SupabaseServicesModule>(
-  '../infrastructure/supabase/createSupabaseServices.ts',
-  { eager: true },
-);
 
 /** `?reset-demo` en la URL vuelve a sembrar los datos de demo y limpia el parámetro. */
 const RESET_PARAM = 'reset-demo';
@@ -52,15 +37,7 @@ export function createServices(): Services {
   const timeZone = getEventTimeZone();
 
   if (dataSource === 'supabase') {
-    const module = Object.values(supabaseModules)[0];
-    if (!module) {
-      throw new Error(
-        'VITE_DATA_SOURCE=supabase, pero todavía no existen los adapters de Supabase. ' +
-          'Los hace Juanda en src/infrastructure/supabase/createSupabaseServices.ts ' +
-          '(ver el README de esa carpeta). Mientras tanto usa VITE_DATA_SOURCE=memory.',
-      );
-    }
-    return { dataSource, clock: systemClock, timeZone, ...module.createSupabaseServices() };
+    return { dataSource, clock: systemClock, timeZone, ...createSupabaseServices() };
   }
 
   const memory = createMemoryServices({ clock: systemClock, timeZone });

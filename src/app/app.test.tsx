@@ -4,10 +4,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../infrastructure/memory';
 import { COMMON } from '../ui/copy/common';
-import { AppShell } from '../ui/layout/AppShell';
+import { appRoutes } from '../ui/routes';
 import { AuthProvider } from './AuthProvider';
 import { ServicesProvider } from './ServicesProvider';
-import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireRole } from './guards';
 import type { Services } from './services';
 
 afterEach(cleanup);
@@ -15,47 +14,18 @@ afterEach(cleanup);
 const NOW = new Date('2026-12-01T09:35:00-05:00');
 const TZ = 'America/Guayaquil';
 
-function setup(path: string) {
+function setup(path: string, dataSource: Services['dataSource'] = 'memory') {
   const memory = createMemoryServices({ storage: createMemoryStorage(), clock: { now: () => NOW }, timeZone: TZ });
   const services: Services = {
-    dataSource: 'memory',
+    dataSource,
     clock: { now: () => NOW },
     timeZone: TZ,
     auth: memory.auth,
     users: memory.users,
     tasks: memory.tasks,
-    notices: memory.notices,
+    notices: dataSource === 'memory' ? memory.notices : null,
   };
-  // El mismo árbol de guards que src/ui/routes.tsx, con pantallas mínimas.
-  const router = createMemoryRouter(
-    [
-      { path: '/', element: <HomeRedirect /> },
-      { element: <RedirectIfSignedIn />, children: [{ path: '/ingresar', element: <p>pantalla ingresar</p> }] },
-      {
-        element: <RequireAuth />,
-        children: [
-          {
-            element: <AppShell />,
-            children: [
-              { path: '/cuenta', element: <p>pantalla cuenta</p> },
-              {
-                element: <RequireRole role="student" />,
-                children: [{ path: '/mis-tareas', element: <p>pantalla mis tareas</p> }],
-              },
-              {
-                element: <RequireRole role="admin" />,
-                children: [
-                  { path: '/tablero', element: <p>pantalla tablero</p> },
-                  { path: '/tareas/nueva', element: <p>pantalla crear tarea</p> },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    { initialEntries: [path] },
-  );
+  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
     <ServicesProvider services={services}>
       <AuthProvider>
@@ -102,10 +72,21 @@ describe('guards y marco (spec 01 §1 y §2)', () => {
   it('el marco tiene enlace para saltar al contenido y un único <main>', async () => {
     const { services } = setup('/');
     await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
-    await screen.findByText('pantalla mis tareas');
+    await screen.findByRole('heading', { name: 'Mis tareas' });
     expect(screen.getByRole('link', { name: COMMON.skipToContent }).getAttribute('href')).toBe('#contenido');
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: COMMON.nav.label })).toBeTruthy();
+  });
+
+  it('abre el detalle asignado, oculta avisos remotos y rechaza tareas no visibles', async () => {
+    const { services, router } = setup('/mis-tareas', 'supabase');
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    const task = await screen.findByRole('link', { name: 'Check-in de participantes' });
+    expect(screen.queryByRole('button', { name: /Avisos/i })).toBeNull();
+    task.click();
+    await screen.findByRole('heading', { name: 'Check-in de participantes' });
+    await router.navigate('/tareas/no-visible');
+    expect(await screen.findByRole('heading', { name: 'No encontramos esta página' })).toBeTruthy();
   });
 
   it('«Salir» cierra la sesión y lleva a /ingresar', async () => {

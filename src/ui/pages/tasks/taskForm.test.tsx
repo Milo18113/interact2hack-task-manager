@@ -53,7 +53,7 @@ function DetailStub() {
 
 async function setup(path: string) {
   const memory = createMemoryServices({ storage: createMemoryStorage(), clock: { now: () => NOW }, timeZone: TZ });
-  const services: Services = {
+  const services = {
     dataSource: 'memory',
     clock: { now: () => NOW },
     timeZone: TZ,
@@ -61,7 +61,7 @@ async function setup(path: string) {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
-  };
+  } satisfies Services;
   await services.auth.signIn(ADMIN, DEMO_PASSWORD);
   const router = createMemoryRouter(
     [

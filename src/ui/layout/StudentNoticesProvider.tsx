@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useServices } from '../../app/servicesContext';
 import type { NoticeRepository } from '../../application/ports';
 import type { Notice } from '../../domain';
 import { isUnread } from '../../domain';
@@ -23,8 +22,9 @@ async function readNotices(repository: NoticeRepository): Promise<Notice[]> {
  * Sincroniza los avisos que dependen de la hora (próxima a vencer y vencida, R23.2 y R23.3) al
  * abrir y cada 30 s mientras la herramienta está abierta; la base los crea una sola vez.
  */
-export function StudentNoticesProvider({ children }: { children: ReactNode }) {
-  const { notices: repository } = useServices();
+export function StudentNoticesProvider(
+  { children, repository }: { children: ReactNode; repository: NoticeRepository },
+) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [status, setStatus] = useState<StudentNoticesValue['status']>('loading');
   const [isOpen, setOpen] = useState(false);

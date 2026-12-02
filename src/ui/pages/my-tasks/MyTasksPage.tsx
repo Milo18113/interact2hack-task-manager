@@ -7,7 +7,7 @@ import { StudentTaskGroups } from '../../components/tasks-student/StudentTaskGro
 import { genericErrorMessage } from '../../copy/common';
 import { MY_TASKS } from '../../copy/execution';
 import { useMyTasks } from '../../hooks/execution/useMyTasks';
-import { useStudentNotices } from '../../layout/studentNoticesContext';
+import { useOptionalStudentNotices } from '../../layout/studentNoticesContext';
 
 /**
  * «Mis tareas» del estudiante (spec 01 §4.1, E3 y E5): la Señal de urgencia arriba, solo si hay algo
@@ -20,18 +20,20 @@ import { useStudentNotices } from '../../layout/studentNoticesContext';
 export function MyTasksPage() {
   const { timeZone } = useServices();
   const { state, now, reload } = useMyTasks();
-  const { notices, openPanel, refresh } = useStudentNotices();
+  const noticesContext = useOptionalStudentNotices();
+  const refresh = noticesContext?.refresh;
+  const notices = noticesContext?.notices;
 
   // Al entrar a «Mis tareas» se vuelven a leer los avisos: puede haber llegado uno mientras estaba en otra pantalla.
   useEffect(() => {
-    void refresh();
+    void refresh?.();
   }, [refresh]);
 
   const view = useMemo(() => {
     if (state.status !== 'ready') return null;
     return {
       groups: groupForBoard(state.tasks, now),
-      signal: computeUrgencySignal(state.tasks, notices, now),
+      signal: notices ? computeUrgencySignal(state.tasks, notices, now) : null,
     };
   }, [state, notices, now]);
 
@@ -45,7 +47,9 @@ export function MyTasksPage() {
       {view !== null && view.groups.length === 0 ? <ScreenState kind="empty" text={MY_TASKS.empty} /> : null}
       {view !== null && view.groups.length > 0 ? (
         <>
-          {view.signal !== null ? <UrgencySignal signal={view.signal} onOpen={openPanel} /> : null}
+          {view.signal && noticesContext
+            ? <UrgencySignal signal={view.signal} onOpen={noticesContext.openPanel} />
+            : null}
           <StudentTaskGroups groups={view.groups} now={now} timeZone={timeZone} />
         </>
       ) : null}

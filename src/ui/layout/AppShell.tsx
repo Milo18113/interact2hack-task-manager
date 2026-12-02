@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../app/authContext';
+import { useServices } from '../../app/servicesContext';
 import { COMMON } from '../copy/common';
 import { BellSlot } from './BellSlot';
 import { StudentNoticesProvider } from './StudentNoticesProvider';
@@ -30,11 +31,14 @@ const STUDENT_NAV: NavItem[] = [
  */
 export function AppShell({ children }: { children?: ReactNode }) {
   const { profile, signOut } = useAuth();
+  const { dataSource, notices } = useServices();
   // RequireAuth garantiza el perfil; sin él no hay nada que dibujar.
   if (profile === null) return null;
 
   const isStudent = profile.role === 'student';
-  const items = isStudent ? STUDENT_NAV : ADMIN_NAV;
+  const items = isStudent ? STUDENT_NAV : ADMIN_NAV.filter(
+    (item) => dataSource === 'memory' || item.to !== '/estudiantes',
+  );
 
   const shell = (
     <div className="shell">
@@ -47,8 +51,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <Link className="shell__brand" to="/">
               {COMMON.brand}
             </Link>
-            {/* Campana y contador: solo estudiantes (R23.5, R26). La llena el agente de E5. */}
-            {isStudent ? (
+            {/* Campana y contador: solo estudiantes con el backend de avisos habilitado (R23.5, R26). */}
+            {isStudent && notices ? (
               <div className="shell__bell">
                 <BellSlot />
               </div>
@@ -79,5 +83,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   // El Panel de avisos lo abren la Campana (encabezado) y la Señal de urgencia (página): los dos
   // comparten estado, así que el proveedor envuelve todo el marco.
-  return isStudent ? <StudentNoticesProvider>{shell}</StudentNoticesProvider> : shell;
+  return isStudent && notices
+    ? <StudentNoticesProvider repository={notices}>{shell}</StudentNoticesProvider>
+    : shell;
 }

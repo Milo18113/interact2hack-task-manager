@@ -78,6 +78,7 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
             <Button
               variant={detail.confirmOpen ? 'secondary' : 'primary'}
               fullWidth
+              icon="save"
               disabled={detail.busy !== null}
               onClick={detail.save}
             >

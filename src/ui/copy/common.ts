@@ -6,6 +6,8 @@ import type { AppErrorCode } from '../../application/errors';
  */
 export const COMMON = {
   brand: 'Staff · Interact2Hack',
+  // Nombre accesible del enlace de la marca: el logo lleva su propio alt y el texto «Staff» va aparte.
+  brandLink: 'Staff Interact2Hack, ir al inicio',
   skipToContent: 'Saltar al contenido',
   nav: {
     label: 'Principal',
@@ -14,6 +16,13 @@ export const COMMON = {
     myTasks: 'Mis tareas',
     account: 'Mi cuenta',
     signOut: 'Salir',
+  },
+  // [DECISIÓN] Enlaces de regreso de los formularios; la spec 01 solo define los del detalle de tarea
+  // («‹ Mis tareas», «‹ Tablero»). Sin barra inferior en esas pantallas, este enlace es la vuelta.
+  back: {
+    board: '‹ Tablero',
+    students: '‹ Estudiantes',
+    task: '‹ Tarea',
   },
   loading: 'Cargando',
   retry: 'Reintentar',

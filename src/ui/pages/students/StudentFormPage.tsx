@@ -7,7 +7,8 @@ import type { UserProfile } from '../../../domain';
 import { PageHeading, ScreenState, flashState } from '../../components';
 import { StudentForm } from '../../components/students/StudentForm';
 import type { StudentFormValues } from '../../components/students/StudentForm';
-import { genericErrorMessage } from '../../copy/common';
+import { COMMON, genericErrorMessage } from '../../copy/common';
+import { BackLink } from '../../layout/BackLink';
 import { STUDENT_FORM } from '../../copy/students';
 import { NotFoundPage } from '../NotFoundPage';
 
@@ -46,6 +47,7 @@ function CreateStudent() {
 
   return (
     <section>
+      <BackLink to="/estudiantes">{COMMON.back.students}</BackLink>
       <PageHeading title={STUDENT_FORM.createTitle} />
       <StudentForm mode="create" onSubmit={handleSubmit} />
     </section>
@@ -93,6 +95,7 @@ function EditStudent({ id }: { id: string }) {
 
   return (
     <section>
+      <BackLink to="/estudiantes">{COMMON.back.students}</BackLink>
       <PageHeading title={STUDENT_FORM.editTitle} />
       {state.status === 'loading' ? <ScreenState kind="loading" count={1} /> : null}
       {state.status === 'error' ? (

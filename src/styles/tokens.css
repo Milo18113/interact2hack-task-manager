@@ -57,6 +57,8 @@
   --color-borde-control: rgba(255, 255, 255, 0.40);
   --color-accion: #A46CFB;
   --color-sobre-accion: #0B0612;
+  /* Fondo del ítem activo de la navegación: morado apagado, distinto del morado de la Señal (DESIGN.md §7.16). */
+  --color-nav-activo: #3A2F52;
   --color-ahora: #5CF000;
   --color-foco: #5CF000;
   --color-foco-sobre-accion: #0B0612;
@@ -85,6 +87,8 @@
   --texto-aviso: 900 24px/1 var(--fuente-display);
   --texto-base: 400 16px/1.6 var(--fuente-texto);
   --texto-boton: 600 15px/1 var(--fuente-texto);
+  /* Destinos del sidebar: Sora 600 en sentencia, más legible que las mayúsculas del botón (DESIGN.md §7.16). */
+  --texto-nav: 600 16px/1.2 var(--fuente-texto);
   --texto-meta: 400 14px/1.4 var(--fuente-texto);
   --texto-kicker: 600 12px/1.2 var(--fuente-texto);
   --texto-insignia: 600 12px/1 var(--fuente-texto);

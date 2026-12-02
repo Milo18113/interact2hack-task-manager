@@ -1,0 +1,37 @@
+/* Logo del Interact2Hack. Solo tokens (D-01 a D-03); sin colores propios: el logo ya trae los suyos.
+   Reglas del brandboard del cliente (docs/fuentes/Interact2Hack-Brandboard.html, sección 02):
+   - mínimo en pantalla: 96 px de ancho;
+   - zona de protección X = alto del «2»: ningún texto ni borde entra en ese margen;
+   - solo sobre fondos oscuros; sin deformar, rotar, recolorear ni aplicar filtros. */
+.brand-logo {
+  /* `--brand-alto` lo pone BrandLogo.tsx (LOGO_HEIGHT_PX = 48): ahí se prueba el mínimo de 96 px de
+     ancho. Con 48 px de alto el «2» mide cerca de 19 px, esa es la zona de protección X. */
+  --brand-zona-x: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-zona-x);
+  vertical-align: middle;
+}
+
+/* `height` fijo y `width` automático: conserva la proporción (no se deforma nunca). */
+.brand-logo__image {
+  display: block;
+  flex: none;
+  height: var(--brand-alto);
+  width: auto;
+}
+
+/* El monograma es cuadrado; mide lo mismo que el área tocable para encajar en una barra de íconos. */
+.brand-logo--mark .brand-logo__image {
+  height: var(--alto-tactil);
+  width: var(--alto-tactil);
+}
+
+/* «Staff» en el rótulo pequeño del sistema (DESIGN.md §5.3), separado del logo por X. */
+.brand-logo__label {
+  color: var(--color-texto-suave);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  white-space: nowrap;
+}

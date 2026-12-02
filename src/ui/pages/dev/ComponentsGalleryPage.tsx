@@ -22,6 +22,7 @@ import './ComponentsGalleryPage.css';
 
 const ICONS: IconName[] = [
   'play', 'check', 'clock', 'hourglass', 'alert', 'pin', 'people', 'person-off', 'bell', 'archive', 'chevron', 'close', 'plus',
+  'board', 'list', 'person', 'sign-out', 'save',
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

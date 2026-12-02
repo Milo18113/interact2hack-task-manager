@@ -6,7 +6,7 @@ import { isAppError } from '../../../application/errors';
 import { Button, Field, Notice, PageHeading } from '../../components';
 import { FormStack, focusField } from '../../components/forms';
 import { ACCOUNT } from '../../copy/auth';
-import { genericErrorMessage } from '../../copy/common';
+import { COMMON, genericErrorMessage } from '../../copy/common';
 import { isPasswordLongEnough } from '../../validation/credentials';
 import './AccountPage.css';
 
@@ -26,7 +26,7 @@ interface FieldErrors {
  * usuario cambia es su contraseña (R5.1), y primero se verifica la actual.
  */
 export function AccountPage() {
-  const { profile } = useAuth();
+  const { profile, signOut } = useAuth();
   const { auth } = useServices();
   const sectionTitleId = useId();
   const [current, setCurrent] = useState('');
@@ -144,6 +144,13 @@ export function AccountPage() {
           {submitting ? ACCOUNT.submitting : ACCOUNT.submit}
         </Button>
       </FormStack>
+
+      {/* En celular y tablet la barra inferior no tiene «Salir»: vive aquí. En escritorio está en el sidebar. */}
+      <div className="account__signout">
+        <Button variant="secondary" fullWidth icon="sign-out" onClick={() => void signOut()}>
+          {COMMON.nav.signOut}
+        </Button>
+      </div>
     </section>
   );
 }

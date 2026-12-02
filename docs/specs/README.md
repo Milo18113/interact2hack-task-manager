@@ -38,3 +38,4 @@ Las specs dicen **cómo se construye** la herramienta a partir del PRD (`docs/pr
 | 01 §5.3 | Se permite crear una tarea con fecha pasada (nace Vencida), con advertencia. |
 | 01 §5.4 | Los estudiantes dados de baja no aparecen en la lista de gestión. |
 | E2 (casos borde) | Agregar un responsable a una tarea completada no genera aviso de asignación. |
+| 01 §2 | Textos de los enlaces de regreso de los formularios: «‹ Tablero» (crear tarea), «‹ Tarea» (editar tarea) y «‹ Estudiantes» (crear y editar estudiante). |

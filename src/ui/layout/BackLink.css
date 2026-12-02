@@ -1,0 +1,13 @@
+/* Igual que `.detail-header__back`. Solo tokens (D-01 a D-03). */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-texto);
+}

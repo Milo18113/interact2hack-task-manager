@@ -4,7 +4,8 @@ import { useServices } from '../../../app/servicesContext';
 import type { TaskInput } from '../../../application/ports';
 import { PageHeading, ScreenState, flashState } from '../../components';
 import { TaskForm } from '../../components/tasks/TaskForm';
-import { genericErrorMessage } from '../../copy/common';
+import { COMMON, genericErrorMessage } from '../../copy/common';
+import { BackLink } from '../../layout/BackLink';
 import { TASK_FORM, TASK_FORM_FLASH } from '../../copy/taskForm';
 import { useTaskFormData } from '../../hooks/tasks/useTaskFormData';
 import { NotFoundPage } from '../NotFoundPage';
@@ -38,6 +39,11 @@ export function TaskFormPage() {
 
   return (
     <section>
+      {isEdit ? (
+        <BackLink to={`/tareas/${id}`}>{COMMON.back.task}</BackLink>
+      ) : (
+        <BackLink to="/tablero">{COMMON.back.board}</BackLink>
+      )}
       <PageHeading title={title} />
       {data.status === 'loading' ? <ScreenState kind="loading" count={3} /> : null}
       {data.status === 'error' ? (

@@ -14,7 +14,12 @@ export type IconName =
   | 'archive'
   | 'chevron'
   | 'close'
-  | 'plus';
+  | 'plus'
+  | 'board'
+  | 'list'
+  | 'person'
+  | 'sign-out'
+  | 'save';
 
 /**
  * Trazos de 24 × 24. Todos usan `currentColor`: el icono toma el color del texto o del borde
@@ -58,6 +63,22 @@ const PATHS: Record<IconName, ReactNode> = {
   chevron: <path d="M9 5l7 7-7 7" />,
   close: <path d="M5 5l14 14M19 5L5 19" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  // Navegación (DESIGN.md §7.16) y «Guardar avance». Mismo trazo: rectas, esquinas vivas, sin redondeo.
+  // Tablero: las cuatro celdas evocan el Indicador y la cuadrícula de franjas.
+  board: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
+  // Mis tareas: renglones con checks, la metáfora del pizarrón con lista de pendientes (brief).
+  list: <path d="M3 6.5l2 2 3.5-3.5M3 16.5l2 2 3.5-3.5M12 6h9M12 12h9M12 18h9" />,
+  // Mi cuenta: la misma figura de `person-off` sin la barra, para que se lean como familia.
+  person: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+    </>
+  ),
+  // Salir: marco de puerta abierto a la derecha y flecha que sale.
+  'sign-out': <path d="M10 4H4v16h6M9 12h9.5M16 8l4 4-4 4" />,
+  // Guardar: disquete con etiqueta arriba y placa abajo; la esquina cortada lo distingue de `archive`.
+  save: <path d="M4 4h13l3 3v13H4zM8 4v5h7V4M7 20v-6h10v6" />,
 };
 
 interface IconProps {

@@ -58,6 +58,7 @@
   --color-borde-control: rgba(255, 255, 255, 0.40);
   --color-accion: #A46CFB;
   --color-sobre-accion: #0B0612;
+  --color-nav-activo: #3A2F52;
   --color-ahora: #5CF000;
   --color-foco: #5CF000;
   --color-foco-sobre-accion: #0B0612;
@@ -313,6 +314,46 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
 .escritorio-cuerpo { padding: 0 var(--espacio-6) var(--espacio-6); display: grid; gap: var(--espacio-4); }
 .tablero-grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espacio-3); align-items: start; }
 
+/* ---------- 7.16 Navegación · 7.17 Íconos ---------- */
+/* Un destino: ícono de 24 px + nombre. En la barra inferior solo se ve el ícono (el nombre es aria-label). */
+.nav-destino { display: flex; align-items: center; gap: var(--espacio-3); min-height: var(--alto-tactil); padding: 0 var(--espacio-4); background: none; border: 0; color: var(--color-texto-suave); font: 600 16px/1.2 var(--fuente-texto); text-decoration: none; cursor: pointer; transition: color var(--duracion-ui) var(--curva), background-color var(--duracion-ui) var(--curva); }
+.nav-destino .ico { width: 24px; height: 24px; }
+.nav-destino:hover, .nav-destino.sim-hover { color: var(--color-texto); background: var(--color-superficie-hover); }
+.nav-destino[aria-current="page"], .nav-destino:active, .nav-destino.sim-presionado { color: var(--color-texto); background: var(--color-nav-activo); }
+/* El anillo va hacia dentro: el borde de la pantalla y el del sidebar no lo recortan. */
+.nav-destino:focus-visible, .nav-destino.sim-foco { outline: 3px solid var(--color-foco); outline-offset: -3px; }
+.nav-marco { border: var(--borde-componente) solid var(--color-borde); background: var(--color-fondo); }
+.nav-estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--espacio-4); align-items: start; }
+/* Barra de pestañas inferior (hasta 1024 px): alto táctil + 16 px; reparte el ancho a partes iguales. */
+.barra-nav { display: flex; background: var(--color-fondo); border-top: var(--borde-fino) solid var(--color-borde); }
+.barra-nav .nav-destino { flex: 1 1 0; min-width: 0; justify-content: center; min-height: calc(var(--alto-tactil) + var(--espacio-4)); padding: 0; }
+/* Sidebar (desde 1025 px): 264 px, marca arriba, «Salir» al pie. */
+.sidebar { display: flex; flex-direction: column; width: 264px; background: var(--color-fondo); border-right: var(--borde-fino) solid var(--color-borde); }
+.sidebar-marca { display: flex; align-items: center; min-height: calc(var(--alto-tactil) + var(--espacio-5)); padding: 0 var(--espacio-4); border-bottom: var(--borde-fino) solid var(--color-borde); color: var(--color-texto); font: 600 12px/1.2 var(--fuente-texto); text-transform: uppercase; letter-spacing: 0.2em; text-decoration: none; }
+.sidebar nav { display: flex; flex: 1; flex-direction: column; gap: var(--espacio-1); padding: var(--espacio-3); }
+.sidebar .nav-destino { width: 100%; }
+.sidebar .nav-pie { margin-top: auto; }
+.escritorio-app { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+.escritorio-main { min-width: 0; }
+.escritorio-app.mini { min-height: 360px; }
+.escritorio-app.mini .escritorio-main { display: grid; grid-template-rows: auto 1fr; }
+.escritorio-app.mini .encabezado { justify-content: flex-end; }
+.escritorio-app.mini .vacio-contenido { padding: var(--espacio-5) var(--espacio-6); color: var(--color-texto-suave); font-size: 14px; }
+/* Encabezado de las pantallas con sesión (celular y tablet): marca a la izquierda, Campana a la derecha. */
+.encabezado-marca { padding: 0 var(--espacio-4); min-height: calc(var(--alto-tactil) + var(--espacio-5)); border-bottom: var(--borde-fino) solid var(--color-borde); }
+.marca { color: var(--color-texto); font: 600 12px/1.2 var(--fuente-texto); text-transform: uppercase; letter-spacing: 0.2em; text-decoration: none; }
+.regreso { display: inline-flex; align-items: center; min-height: var(--alto-tactil); color: var(--color-accion); font: 600 14px/1 var(--fuente-texto); text-decoration: none; }
+.cuenta-datos { display: grid; gap: var(--espacio-1); }
+.cuenta-datos b { font-weight: 600; }
+.cuenta-datos span { font-size: 14px; color: var(--color-texto-suave); }
+.cuenta-salir { display: grid; padding-top: var(--espacio-4); border-top: var(--borde-fino) solid var(--color-borde); }
+/* Íconos: cuadrícula de 24 px, un nombre por ícono. */
+.iconos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: var(--espacio-3); }
+.icono-muestra { display: grid; justify-items: start; gap: var(--espacio-2); padding: var(--espacio-3); border: var(--borde-fino) solid var(--color-borde); }
+.icono-muestra .ico { width: 24px; height: 24px; }
+.icono-muestra code { font-size: 12px; }
+.icono-muestra.nuevo { border-color: var(--color-accion); }
+
 /* Accesibilidad */
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tabla th, .tabla td { text-align: left; padding: var(--espacio-2) var(--espacio-3); border-bottom: var(--borde-fino) solid var(--color-borde); }
@@ -333,6 +374,11 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
   .escritorio-cabeza, .escritorio-cuerpo { padding-left: var(--espacio-4); padding-right: var(--espacio-4); }
   .estudiante .acciones, .estudiante .acciones .btn { width: 100%; }
 }
+/* El mock de escritorio apila el sidebar sobre el contenido cuando la página del board es estrecha. */
+@media (max-width: 900px) {
+  .escritorio-app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { width: 100%; border-right: 0; border-bottom: var(--borde-fino) solid var(--color-borde); }
+}
 </style>
 </head>
 <body>
@@ -349,11 +395,18 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-archivo" viewBox="0 0 24 24"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <!-- Navegación y «Guardar avance» (DESIGN.md §7.16 y §7.17): mismos trazos que src/ui/components/Icon/Icon.tsx. -->
+  <symbol id="i-tablero" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M3 6.5l2 2 3.5-3.5M3 16.5l2 2 3.5-3.5M12 6h9M12 12h9M12 18h9"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h9.5M16 8l4 4-4 4"/></symbol>
+  <symbol id="i-guardar" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M7 20v-6h10v6"/></symbol>
 </svg>
 
 <main class="board">
   <header class="board-head">
-    <p class="t-kicker">Brand board · Señal de staff v1.1 · diciembre 2026</p>
+    <p class="t-kicker">Brand board · Señal de staff v1.2 · diciembre 2026</p>
     <h1 class="board-title">Organización del <em>staff</em> del Interact2Hack</h1>
     <p class="board-lead">Generado desde <code>DESIGN.md</code>: si algo no coincide, manda el DESIGN.md. Extiende la identidad Señal Neón v1.0 a la herramienta del staff. Los datos son de ejemplo y están fijados al viernes 19 de febrero de 2027 a las 09:35; cumplen R16 (próxima a vencer a 30 minutos), R18 a R21, R25 y R27.</p>
   </header>
@@ -372,6 +425,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <div class="swatch"><i style="background:var(--color-borde)"></i><div><b>Borde</b><code>--color-borde · blanco 14 %</code><span>1.37:1 · solo decorativo</span></div></div>
       <div class="swatch"><i style="background:var(--color-accion)"></i><div><b>Acción</b><code>--color-accion · #A46CFB</code><span>5.98:1 · botón primario, Señal de urgencia</span></div></div>
       <div class="swatch"><i style="background:var(--color-sobre-accion)"></i><div><b>Sobre acción (tinta)</b><code>--color-sobre-accion · #0B0612</code><span>5.83:1 sobre morado</span></div></div>
+      <div class="swatch"><i style="background:var(--color-nav-activo)"></i><div><b>Navegación activa</b><code>--color-nav-activo · #3A2F52</code><span>12.29:1 con texto blanco · destino activo, no es bloque morado</span></div></div>
       <div class="swatch"><i style="background:var(--color-ahora)"></i><div><b>Ahora · foco</b><code>--color-ahora · #5CF000</code><span>13.61:1 · contador, foco</span></div></div>
       <div class="swatch"><i style="background:var(--degradado-progreso)"></i><div><b>Progreso</b><code>--degradado-progreso</code><span>Morado → lima, solo avance</span></div></div>
     </div>
@@ -606,6 +660,79 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <div><p class="vacio">No tienes tareas asignadas. Cuando un administrador te asigne una, aparecerá aquí.</p><p class="ref" style="margin-top:var(--espacio-2)">Vacío.</p></div>
       <div><div class="aviso vencida" role="alert"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><b>No se pudo guardar</b><p>Tus pasos marcados siguen aquí.</p></div><button class="btn btn-secundario" type="button" style="margin-top:var(--espacio-3)">Reintentar</button></div>
     </div>
+
+    <h3 class="sub">7.16 Navegación · barra de pestañas inferior (hasta 1024 px)</h3>
+    <p class="ref" style="margin-bottom:var(--espacio-3)">Fija abajo y solo con íconos: el nombre de cada destino es accesible (<code>aria-label</code>) y el actual lleva <code>aria-current</code>. «Salir» no va aquí: en celular está dentro de «Mi cuenta». Se oculta en el detalle de tarea y en los formularios.</p>
+    <div class="grid-auto">
+      <div>
+        <div class="nav-marco">
+          <nav class="barra-nav" aria-label="Principal · barra del estudiante">
+            <a class="nav-destino" href="#navegacion" aria-current="page" aria-label="Mis tareas"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg></a>
+            <a class="nav-destino" href="#navegacion" aria-label="Mi cuenta"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg></a>
+          </nav>
+        </div>
+        <p class="ref" style="margin-top:var(--espacio-2)">Estudiante: Mis tareas (activo) y Mi cuenta.</p>
+      </div>
+      <div id="navegacion">
+        <div class="nav-marco">
+          <nav class="barra-nav" aria-label="Principal · barra del administrador">
+            <a class="nav-destino" href="#navegacion" aria-current="page" aria-label="Tablero"><svg class="ico" aria-hidden="true"><use href="#i-tablero"/></svg></a>
+            <a class="nav-destino" href="#navegacion" aria-label="Estudiantes"><svg class="ico" aria-hidden="true"><use href="#i-personas"/></svg></a>
+            <a class="nav-destino" href="#navegacion" aria-label="Mi cuenta"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg></a>
+          </nav>
+        </div>
+        <p class="ref" style="margin-top:var(--espacio-2)">Administrador: Tablero (activo), Estudiantes y Mi cuenta.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">7.16 Navegación · sidebar (desde 1025 px)</h3>
+    <p class="ref" style="margin-bottom:var(--espacio-3)">Ícono y nombre en Sora 600 de 16 px, sin mayúsculas. La marca va arriba y «Salir» al pie. La Campana no es un destino: queda arriba a la derecha del área de contenido (solo estudiantes). El del administrador está en la pantalla «Tablero» más abajo.</p>
+    <div class="escritorio escritorio-app mini" style="margin-top:0">
+      <aside class="sidebar">
+        <a class="sidebar-marca" href="#navegacion">Staff · Interact2Hack</a>
+        <nav aria-label="Principal · sidebar del estudiante">
+          <a class="nav-destino" href="#navegacion" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a>
+          <a class="nav-destino" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg><span>Mi cuenta</span></a>
+          <a class="nav-destino nav-pie" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Salir</span></a>
+        </nav>
+      </aside>
+      <div class="escritorio-main">
+        <div class="encabezado"><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
+        <p class="vacio-contenido">Área de contenido. El encabezado solo lleva la Campana; sin ella (administrador) no hay encabezado.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">7.16 Navegación · estados de un destino</h3>
+    <div class="nav-estados">
+      <div><div class="nav-marco"><a class="nav-destino" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a></div><p class="ref" style="margin-top:var(--espacio-2)">Reposo · texto suave sobre fondo 8.27:1</p></div>
+      <div><div class="nav-marco"><a class="nav-destino sim-hover" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a></div><p class="ref" style="margin-top:var(--espacio-2)">Hover · fondo superficie-hover, texto blanco</p></div>
+      <div><div class="nav-marco"><a class="nav-destino" href="#navegacion" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a></div><p class="ref" style="margin-top:var(--espacio-2)">Activo · <code>--color-nav-activo</code>, 12.29:1</p></div>
+      <div><div class="nav-marco"><a class="nav-destino sim-foco" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a></div><p class="ref" style="margin-top:var(--espacio-2)">Foco · anillo lima hacia dentro</p></div>
+      <div><div class="nav-marco"><a class="nav-destino sim-presionado" href="#navegacion"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><span>Mis tareas</span></a></div><p class="ref" style="margin-top:var(--espacio-2)">Presionado · fondo de activo mientras se toca</p></div>
+    </div>
+
+    <h3 class="sub">7.17 Íconos</h3>
+    <p class="ref" style="margin-bottom:var(--espacio-3)">Un solo lenguaje: 24 × 24 px, trazo de 2 px, <code>currentColor</code>, siempre decorativos (<code>aria-hidden</code>). Con borde morado, los cinco nuevos de esta versión. No se usan íconos de otras librerías ni emojis.</p>
+    <div class="iconos">
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><code>play</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><code>check</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg><code>clock</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-arena"/></svg><code>hourglass</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><code>alert</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-lugar"/></svg><code>pin</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-personas"/></svg><code>people</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-sin-persona"/></svg><code>person-off</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><code>bell</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-archivo"/></svg><code>archive</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg><code>chevron</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><code>close</code></div>
+      <div class="icono-muestra"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg><code>plus</code></div>
+      <div class="icono-muestra nuevo"><svg class="ico" aria-hidden="true"><use href="#i-tablero"/></svg><code>board</code></div>
+      <div class="icono-muestra nuevo"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg><code>list</code></div>
+      <div class="icono-muestra nuevo"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg><code>person</code></div>
+      <div class="icono-muestra nuevo"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg><code>sign-out</code></div>
+      <div class="icono-muestra nuevo"><svg class="ico" aria-hidden="true"><use href="#i-guardar"/></svg><code>save</code></div>
+    </div>
   </section>
 
   <!-- ============================== PANTALLAS ============================== -->
@@ -617,8 +744,9 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <div>
         <div class="celular">
           <div class="barra-sistema"><span>09:35</span><span>Estudiante</span></div>
-          <div class="encabezado"><h3 class="t-pantalla">Mis tareas</h3><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
+          <div class="encabezado encabezado-marca"><a class="marca" href="#pantallas">Staff · Interact2Hack</a><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
           <div class="cuerpo">
+            <h3 class="t-pantalla">Mis tareas</h3>
             <button class="senal" type="button" aria-label="¡Sigamos! 1 tarea vencida, 1 tarea vence en 25 minutos y 1 tarea nueva. Abrir avisos"><span class="t-senal">¡Sigamos!</span><span class="detalle"><span>1 vencida</span><span>1 en 25 min</span><span>1 nueva</span></span><span class="abrir" aria-hidden="true">›</span></button>
             <p class="grupo">Vencidas · 1</p>
             <a class="franja is-vencida" href="#detalle">
@@ -653,15 +781,22 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
               <div class="franja-vence"><span>Hoy</span><b>09:00</b></div>
             </a>
           </div>
+          <!-- En la app esta barra es fija al borde inferior (DESIGN.md §7.16); en el brand board se dibuja al final del mock. -->
+          <nav class="barra-nav" aria-label="Principal · Mis tareas">
+            <a class="nav-destino" href="#pantallas" aria-current="page" aria-label="Mis tareas"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg></a>
+            <a class="nav-destino" href="#pantallas" aria-label="Mi cuenta"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg></a>
+          </nav>
         </div>
-        <p class="leyenda">«Mis tareas»: la Señal de urgencia es el único bloque morado (1 vencida, 1 próxima y el desayuno, asignado sin leer); al tocarla se abre el Panel de avisos. Los grupos siguen R18 y R19.</p>
+        <p class="leyenda">«Mis tareas»: encabezado con la marca y la Campana, y barra de pestañas inferior solo con íconos (el activo en morado apagado). La Señal de urgencia es el único bloque morado (1 vencida, 1 próxima y el desayuno, asignado sin leer); al tocarla se abre el Panel de avisos. Los grupos siguen R18 y R19.</p>
       </div>
 
       <!-- Detalle -->
       <div id="detalle">
         <div class="celular">
           <div class="barra-sistema"><span>09:35</span><span>Estudiante</span></div>
-          <div class="cuerpo" style="padding-top:var(--espacio-4)">
+          <div class="encabezado encabezado-marca"><a class="marca" href="#pantallas">Staff · Interact2Hack</a><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
+          <div class="cuerpo" style="padding-top:var(--espacio-2)">
+            <a class="regreso" href="#pantallas">‹ Mis tareas</a>
             <div class="franja-insignias"><span class="insignia ejecucion"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-play"/></svg>En ejecución</span><span class="insignia proxima"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-arena"/></svg><span class="parte">Próxima:</span><span class="parte">25 min</span></span></div>
             <h3 class="t-pantalla">Check-in de participantes</h3>
             <div class="detalle-meta">
@@ -681,10 +816,10 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           </div>
           <div class="barra-fija">
             <p class="ayuda" id="ayuda-guardar">Con los 5 pasos marcados podrás confirmar la ejecución.</p>
-            <button class="btn btn-primario btn-ancho" type="button" aria-describedby="ayuda-guardar">Guardar avance</button>
+            <button class="btn btn-primario btn-ancho" type="button" aria-describedby="ayuda-guardar"><svg class="ico" aria-hidden="true"><use href="#i-guardar"/></svg>Guardar avance</button>
           </div>
         </div>
-        <p class="leyenda">Detalle de tarea con el checklist a medio completar; la acción principal a ancho completo en la barra fija.</p>
+        <p class="leyenda">Detalle de tarea con el checklist a medio completar. La barra de navegación se oculta aquí: se vuelve con «‹ Mis tareas» y la barra de acción fija ocupa el borde inferior, con el ícono de guardar.</p>
       </div>
 
       <!-- Panel de avisos -->
@@ -709,11 +844,45 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
         </div>
         <p class="leyenda">Panel de avisos: se abre desde la Campana o la Señal de urgencia; del más reciente al más antiguo, con su hora; al abrirlo, el contador vuelve a 0 y las nuevas dejan de contar en la Señal.</p>
       </div>
+
+      <!-- Mi cuenta (celular): «Salir» vive aquí -->
+      <div>
+        <div class="celular">
+          <div class="barra-sistema"><span>09:35</span><span>Estudiante</span></div>
+          <div class="encabezado encabezado-marca"><a class="marca" href="#pantallas">Staff · Interact2Hack</a><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
+          <div class="cuerpo">
+            <h3 class="t-pantalla">Mi cuenta</h3>
+            <div class="cuenta-datos"><b>Ana Torres</b><span>ana.torres@ejemplo.edu</span><span>0991234567</span></div>
+            <p class="ayuda">Si tus datos están mal, pídele a un administrador que los corrija.</p>
+            <p class="grupo">Cambiar contraseña</p>
+            <div class="campo"><label for="cta-actual">Contraseña actual</label><input id="cta-actual" type="password" value="demo1234"></div>
+            <div class="campo"><label for="cta-nueva">Contraseña nueva</label><input id="cta-nueva" type="password" value=""></div>
+            <button class="btn btn-primario btn-ancho" type="button">Cambiar contraseña</button>
+            <div class="cuenta-salir"><button class="btn btn-secundario btn-ancho" type="button"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Salir</button></div>
+          </div>
+          <nav class="barra-nav" aria-label="Principal · Mi cuenta">
+            <a class="nav-destino" href="#pantallas" aria-label="Mis tareas"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg></a>
+            <a class="nav-destino" href="#pantallas" aria-current="page" aria-label="Mi cuenta"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg></a>
+          </nav>
+        </div>
+        <p class="leyenda">Mi cuenta (celular): «Salir» no está en la barra inferior; va al final, como botón secundario con su ícono. Desde 1025 px «Salir» está al pie del sidebar y aquí no aparece.</p>
+      </div>
     </div>
 
     <!-- Tablero -->
     <div class="escritorio" id="tablero">
       <div class="barra-sistema"><span>Tablero de cumplimiento</span><span>Administrador</span></div>
+      <div class="escritorio-app">
+      <aside class="sidebar">
+        <a class="sidebar-marca" href="#tablero">Staff · Interact2Hack</a>
+        <nav aria-label="Principal · sidebar del administrador">
+          <a class="nav-destino" href="#tablero" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-tablero"/></svg><span>Tablero</span></a>
+          <a class="nav-destino" href="#tablero"><svg class="ico" aria-hidden="true"><use href="#i-personas"/></svg><span>Estudiantes</span></a>
+          <a class="nav-destino" href="#tablero"><svg class="ico" aria-hidden="true"><use href="#i-persona"/></svg><span>Mi cuenta</span></a>
+          <a class="nav-destino nav-pie" href="#tablero"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Salir</span></a>
+        </nav>
+      </aside>
+      <div class="escritorio-main">
       <div class="escritorio-cabeza"><h3 class="t-pantalla">Tablero</h3><button class="btn btn-primario" type="button"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg>Crear tarea</button></div>
       <div class="escritorio-cuerpo">
         <div class="indicador">
@@ -747,8 +916,10 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           <a class="franja is-completada" href="#tablero"><div class="franja-insignias"><span class="insignia completada"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg>Completada</span></div><span class="franja-titulo">Repartir kits de bienvenida</span><div class="franja-meta"><span><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg>Confirmó Sofía Ruiz · 08:52</span><span><svg class="ico ico-sm" aria-hidden="true"><use href="#i-personas"/></svg>Sofía Ruiz, Ana Torres</span></div><div class="barra"><i style="width:100%"></i></div><div class="franja-vence"><span>Hoy (4 de 4)</span><b>09:00</b></div></a>
         </div>
       </div>
+      </div>
+      </div>
     </div>
-    <p class="leyenda">Tablero: indicador arriba (R22), grupos en el orden de R19, lo más cercano al momento actual primero (R20), «Crear tarea» como único bloque morado.</p>
+    <p class="leyenda">Tablero (escritorio, desde 1025 px): sidebar persistente con ícono y texto, el destino activo en morado apagado y «Salir» al pie; sin Campana porque el administrador no recibe avisos. Indicador arriba (R22), grupos en el orden de R19, lo más cercano al momento actual primero (R20), «Crear tarea» como único bloque morado.</p>
   </section>
 
   <!-- ============================== ACCESIBILIDAD ============================== -->
@@ -772,9 +943,14 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           <tr><td>Borde de control sobre superficie</td><td>3.78:1</td><td>3:1</td></tr>
           <tr><td>Foco lima sobre fondo</td><td>13.61:1</td><td>3:1</td></tr>
           <tr><td>Foco tinta sobre acción (por dentro de la Señal de urgencia)</td><td>5.83:1</td><td>3:1</td></tr>
+          <tr><td>Texto sobre navegación activa (<code>--color-nav-activo</code>)</td><td>12.29:1</td><td>4.5:1</td></tr>
+          <tr><td>Texto suave sobre fondo (destinos de la navegación en reposo)</td><td>8.27:1</td><td>4.5:1</td></tr>
+          <tr><td>Texto sobre superficie-hover (destino con el puntero encima)</td><td>19.28:1</td><td>4.5:1</td></tr>
+          <tr><td>Foco lima sobre navegación activa</td><td>8.15:1</td><td>3:1</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="ref" style="margin-top:var(--espacio-3)">Punto abierto (DESIGN.md §8): el relleno de la navegación activa frente al fondo da solo 1.67:1; el estado lo refuerzan el ícono y el texto en blanco pleno y <code>aria-current</code>.</p>
   </section>
 </main>
 </body>

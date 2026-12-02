@@ -1,5 +1,12 @@
-/* DESIGN.md §6. Solo tokens (D-01 a D-03). */
+/* DESIGN.md §6 y §7.16. Solo tokens (D-01 a D-03).
+   Hasta 1024 px (celular y tablet): encabezado arriba y barra de pestañas fija abajo, solo íconos.
+   Desde 1025 px (escritorio): sidebar fijo a la izquierda con ícono y texto; el encabezado solo
+   lleva la Campana a la derecha. */
 .shell {
+  /* Medidas propias del marco: no hay token de ancho de sidebar ni de alto de barra. */
+  --shell-ancho-sidebar: 264px;
+  --shell-marca-alto: calc(var(--alto-tactil) + var(--espacio-5));
+  --shell-nav-alto: calc(var(--alto-tactil) + var(--espacio-4));
   min-height: 100dvh;
 }
 
@@ -28,26 +35,15 @@
   outline-offset: calc(-1 * var(--espacio-2));
 }
 
-/* La línea inferior va de borde a borde; el contenido queda en el contenedor de 1200 px. */
-.shell__header {
-  border-bottom: var(--borde-fino) solid var(--color-borde);
-}
-
-/* Celular: fila 1 = marca + Campana; fila 2 = navegación. */
-.shell__header-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  max-width: var(--ancho-contenedor);
-  margin: 0 auto;
-  padding: var(--espacio-2) var(--espacio-4) 0;
-}
-
-.shell__bar {
+/* Encabezado: marca a la izquierda, Campana a la derecha. */
+.shell__topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
-  min-height: var(--alto-tactil);
+  min-height: var(--shell-marca-alto);
+  padding: 0 var(--espacio-4);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
 }
 
 .shell__brand {
@@ -61,43 +57,47 @@
   text-decoration: none;
 }
 
-.shell__nav {
+/* Navegación: lista de destinos + «Salir». */
+.shell__nav-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .shell__link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: var(--espacio-3);
   min-height: var(--alto-tactil);
-  padding: 0;
+  padding: 0 var(--espacio-4);
   background: none;
   border: 0;
-  border-bottom: var(--borde-componente) solid transparent;
   border-radius: var(--radio);
   color: var(--color-texto-suave);
-  font: var(--texto-meta);
+  font: var(--texto-nav);
   text-decoration: none;
   cursor: pointer;
   transition:
     color var(--duracion-ui) var(--curva),
-    border-color var(--duracion-ui) var(--curva);
+    background-color var(--duracion-ui) var(--curva);
 }
 
 .shell__link:hover {
   color: var(--color-texto);
+  background: var(--color-superficie-hover);
 }
 
-/* Pantalla actual: subrayado morado, no solo color (principio 4). */
-.shell__link--active {
+/* Destino activo: relleno morado apagado (`--color-nav-activo`, distinto del morado de la Señal) y
+   texto blanco. No va solo en color: el ícono y el nombre lo acompañan y `aria-current` lo anuncia. */
+.shell__link[aria-current='page'] {
   color: var(--color-texto);
-  border-bottom-color: var(--color-accion);
+  background: var(--color-nav-activo);
 }
 
-/* «Salir» queda al final de la fila. */
-.shell__signout {
-  margin-left: auto;
+/* El anillo va hacia dentro: la barra y el sidebar recortan lo que sobresale. */
+.shell__link:focus-visible {
+  outline-offset: calc(-1 * var(--grosor-foco));
 }
 
 .shell__main {
@@ -110,34 +110,130 @@
   outline: none;
 }
 
-/* Escritorio: marca, navegación y Campana en una sola fila, con márgenes de 32 px. */
-@media (min-width: 641px) {
-  .shell__header-inner {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'brand nav bell';
-    align-items: center;
-    gap: var(--espacio-5);
-    padding: 0 var(--espacio-6);
-  }
-
-  .shell__bar {
-    display: contents;
-  }
-
-  .shell__brand {
-    grid-area: brand;
-  }
-
+/* ─── Celular y tablet (hasta 1024 px): barra de pestañas inferior, solo íconos ─── */
+@media (max-width: 1024px) {
   .shell__nav {
-    grid-area: nav;
-    justify-content: flex-start;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    background: var(--color-fondo);
+    border-top: var(--borde-fino) solid var(--color-borde);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .shell__bell {
-    grid-area: bell;
+  .shell__nav-list > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .shell__nav-list .shell__link {
+    justify-content: center;
+    min-height: var(--shell-nav-alto);
+    padding: 0;
+  }
+
+  /* El texto sigue en el DOM como nombre accesible; solo se oculta a la vista. */
+  .shell__label {
+    position: absolute;
+    width: var(--borde-fino);
+    height: var(--borde-fino);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* «Salir» en celular vive en «Mi cuenta». */
+  .shell__signout {
+    display: none;
+  }
+
+  /* Detalle y formularios: sin barra inferior (navigation.ts). */
+  .shell[data-bottom-nav='hidden'] .shell__nav {
+    display: none;
+  }
+
+  /* La barra fija tapa el final de la página: el `main` reserva su alto. */
+  .shell[data-bottom-nav='shown'] .shell__main {
+    padding-bottom: calc(var(--shell-nav-alto) + env(safe-area-inset-bottom) + var(--espacio-5));
+  }
+}
+
+/* ─── Tablet y escritorio (desde 641 px): más aire en el contenido ─── */
+@media (min-width: 641px) {
+  .shell__topbar {
+    padding: 0 var(--espacio-6);
   }
 
   .shell__main {
     padding: var(--espacio-6) var(--espacio-6) var(--espacio-8);
+  }
+}
+
+/* ─── Escritorio (desde 1025 px): sidebar persistente ─── */
+@media (min-width: 1025px) {
+  .shell {
+    padding-left: var(--shell-ancho-sidebar);
+  }
+
+  /* Encabezado sin marca ni línea: solo la Campana a la derecha. Sin Campana (administrador) queda
+     vacío y sin alto. */
+  .shell__topbar {
+    min-height: 0;
+    justify-content: flex-end;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .shell__bell {
+    padding: var(--espacio-3) var(--espacio-6) 0;
+  }
+
+  /* La marca se fija en la cabecera del sidebar. */
+  .shell__brand {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: var(--shell-ancho-sidebar);
+    height: var(--shell-marca-alto);
+    padding: 0 var(--espacio-4);
+    border-bottom: var(--borde-fino) solid var(--color-borde);
+  }
+
+  .shell__nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: var(--shell-ancho-sidebar);
+    padding: calc(var(--shell-marca-alto) + var(--espacio-3)) var(--espacio-3) var(--espacio-4);
+    background: var(--color-fondo);
+    border-right: var(--borde-fino) solid var(--color-borde);
+  }
+
+  .shell__nav-list {
+    flex-direction: column;
+    gap: var(--espacio-1);
+  }
+
+  .shell__nav-list > li > .shell__link {
+    width: 100%;
+  }
+
+  /* «Salir» al pie del sidebar. */
+  .shell__signout {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  /* La barra fija del detalle (H-19) empieza donde acaba el sidebar. `.shell` sube la especificidad:
+     TaskDetail.css define `.action-bar { left: 0 }` y, según el orden de carga, ganaría. */
+  .shell .action-bar {
+    left: var(--shell-ancho-sidebar);
   }
 }

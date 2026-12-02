@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
+import { BrandLogo } from '../components/BrandLogo/BrandLogo';
 import { COMMON } from '../copy/common';
 import './PublicLayout.css';
 
@@ -15,8 +16,8 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
         {COMMON.skipToContent}
       </a>
       <header className="public__header">
-        <Link className="public__brand" to="/">
-          {COMMON.brand}
+        <Link className="public__brand" to="/" aria-label={COMMON.brandLink}>
+          <BrandLogo />
         </Link>
       </header>
       <main className="public__main" id="contenido" tabIndex={-1}>

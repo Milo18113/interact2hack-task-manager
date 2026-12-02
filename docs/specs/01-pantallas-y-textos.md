@@ -1,6 +1,6 @@
 # Spec 01 · Pantallas y textos
 
-**Versión:** 1.1 · **Fecha:** 1 de diciembre de 2026 (la 1.1 reemplaza la Tarjeta de Novedades por la Señal de urgencia, §4.4)
+**Versión:** 1.2 · **Fecha:** 2 de diciembre de 2026 (la 1.1 reemplazó la Tarjeta de Novedades por la Señal de urgencia, §4.4; la 1.2 reemplaza la navegación del encabezado por la barra inferior y el sidebar, §2)
 **Cubre:** todas las épicas. Esta spec es la **fuente de todos los textos** de la interfaz (DESIGN.md §9). El código los copia tal cual en `src/ui/copy/`; si un texto falta aquí, se agrega aquí primero.
 
 Convenciones:
@@ -34,17 +34,33 @@ Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mens
 
 ## 2. Marco común
 
-**Encabezado** (todas las pantallas con sesión):
+**Encabezado y navegación** (todas las pantallas con sesión; componente en DESIGN.md §7.16, íconos en §7.17):
 
 | Elemento | Texto |
 | --- | --- |
 | Marca (enlace a `/`) | «Staff · Interact2Hack» |
-| Navegación del administrador | «Tablero» · «Estudiantes» · «Mi cuenta» · «Salir» |
-| Navegación del estudiante | «Mis tareas» · «Mi cuenta» · «Salir» + Campana (DESIGN.md §7.9) |
+| Nombre accesible de la navegación (`<nav aria-label>`) | «Principal» |
 | Nombre accesible de la Campana | «Avisos, {n} sin leer» · con 0: «Avisos» |
 | Enlace para saltar al contenido | «Saltar al contenido» |
 
-En celular, la navegación cabe en una fila; la Campana queda arriba a la derecha (DESIGN.md §6).
+**Destinos de la navegación**, en este orden. En la barra inferior (hasta 1024 px) solo se ve el ícono y el nombre es accesible (`aria-label` o texto oculto); en el sidebar (desde 1025 px) se ven ícono y nombre. El destino de la pantalla actual lleva `aria-current="page"`.
+
+| Perfil | Destino (ícono) | Nombre | Ruta |
+| --- | --- | --- | --- |
+| Administrador | `board` | «Tablero» | `/tablero` |
+| Administrador | `people` | «Estudiantes» | `/estudiantes` |
+| Administrador | `person` | «Mi cuenta» | `/cuenta` |
+| Estudiante | `list` | «Mis tareas» | `/mis-tareas` |
+| Estudiante | `person` | «Mi cuenta» | `/cuenta` |
+| Los dos, solo en el sidebar | `sign-out` | «Salir» | Cierra la sesión y va a `/ingresar` |
+
+**Dónde va cada cosa:**
+
+- **Campana** (solo estudiantes): arriba a la derecha del encabezado, en todos los anchos. No es un destino de la navegación.
+- **Salir:** al pie del sidebar (desde 1025 px). Hasta 1024 px **no está en la barra inferior**: es el botón «Salir» al final de «Mi cuenta» (§3.4).
+- **Barra inferior:** se ve en `/mis-tareas`, `/tablero`, `/estudiantes` y `/cuenta`. **Se oculta hasta 1024 px** en `/tareas/:id`, `/tareas/nueva`, `/tareas/:id/editar`, `/estudiantes/nuevo` y `/estudiantes/:id/editar`. Desde 1025 px el sidebar se ve en todas las pantallas con sesión. Las pantallas sin sesión (`/ingresar`, `/recuperar`, `/restablecer`) no tienen navegación.
+- **Enlace de regreso** arriba del encabezado de las pantallas sin barra, en todos los anchos: detalle del estudiante «‹ Mis tareas» (§4.3), detalle del administrador «‹ Tablero» (§5.2), crear tarea «‹ Tablero», editar tarea «‹ Tarea», crear y editar estudiante «‹ Estudiantes». `[DECISIÓN DE SPEC]` para los de los formularios (ya implementados así). En el sidebar el enlace de regreso también se ve; no sustituye a «Cancelar» de los formularios.
+- **Una sola `<nav>`** en el DOM: el CSS la presenta como barra inferior (hasta 1024 px) o como sidebar (desde 1025 px), y en la barra el texto de cada destino se oculta solo a la vista (sigue siendo su nombre accesible).
 
 **Errores genéricos:**
 
@@ -112,6 +128,7 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 | Sección | «Cambiar contraseña» |
 | Campos | «Contraseña actual» · «Contraseña nueva» · «Repite la contraseña» |
 | Botón primario | «Cambiar contraseña» |
+| Botón «Salir» (solo hasta 1024 px; desde 1025 px «Salir» está en el sidebar) | Secundario con el ícono `sign-out` a la izquierda: «Salir». Va al final de la pantalla, separado de la sección de contraseña por una línea fina. Cierra la sesión y va a `/ingresar`. |
 | Error: actual incorrecta | «Tu contraseña actual no coincide.» |
 | Éxito | Aviso «hecho»: «Cambiaste tu contraseña.» |
 
@@ -160,14 +177,14 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 
 **Observaciones (R13):** etiqueta «Observaciones · opcional», ayuda «Las ven todos los responsables de la tarea.», placeholder «Escribe algo que deba saber el resto del staff».
 
-**Barra inferior fija (DESIGN.md §7.6):**
+**Barra de acción fija (DESIGN.md §7.6).** No es la barra de navegación: en esta pantalla la de navegación está oculta hasta 1024 px (§2). El botón «Guardar avance» lleva el ícono `save` a la izquierda, decorativo.
 
 | Situación | Ayuda | Botón |
 | --- | --- | --- |
-| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar avance» |
-| Todos los pasos marcados | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar avance» |
+| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar avance» (ícono `save`) |
+| Todos los pasos marcados | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar avance» (ícono `save`) |
 | Completada (solo lectura) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» | Sin botón |
-| Vencida con pasos pendientes (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | Primario «Guardar avance» |
+| Vencida con pasos pendientes (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | Primario «Guardar avance» (ícono `save`) |
 
 **Diálogo de confirmación (R12.2, R11, D-15):**
 
@@ -291,7 +308,7 @@ Colores e iconos por tipo: DESIGN.md §7.7 (el `archivada` usa el color de `reti
 
 ### 5.2 `/tareas/:id` · Detalle de tarea, vista del administrador (R19.4)
 
-Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitadas sin motivo (no es su tarea), observaciones como texto, sin barra inferior. Enlace de regreso «‹ Tablero».
+Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitadas sin motivo (no es su tarea), observaciones como texto, sin barra de acción fija. Enlace de regreso «‹ Tablero». Hasta 1024 px tampoco hay barra de navegación (§2).
 
 | Clave | Texto |
 | --- | --- |

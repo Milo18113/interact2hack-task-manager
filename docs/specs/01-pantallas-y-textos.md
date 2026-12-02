@@ -80,13 +80,14 @@ En celular, la navegación cabe en una fila; la Campana queda arriba a la derech
 | Clave | Texto |
 | --- | --- |
 | Título | «Recuperar contraseña» |
-| Texto | «Te enviaremos un enlace a tu correo para que pongas una contraseña nueva.» |
+| Texto | «Solicita un enlace para cambiar tu contraseña con el correo de tu cuenta.» |
 | Campo | «Correo» |
 | Botón primario | «Enviar enlace» |
-| Aviso de éxito (tipo «hecho») | Título «Revisa tu correo» · texto «Si {correo} tiene una cuenta, te llegará un enlace en unos minutos.» |
+| Aviso de éxito (tipo «hecho») | Título «Correo de recuperación enviado» · texto «Enviamos un enlace de recuperación a {correo}.» |
+| Error: correo no reconocido | «No encontramos una cuenta activa con ese correo.» |
 | Enlace | «Volver a ingresar» |
 
-El mensaje de éxito es el mismo exista o no la cuenta, para no revelar qué correos están registrados.
+La solicitud de recuperación se envía a Auth cuando el correo corresponde a un perfil activo.
 
 ### 3.3 `/restablecer`
 

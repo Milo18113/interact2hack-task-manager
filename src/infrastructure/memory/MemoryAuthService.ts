@@ -60,18 +60,16 @@ export class MemoryAuthService implements AuthService {
 
   async requestPasswordReset(email: string, redirectTo: string): Promise<void> {
     const user = findUserByEmail(this.store.read(), email);
-    if (user && user.active) {
-      this.store.write((draft) => {
-        draft.recovery = {
-          email: user.email,
-          expiresAt: new Date(this.clock.now().getTime() + RECOVERY_TTL_MS).toISOString(),
-        };
-      });
-      // En demo no sale ningún correo: el enlace se imprime en consola. Con `?token=demo` la
-      // pantalla /restablecer sabe que viene del enlace. Siempre resuelve igual exista o no el
-      // correo (R5.2, AC-E1-17).
-      console.info(`[demo] Enlace de recuperación (simulado): ${redirectTo}?token=demo`);
-    }
+    if (!user?.active) throw new AppError('correo_no_reconocido');
+
+    this.store.write((draft) => {
+      draft.recovery = {
+        email: user.email,
+        expiresAt: new Date(this.clock.now().getTime() + RECOVERY_TTL_MS).toISOString(),
+      };
+    });
+    // La pantalla /restablecer reconoce el enlace de demo por el token.
+    console.info(`[demo] Enlace de recuperación (simulado): ${redirectTo}?token=demo`);
   }
 
   async updatePassword(newPassword: string): Promise<void> {

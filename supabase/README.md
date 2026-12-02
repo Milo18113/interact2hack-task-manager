@@ -12,6 +12,8 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 6. `migrations/004_admin_write_consistency.sql` para proteger altas y ediciones de tareas.
 7. `migrations/005_admin_account_consistency.sql` para guardar Auth y perfiles en la misma transacción.
 
+8. `migrations/006_password_recovery_profile.sql` para comprobar el correo contra perfiles activos antes de solicitar el enlace de recuperación.
+
 Aplica cada archivo una sola vez. Las siguientes migraciones siguen el orden numérico.
 Copia `.env.example` a `.env`, configura `VITE_DATA_SOURCE=supabase` y completa la URL y la clave pública del proyecto.
 El inicio de sesión usa correo y contraseña y consulta el perfil en `public.perfiles`
@@ -19,16 +21,23 @@ por ID de Auth. Deshabilita el registro público desde la configuración de Auth
 
 ## Gestión de estudiantes
 
-Después de aplicar hasta `005_admin_account_consistency.sql`, despliega la función desde la raíz del
-repositorio con la CLI vinculada al proyecto de pruebas:
+La función está implementada en `functions/admin-usuarios/` y se despliega por separado del frontend.
+Confirma en el SQL Editor del proyecto de pruebas que están aplicadas las migraciones hasta
+`005_admin_account_consistency.sql`. Luego ejecuta desde la raíz del repositorio:
 
-```powershell
-npx.cmd supabase functions deploy admin-usuarios --no-verify-jwt
+```sh
+npx supabase login
+npx supabase functions deploy admin-usuarios --project-ref <referencia-del-proyecto> --use-api --no-verify-jwt
 ```
 
-La función verifica el JWT con Auth y consulta el perfil de administrador activo antes de escribir.
-Usa las credenciales de servidor del entorno de funciones. Verifica el proyecto vinculado antes del
-despliegue y prueba las tres acciones con un administrador y con un estudiante.
+Usa la referencia del proyecto configurado en `VITE_SUPABASE_URL`. La función verifica el JWT
+con Auth y consulta el perfil de administrador activo antes de escribir. Usa las credenciales de
+servidor del entorno de funciones.
+
+Si el preflight `OPTIONS /functions/v1/admin-usuarios` responde `404 NOT_FOUND`, comprueba el
+despliegue en ese proyecto. Después del despliegue, el preflight debe responder `204`.
+Desde la aplicación, crea un estudiante de prueba, inicia sesión con su contraseña inicial,
+edita su perfil y dale de baja. Verifica que pierda el acceso y que deje de figurar en sus tareas.
 
 La baja quita el acceso y las asignaciones antes de pedir el bloqueo a Auth. Si ese bloqueo
 falla, vuelve a intentar «Dar de baja» desde el diálogo, o repite la acción `dar_de_baja`

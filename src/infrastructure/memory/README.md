@@ -64,7 +64,7 @@ Las decisiones de spec también están: agregar un responsable a una tarea compl
 
 ## Recuperar contraseña
 
-No sale ningún correo. `requestPasswordReset` guarda un enlace de recuperación (dura 1 h) y lo imprime en la consola del navegador: `[demo] Enlace de recuperación (simulado): …/restablecer?token=demo`. Con ese enlace, `updatePassword(nueva)` cambia la contraseña y deja la sesión iniciada, como Supabase. Siempre resuelve igual exista o no el correo (R5.2).
+No sale ningún correo. `requestPasswordReset` guarda un enlace de recuperación (dura 1 h) y lo imprime en la consola del navegador: `[demo] Enlace de recuperación (simulado): …/restablecer?token=demo`. Con ese enlace, `updatePassword(nueva)` cambia la contraseña y deja la sesión iniciada, como Supabase. Si el correo no corresponde a un usuario activo, devuelve `correo_no_reconocido` (R5.2).
 
 ## Cómo está hecho
 

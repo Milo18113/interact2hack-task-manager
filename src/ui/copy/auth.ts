@@ -34,17 +34,18 @@ export function loginErrorMessage(code: AppErrorCode): string {
 
 export const RECOVER = {
   title: 'Recuperar contraseña',
-  text: 'Te enviaremos un enlace a tu correo para que pongas una contraseña nueva.',
+  text: 'Solicita un enlace para cambiar tu contraseña con el correo de tu cuenta.',
   email: 'Correo',
   submit: 'Enviar enlace',
   // [no está en la spec] mientras se espera la respuesta.
   submitting: 'Enviando…',
   back: 'Volver a ingresar',
-  successTitle: 'Revisa tu correo',
-  /** El mismo mensaje exista o no la cuenta, para no revelar qué correos están registrados (R5.2). */
-  success: (email: string): string => `Si ${email} tiene una cuenta, te llegará un enlace en unos minutos.`,
+  successTitle: 'Correo de recuperación enviado',
+  success: (email: string): string => `Enviamos un enlace de recuperación a ${email}.`,
+
   errors: {
     emailRequired: 'Escribe tu correo.',
+    emailUnknown: 'No encontramos una cuenta activa con ese correo.',
     // Texto de spec 01 §5.5, reutilizado: la spec no define uno propio para esta pantalla.
     emailInvalid: 'Revisa el correo: debe tener la forma nombre@dominio.',
   },

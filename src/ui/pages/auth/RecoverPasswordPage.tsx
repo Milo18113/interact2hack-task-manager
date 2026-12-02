@@ -11,11 +11,7 @@ import { isValidEmail } from '../../validation/credentials';
 
 const EMAIL_ID = 'recuperar-correo';
 
-/**
- * `/recuperar` (spec 01 §3.2, AC-E1-16 y 17). El aviso de éxito es el mismo exista o no la
- * cuenta (R5.2): la pantalla no puede saber cuál de los dos casos fue, y aunque pudiera, no debe
- * decirlo.
- */
+/** `/recuperar` (spec 01 §3.2, AC-E1-16 y 17). */
 export function RecoverPasswordPage() {
   const { auth } = useServices();
   const [email, setEmail] = useState('');
@@ -49,7 +45,13 @@ export function RecoverPasswordPage() {
       await auth.requestPasswordReset(trimmed, `${window.location.origin}/restablecer`);
       setSentTo(trimmed);
     } catch (caught) {
-      setFormError(genericErrorMessage(isAppError(caught) ? caught.code : 'desconocido'));
+      const code = isAppError(caught) ? caught.code : 'desconocido';
+      if (code === 'correo_no_reconocido') {
+        setEmailError(RECOVER.errors.emailUnknown);
+        focusField(EMAIL_ID);
+      } else {
+        setFormError(genericErrorMessage(code));
+      }
     } finally {
       setSubmitting(false);
     }

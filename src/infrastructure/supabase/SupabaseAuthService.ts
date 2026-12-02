@@ -1,6 +1,7 @@
 import type { Session as SupabaseSession } from '@supabase/supabase-js';
 import { AppError, isAppError } from '../../application/errors';
 import type { AuthService, Session } from '../../application/ports';
+import { postgrestError } from './postgrestError';
 import { getSupabase } from '../../lib/supabase';
 import { closeSession, getCurrentSession, mapAuthError, startSession } from '../../services/authService';
 
@@ -49,8 +50,15 @@ export const supabaseAuthService: AuthService = {
     };
   },
   async requestPasswordReset(email, redirectTo) {
-    const { error } = await getSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo });
-    if (error && error.code !== 'user_not_found') throw mapAuthError(error);
+    const client = getSupabase();
+    const correo = email.trim();
+    const lookup = await client.rpc('correo_habilitado_para_recuperacion', { correo_solicitado: correo });
+    if (lookup.error) throw postgrestError(lookup.error, lookup.status);
+    if (lookup.data !== true) throw new AppError('correo_no_reconocido');
+
+    const { error } = await client.auth.resetPasswordForEmail(correo, { redirectTo });
+    if (error?.code === 'user_not_found') throw new AppError('correo_no_reconocido', undefined, { cause: error });
+    if (error) throw mapAuthError(error);
   },
   async updatePassword(password) {
     const { error } = await getSupabase().auth.updateUser({ password });

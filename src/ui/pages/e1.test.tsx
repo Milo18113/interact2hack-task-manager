@@ -359,7 +359,7 @@ describe('Mi cuenta (AC-E1-11, 14, 15)', () => {
 });
 
 describe('Recuperar y restablecer contraseña (AC-E1-16, 17)', () => {
-  it('muestra el mismo aviso con un correo que existe y con uno que no (AC-E1-16 y 17)', async () => {
+  it('confirma el envío para un correo registrado y muestra un error para uno desconocido (AC-E1-16 y 17)', async () => {
     await renderApp('/recuperar');
     type(RECOVER.email, ANA);
     fireEvent.click(screen.getByRole('button', { name: RECOVER.submit }));
@@ -369,8 +369,8 @@ describe('Recuperar y restablecer contraseña (AC-E1-16, 17)', () => {
 
     type(RECOVER.email, 'nadie@ejemplo.edu');
     fireEvent.click(screen.getByRole('button', { name: RECOVER.submit }));
-    expect(await screen.findByText(RECOVER.success('nadie@ejemplo.edu'))).toBeTruthy();
-    expect(screen.getByText(RECOVER.successTitle)).toBeTruthy();
+    expect(await screen.findByText(RECOVER.errors.emailUnknown)).toBeTruthy();
+    expect(screen.queryByText(RECOVER.successTitle)).toBeNull();
   });
 
   it('pide un correo con forma válida', async () => {

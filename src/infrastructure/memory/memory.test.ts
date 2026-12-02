@@ -98,9 +98,9 @@ describe('auth', () => {
     expect(await services.auth.verifyPassword(ANA, DEMO_PASSWORD)).toBe(false);
   });
 
-  it('restablece con el enlace de recuperación, y no revela si el correo existe (R5.2, AC-E1-17)', async () => {
+  it('restablece con el enlace de recuperación y rechaza correos desconocidos (R5.2, AC-E1-17)', async () => {
     const { services } = setup();
-    await services.auth.requestPasswordReset('nadie@ejemplo.edu', 'http://x/restablecer'); // resuelve igual
+    expect(await errorCode(services.auth.requestPasswordReset('nadie@ejemplo.edu', 'http://x/restablecer'))).toBe('correo_no_reconocido');
     expect(await errorCode(services.auth.updatePassword('otra-clave-1'))).toBe('sesion_vencida');
 
     await services.auth.requestPasswordReset(ANA, 'http://x/restablecer');

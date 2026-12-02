@@ -10,6 +10,7 @@ export type AppErrorCode =
   | 'tarea_editada'
   | 'sin_pasos'
   | 'correo_repetido'
+  | 'correo_no_reconocido'
   | 'credenciales_invalidas'
   | 'cuenta_deshabilitada'
   | 'sesion_vencida'

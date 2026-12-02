@@ -1,6 +1,6 @@
 # PRD · Organización del staff del Interact2Hack
 
-**Versión:** 1.1 · **Fecha:** 30 de noviembre de 2026 (la 1.1 separa cada regla en sub-reglas de una sola decisión, por el feedback del Avance 2; la 1.0 es del 25 de noviembre) · **Equipo:** Juan Burgos Landazuri y Emilio Puga
+**Versión:** 1.2 · **Fecha:** 1 de diciembre de 2026 (la 1.2 reemplaza el resumen de novedades por avisos de cambios (R25) y la señal de urgencia (R27); la 1.1, del 30 de noviembre, separa cada regla en sub-reglas de una sola decisión, por el feedback del Avance 2; la 1.0 es del 25 de noviembre) · **Equipo:** Juan Burgos Landazuri y Emilio Puga
 **Fuentes:** descripción del proyecto final (`docs/fuentes/descripcion-proyecto.md`) y respuestas del cliente del 11 de noviembre y aclaraciones del profesor (A-xx) (`docs/cliente/preguntas.md`).
 
 Este documento describe **qué** debe hacer la herramienta y **qué no**. No describe cómo se construye: las tecnologías, los datos y las pantallas se deciden en las specs, y cómo se ve se define en `DESIGN.md`.
@@ -21,7 +21,7 @@ Hay dos perfiles: **administrador** y **estudiante (staff)**. Cada usuario tiene
 | Perfil | Puede | No puede |
 | --- | --- | --- |
 | **Administrador** | Crear, ver, editar y eliminar estudiantes. Crear, ver, editar, archivar y asignar tareas. Ver el detalle de cualquier tarea, con su checklist y sus observaciones. Ver el tablero de cumplimiento. Cambiar su propia contraseña. | Crear, editar ni eliminar administradores `[SUPUESTO S-01]`. Ser responsable de una tarea, marcar pasos o confirmar una tarea. |
-| **Estudiante (staff)** | Ver la lista de sus tareas, pendientes y completadas. Entrar al detalle de una tarea suya. Marcar los pasos del checklist, escribir observaciones, guardar su avance y confirmar la ejecución. Ver sus avisos, el resumen de novedades y el historial de sus avisos. Cambiar su propia contraseña. | Ver tareas en las que no es responsable. Ver el tablero. Crear, editar, asignar ni archivar tareas. Gestionar usuarios. Editar su nombre, correo o teléfono `[SUPUESTO S-17]`. |
+| **Estudiante (staff)** | Ver la lista de sus tareas, pendientes y completadas. Entrar al detalle de una tarea suya. Marcar los pasos del checklist, escribir observaciones, guardar su avance y confirmar la ejecución. Ver sus avisos, el historial de sus avisos y la señal de urgencia. Cambiar su propia contraseña. | Ver tareas en las que no es responsable. Ver el tablero. Crear, editar, asignar ni archivar tareas. Gestionar usuarios. Editar su nombre, correo o teléfono `[SUPUESTO S-17]`. |
 
 Todos entran con su correo y su contraseña. No hay registro: los administradores vienen creados de antemano y a los estudiantes los crea un administrador (R2, R3).
 
@@ -39,7 +39,7 @@ Todos entran con su correo y su contraseña. No hay registro: los administradore
 | Prioridad | Funcionalidad |
 | --- | --- |
 | **Must** | Inicio de sesión con los dos perfiles, con los administradores creados de antemano. Gestión de estudiantes por los administradores. Cambio de contraseña por el propio usuario y recuperación por correo. Crear, editar, archivar y asignar tareas con fecha y hora de vencimiento, lugar, checklist y responsables. Lista de tareas del estudiante, con pendientes y completadas. Detalle de la tarea con el checklist compartido, observaciones, guardar avance y confirmar la ejecución. Estados y vencimiento de las tareas según las reglas R8 a R16. Tablero de cumplimiento para administradores (R19 a R22). Identidad visual del Interact2Hack. |
-| **Should** | Avisos dentro de la herramienta: tarea nueva asignada, tarea próxima a vencer y tarea vencida (R23). Resumen de novedades al abrir la herramienta (R25) e historial de avisos con los no leídos (R26). |
+| **Should** | Avisos dentro de la herramienta: tarea nueva asignada, tarea próxima a vencer y tarea vencida (R23). Avisos de cambios en sus tareas: completada por otro responsable, cambio de hora o lugar, retiro o archivo (R25). Historial de avisos con los no leídos (R26). Señal de urgencia en la lista del estudiante (R27). |
 | **Could** | Historial de cambios de cada tarea con sus fechas (P-16: «Extra si se puede»). Adjuntar evidencias al completar una tarea (P-18: «buen extra»). |
 | **Won't (esta versión)** | Categorías de tareas. Aprobación del administrador para cerrar una tarea. Un checklist por responsable. Notificaciones por correo, mensajería o push. Usuarios con más de un perfil. Usuario master o super administrador. |
 
@@ -148,17 +148,25 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R24.2 | El estudiante dado de baja se **retira de la lista de responsables** de todas sus tareas, incluidas las completadas y las archivadas. |
 | R24.3 | Las tareas de las que se lo retira recalculan su estado según R9. |
 | R24.4 | Se conserva el registro de quién confirmó cada tarea (R11.4). |
-| **R25** | **Resumen de novedades** `[SUPUESTO S-20]` |
-| R25.1 | Al abrir la herramienta, el estudiante ve un **resumen de novedades** ocurridas desde la última vez que la abrió. |
-| R25.2 | El resumen cuenta cinco tipos de cambio: tareas nuevas asignadas a él, tareas que comparte y que otro responsable completó, tareas suyas que vencieron, tareas suyas a las que un administrador les cambió la hora o el lugar, y tareas de las que lo retiraron o que se archivaron. |
-| R25.3 | El resumen se queda hasta que el estudiante lo **descarta**. |
-| R25.4 | Si no hay novedades, el resumen no se muestra. |
-| R25.5 | Los administradores no ven este resumen. |
+| **R25** | **Avisos de cambios en sus tareas** `[SUPUESTO S-20]` |
+| R25.1 | Un estudiante recibe un aviso cuando **otro responsable completa** una tarea que comparte con él. |
+| R25.2 | Un estudiante recibe un aviso cuando un administrador **cambia la fecha y hora de vencimiento o el lugar** de una tarea a su cargo. |
+| R25.3 | Un estudiante recibe un aviso cuando un administrador **lo retira** de una tarea. |
+| R25.4 | Un estudiante recibe un aviso cuando una tarea a su cargo **se archiva**. |
+| R25.5 | Junto con R23.1 (tarea nueva) y R23.3 (tarea vencida), estos avisos cubren todo lo que cambia en las tareas de un estudiante; no hay un resumen aparte. |
 | **R26** | **Historial de avisos** `[SUPUESTO S-21]` |
-| R26.1 | Los avisos de R23 **se guardan**. |
+| R26.1 | Los avisos de R23 y R25 **se guardan**. |
 | R26.2 | El estudiante puede consultar **todos sus avisos del evento**, del más reciente al más antiguo y con su hora. |
 | R26.3 | El estudiante ve **cuántos avisos no ha leído**. |
 | R26.4 | Al consultar sus avisos, quedan como leídos. |
+| **R27** | **Señal de urgencia** `[SUPUESTO S-22]` |
+| R27.1 | Solo los estudiantes ven la señal de urgencia; los administradores no. |
+| R27.2 | La señal cuenta tres cosas de las tareas del estudiante: las **vencidas** sin confirmar (R9), las **próximas a vencer** (R16.1) y las **nuevas**, que son aquellas cuyo aviso de asignación (R23.1) todavía no ha leído (R26.4). |
+| R27.3 | La señal aparece en la lista de tareas del estudiante **solo si al menos una** de las tres cuentas es mayor que cero. |
+| R27.4 | La señal lleva un **mensaje corto de ánimo** que cambia según la urgencia (cuántas vencidas, próximas a vencer y nuevas hay). |
+| R27.5 | Al tocar la señal se **abren los avisos** del estudiante (R26.2), que quedan como leídos (R26.4). |
+| R27.6 | Las vencidas y las próximas a vencer se cuentan por el estado de la tarea, no por sus avisos: leer los avisos no las quita de la señal. Dejan de contar cuando la tarea se completa o deja de estar a su cargo; una próxima a vencer que vence pasa a contar como vencida. |
+| R27.7 | Cada tarea cuenta **una sola vez**, en su tipo más urgente: vencida, luego próxima a vencer, luego nueva. |
 
 ## 7. Épicas
 
@@ -168,7 +176,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | E2 | Gestión de tareas | El administrador crea, edita, asigna y archiva tareas con su fecha y hora de vencimiento, lugar, checklist y responsables (R6, R7, R17). | Must |
 | E3 | Ejecución de tareas | El estudiante ve sus tareas, entra al detalle, marca los pasos del checklist compartido, escribe observaciones, guarda su avance y confirma la ejecución. Los estados y el vencimiento se actualizan solos (R8 a R16, R18). | Must |
 | E4 | Tablero de cumplimiento | Los administradores ven todas las tareas separadas por estado, con lo vencido primero, y un resumen de cuántas hay en cada estado (R19 a R22). | Must |
-| E5 | Avisos | El staff recibe avisos dentro de la aplicación por nuevas asignaciones, tareas próximas a vencer y tareas vencidas; al abrir la herramienta ve un resumen de lo que cambió desde su última visita, y puede consultar el historial de sus avisos (R23, R25, R26). | Should |
+| E5 | Avisos | El staff recibe avisos dentro de la aplicación por nuevas asignaciones, tareas próximas a vencer y tareas vencidas; también recibe avisos cuando otro responsable completa una tarea compartida, cuando cambian la hora o el lugar, y cuando lo retiran o se archiva una tarea; puede consultar el historial de sus avisos, y una señal de urgencia le muestra cuántas tareas tiene vencidas, próximas a vencer y nuevas (R23, R25, R26, R27). | Should |
 | E6 | Historial y evidencias | Registro de los cambios de cada tarea con sus fechas, y adjuntos como evidencia al completarla (P-16, P-18). | Could |
 
 ## 8. Supuestos y puntos abiertos
@@ -194,8 +202,9 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | S-17 | El estudiante no edita su nombre, correo ni teléfono; solo su contraseña (sección 2). | El cliente solo habló de que el usuario cambie su contraseña (P-10). | ¿El estudiante puede editar sus propios datos? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-18 | Los administradores usan una computadora y los estudiantes el celular, con conexión a internet durante el evento (sección 1). | Así lo plantean las instrucciones del Avance 2; el cliente no habló del contexto de uso ni de la conectividad. | ¿Habrá internet estable para el staff en todo el campus? ¿Los administradores también la usarán desde el celular? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-19 | Dos usuarios no pueden tener el mismo correo (R4). | El correo es el dato con el que se entra y al que llega la recuperación de contraseña (P-02); si se repite, no se sabría a qué cuenta entrar. Ninguna fuente lo exige. | ¿Debe ser obligatorio que no se repita el correo entre usuarios? | `[SUPUESTO]` · validar en el Avance 3 |
-| S-20 | Al abrir la herramienta, el estudiante ve un resumen de novedades desde su última visita, con cinco tipos de cambio; se queda hasta que lo descarta (R25). | El cliente pidió avisos «para vencimiento o nuevas tareas» (P-13). Un estudiante que vuelve a abrir la herramienta necesita saber qué cambió sin revisar tarea por tarea; el cambio de hora o lugar evita que llegue tarde o al aula equivocada. Usa el registro de quién confirmó y cuándo (S-05) y exige registrar cuándo se asignó, editó o retiró cada tarea. | ¿Qué cambios debe ver el estudiante al volver a abrir la herramienta? | `[SUPUESTO]` · validar en el Avance 3 |
-| S-21 | Los avisos se guardan y el estudiante puede consultarlos todos, con el número de no leídos (R26). | El cliente pidió avisos dentro de la aplicación (P-13), pero no si se pueden volver a ver. Sin historial, un aviso que no se leyó a tiempo se pierde. El evento dura tres días, así que no hace falta limitarlo. | ¿El estudiante necesita consultar los avisos anteriores? | `[SUPUESTO]` · validar en el Avance 3 |
+| S-20 | Además de los avisos de R23, el estudiante recibe avisos cuando otro responsable completa una tarea compartida, cuando cambian la hora o el lugar de una tarea suya, y cuando lo retiran o se archiva una tarea (R25). | El cliente pidió avisos «para vencimiento o nuevas tareas» (P-13). Un cambio de hora o de lugar sin aviso puede hacer que el estudiante llegue tarde o al aula equivocada. En la versión 1.1 esto era un resumen de novedades aparte; se reemplazó por avisos porque duplicaba el historial de avisos (R26) con otra lógica de conteo. Exige registrar quién confirmó (S-05) y cuándo se editó, retiró o archivó cada tarea. | ¿Qué cambios en sus tareas debe saber el estudiante? | `[SUPUESTO]` · validar en el Avance 3 |
+| S-21 | Los avisos de R23 y R25 se guardan y el estudiante puede consultarlos todos, con el número de no leídos (R26). | El cliente pidió avisos dentro de la aplicación (P-13), pero no si se pueden volver a ver. Sin historial, un aviso que no se leyó a tiempo se pierde. El evento dura tres días, así que no hace falta limitarlo. | ¿El estudiante necesita consultar los avisos anteriores? | `[SUPUESTO]` · validar en el Avance 3 |
+| S-22 | La lista del estudiante muestra una señal de urgencia con cuántas tareas tiene vencidas, próximas a vencer y nuevas sin leer, con un mensaje corto de ánimo; al tocarla abre sus avisos (R27). | La lista ordena por estado (R18.3), pero un estudiante que abre la herramienta necesita ver de un vistazo si algo exige atención ya. Contar en vez de destacar una sola tarea respeta el orden del PRD. Las nuevas se cuentan por aviso sin leer para que informen sin molestar: desaparecen en cuanto el estudiante revisa sus avisos. | ¿Le sirve al staff un resumen de lo urgente al abrir la herramienta? | `[SUPUESTO]` · validar en el Avance 3 |
 
 **Puntos abiertos:**
 
@@ -268,8 +277,13 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R23.5 | S-15 |
 | R24.1 | Descripción («eliminar usuarios») y S-16 |
 | R24.2 a R24.4 | Decisión del equipo sobre deshabilitación y retiro de asignaciones (S-16); R24.4 se apoya en R11.4 |
-| R25.1 | P-13 y S-20 |
-| R25.2 | S-20 y R11.4 (quién confirmó y cuándo) |
-| R25.3 a R25.5 | S-20; R25.5 sigue S-15 |
-| R26.1 | P-13, R23 y S-21 |
+| R25.1 | P-13 y S-20; se apoya en R11.4 (quién confirmó) |
+| R25.2 | S-20 y R14 (reagendar cambia la hora) |
+| R25.3 | S-20 y R7.3 |
+| R25.4 | S-20 y R17.1 |
+| R25.5 | S-20 |
+| R26.1 | P-13, R23, R25 y S-21 |
 | R26.2 a R26.4 | S-21 |
+| R27.1 | S-22; sigue S-15 (solo estudiantes) |
+| R27.2 | S-22, R9, R16.1, R23.1 y R26.4 |
+| R27.3 a R27.7 | S-22 |

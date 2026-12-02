@@ -1,3 +1,8 @@
 *.txt
+# Las licencias OFL de las fuentes autoalojadas sí se versionan (feedback F-3).
+!**/fonts/OFL-*.txt
 ejemplos/
 .env
+node_modules/
+dist/
+*.local

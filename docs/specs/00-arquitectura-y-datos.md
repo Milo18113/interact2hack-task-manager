@@ -18,7 +18,7 @@ flowchart LR
 
 | Capa | Responsabilidad | Puede importar |
 | --- | --- | --- |
-| `domain/` | Tipos y reglas puras: estado (R9), próxima a vencer (R16.1), orden (R19.3, R20), fechas en palabras, si se puede confirmar (R11.1), conteo de novedades (R25.2). Sin `Date.now()`: la hora actual entra como parámetro. | Nada fuera de `domain/`. |
+| `domain/` | Tipos y reglas puras: estado (R9), próxima a vencer (R16.1), orden (R19.3, R20), fechas en palabras, si se puede confirmar (R11.1), Señal de urgencia (R27.2, R27.4). Sin `Date.now()`: la hora actual entra como parámetro. | Nada fuera de `domain/`. |
 | `application/` | Casos de uso que orquestan ports y domain (`confirmTask`, `saveProgress`, `createTask`, `listMyTasks`, `getBoard`…). Ports como interfaces TypeScript. | `domain/`. |
 | `infrastructure/` | Adapters de Supabase que implementan los ports y traducen filas ↔ entidades. Lectura y validación de variables de entorno. | `application/ports`, `domain/`, `@supabase/supabase-js`. |
 | `ui/` | Páginas, componentes de DESIGN.md §7, hooks, rutas y guards. Cero reglas de negocio en componentes. | `application/`, `domain/` (solo tipos y formateadores). |
@@ -29,10 +29,10 @@ El cableado (qué adapter implementa cada port) se hace una sola vez en `src/ui/
 
 | Port | Métodos principales |
 | --- | --- |
-| `AuthService` | `signIn(email, password)`, `signOut()`, `currentSession()`, `requestPasswordReset(email)`, `updatePassword(newPassword)`, `verifyPassword(email, password)` |
+| `AuthService` | `signIn(email, password)`, `signOut()`, `currentSession()`, `onSessionChange(listener)`, `requestPasswordReset(email, redirectTo)`, `updatePassword(newPassword)`, `verifyPassword(email, password)` |
 | `UserRepository` | `getCurrentProfile()`, `listStudents({ activeOnly })`, `createStudent(input)`, `updateStudent(id, input)`, `disableStudent(id)` |
 | `TaskRepository` | `listForBoard()`, `listMine()`, `getById(id)`, `create(input)`, `update(id, input)`, `archive(id)`, `saveProgress(id, changes, notes)`, `confirm(id)` |
-| `NoticeRepository` | `listMine()`, `countUnread()`, `markAllRead()`, `getNews()`, `dismissNews()`, `syncTimeNotices()` |
+| `NoticeRepository` | `listMine()`, `countUnread()`, `markAllRead()`, `syncTimeNotices()` |
 | `Clock` | `now(): Date` |
 
 ## 2. Qué calcula el domain y qué guarda la base
@@ -49,7 +49,8 @@ La base guarda **hechos**; el domain **deriva** lo que depende de la hora actual
 | ¿Se puede confirmar? (R11.1) | domain **y** base | El domain decide qué muestra la UI; la RPC `confirmar_tarea` lo vuelve a validar. |
 | Conteo por estado (R22) | domain `countByStatus(tasks, now)` | Sobre las mismas tareas del tablero. |
 | Quién confirmó y cuándo (R11.4) | base | `tareas.confirmada_por`, `tareas.confirmada_en`. |
-| Avisos y novedades (R23, R25, R26) | base | Tabla `avisos` (§3). El domain agrupa los no vistos por tipo para la tarjeta de Novedades. |
+| Avisos (R23, R25, R26) | base | Tabla `avisos` (§3). |
+| Señal de urgencia (R27) | domain `countUrgency(tasks, notices, now)`, `pickUrgencyPhrase(counts)` y `computeUrgencySignal(…)` | V, P y N y la frase; `ui/copy` redacta los textos. Ver §3.2. |
 
 ### 2.1 Fecha en palabras
 
@@ -92,7 +93,6 @@ erDiagram
 | `telefono` | `text` not null | R4.1 |
 | `perfil` | enum `perfil_usuario` (`administrador`, `estudiante`) not null | R1.1, R1.2 |
 | `activo` | `boolean` not null default `true` | R24.1 |
-| `novedades_desde` | `timestamptz` not null default `now()` | Desde cuándo se cuentan novedades (R25.1, R25.3). Se mueve a `now()` al tocar «Entendido». |
 | `creado_en` | `timestamptz` default `now()` | |
 
 **`tareas`** (R6.1)
@@ -132,7 +132,7 @@ Al menos un paso por tarea (R6.2): lo garantiza la RPC `guardar_tarea` (§4), qu
 | `estudiante_id` | `uuid` → `perfiles.id` | PK compuesta. Trigger: el perfil debe ser `estudiante` y `activo` (R7.1). |
 | `asignado_en` | `timestamptz` default `now()` | Para el aviso de asignación (R23.1) |
 
-**`avisos`**: guarda los avisos de R23 y los eventos de Novedades de R25 (R26.1). Un registro por estudiante destinatario.
+**`avisos`**: guarda los avisos de R23 y de R25 (R26.1). Un registro por estudiante destinatario.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
@@ -148,23 +148,29 @@ Al menos un paso por tarea (R6.2): lo garantiza la RPC `guardar_tarea` (§4), qu
 
 Índice único parcial `(estudiante_id, tarea_id, tipo, vence_en_ref) where tipo in ('proxima','vencida')`: un solo aviso por vencimiento, aunque la sincronización corra muchas veces. Si la tarea se reagenda (R14.1), el nuevo vencimiento puede generar sus propios avisos.
 
-| `tipo` | Origen | Aviso R23 | Cuenta en Novedades (R25.2) |
+| `tipo` | Origen | Regla | Cuenta en la Señal (R27.2) |
 | --- | --- | --- | --- |
-| `asignada` | Trigger al insertar en `responsables` | Sí (R23.1) | «n tareas nuevas» |
-| `proxima` | RPC `sincronizar_avisos` | Sí (R23.2) | No (estado en vivo) |
-| `vencida` | RPC `sincronizar_avisos` | Sí (R23.3) | «n venció» |
-| `cambio_hora_lugar` | Trigger al cambiar `vence_en` o `lugar` | No (solo panel) | «n cambió de hora o lugar» |
-| `retirado` | Trigger al borrar de `responsables` por edición del admin | No (solo panel) | «n ya no es tuya» |
-| `archivada` | Trigger al poner `archivada_en` | No (solo panel) | «n ya no es tuya» |
-| `completada_por_otro` | RPC `confirmar_tarea`, para los demás responsables | No (solo panel) | «n completada por {nombre}» |
+| `asignada` | Trigger al insertar en `responsables` | R23.1 | Sí, como **nueva** (N) mientras `leido_en is null` |
+| `proxima` | RPC `sincronizar_avisos` | R23.2 | No: P sale del estado de la tarea (R27.6) |
+| `vencida` | RPC `sincronizar_avisos` | R23.3 | No: V sale del estado de la tarea (R27.6) |
+| `completada_por_otro` | RPC `confirmar_tarea`, para los demás responsables | R25.1 | No |
+| `cambio_hora_lugar` | Trigger al cambiar `vence_en` o `lugar`; `datos.campos` dice cuál cambió (`hora`, `lugar` o ambos) | R25.2 | No |
+| `retirado` | Trigger al borrar de `responsables` por edición del admin | R25.3 | No |
+| `archivada` | Trigger al poner `archivada_en` | R25.4 | No |
 
 El Panel de avisos (DESIGN.md §7.10) lista todos los tipos; el contador de la Campana cuenta los no leídos de todos los tipos.
 
-### 3.2 Novedades (R25)
+### 3.2 Señal de urgencia (R27)
 
-- Son los avisos del estudiante con `creado_en > perfiles.novedades_desde` y tipo distinto de `proxima`.
-- Se muestran mientras haya al menos uno (R25.4) y hasta que el estudiante toca «Entendido» (R25.3), que ejecuta `descartar_novedades()`: `novedades_desde = now()`.
-- `[DECISIÓN DE SPEC]` El PRD dice «desde la última vez que la abrió». La spec lo implementa como «desde la última vez que descartó el resumen»: un cambio que ocurre con la app abierta también aparece en la siguiente carga, y no se pierde una novedad si el estudiante cierra la app sin leerla.
+No tiene tabla propia: se deriva en el domain cada vez que se carga «Mis tareas», con `countUrgency(tasks, notices, now)` sobre `TaskRepository.listMine()` y `NoticeRepository.listMine()`.
+
+- **V (vencidas):** tareas del estudiante con estado Vencida (R9) según `computeStatus`.
+- **P (próximas a vencer):** tareas con `isDueSoon` (R16.1). Si P = 1, el detalle usa sus minutos (`ceil((dueAt − now) / 60 000)`).
+- **N (nuevas):** tareas no archivadas ni completadas a su cargo con un aviso `asignada` (`assigned` en el domain) sin leer (`leido_en is null`) entre los de `NoticeRepository.listMine()` (R23.1, R26.4).
+- **Cada tarea cuenta una sola vez**, en su tipo más urgente: vencida, luego próxima a vencer, luego nueva (R27.7). Una tarea recién asignada que ya está vencida cuenta en V, no en N.
+- **Frase y detalle:** el domain devuelve los conteos y la frase (`no_panic`, `keep_going`, `lets_go`, `heads_up`, `new`) según la tabla de la spec 01 §4.4, o ninguna si V + P + N = 0 (R27.3); `ui/copy` redacta la frase, el detalle y el nombre accesible.
+- **Leer:** abrir el Panel ejecuta `marcar_avisos_leidos()`; al cerrarlo, la UI vuelve a pedir `listMine()` y recalcula: N pasa a 0, V y P no cambian (R27.5, R27.6).
+- **Reloj:** la UI recalcula cada 60 s junto con `sincronizar_avisos()` (§3.3), así P y V se mueven solas.
 
 ### 3.3 Avisos que dependen de la hora (R23.2, R23.3)
 
@@ -185,7 +191,6 @@ Todas validan `auth.uid()`, que el perfil esté `activo` y el perfil que corresp
 | `confirmar_tarea(tarea_id)` | Responsable | Rechaza si algún paso no está marcado, si ya está confirmada o si está archivada. Escribe `confirmada_por`, `confirmada_en` e inserta `completada_por_otro` para los demás responsables. | R11.1–R11.4, R15.2 |
 | `sincronizar_avisos()` | Estudiante (y `pg_cron`) | §3.3 | R23.2, R23.3 |
 | `marcar_avisos_leidos()` | Estudiante | `leido_en = now()` en sus avisos no leídos. | R26.4 |
-| `descartar_novedades()` | Estudiante | §3.2 | R25.3 |
 
 **Por qué `guardar_avance` recibe cambios y no el checklist completo:** con varios responsables (R10), si Ana y Luis abren la tarea a la vez y cada uno guarda su lista completa, el último en guardar desmarcaría lo que marcó el otro. Enviando solo lo que cada uno tocó, los dos cambios se conservan.
 
@@ -207,7 +212,7 @@ El tablero (R19.1) no tiene tabla propia: un estudiante no puede ver tareas ajen
 
 ## 6. Edge Function `admin-usuarios`
 
-Única pieza que usa la `service_role` key (secreto de la función, nunca en el frontend). Verifica el JWT del llamador y que `es_admin()`.
+Única pieza que usa la secret key (`SUPABASE_SECRET_KEY`, antes `service_role`; secreto de la función, nunca en el frontend). Verifica el JWT del llamador y que `es_admin()`.
 
 | Acción | Qué hace | Reglas |
 | --- | --- | --- |
@@ -230,9 +235,9 @@ Nunca acepta un `id` de un administrador (R2.3).
 | Variable | Dónde | Para qué |
 | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Frontend | URL del proyecto |
-| `VITE_SUPABASE_ANON_KEY` | Frontend | Key pública (protegida por RLS) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Frontend | Publishable key (`sb_publishable_…`), pública y protegida por RLS |
 | `VITE_EVENT_TIMEZONE` | Frontend | Zona horaria para la fecha en palabras. Por defecto `America/Guayaquil`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Solo script de seed y secretos de la Edge Function | Crear usuarios de antemano. **Nunca** con prefijo `VITE_`. |
+| `SUPABASE_SECRET_KEY` | Solo script de seed y secretos de la Edge Function | Secret key (`sb_secret_…`, reemplaza a la antigua `service_role`). Crear usuarios de antemano. **Nunca** con prefijo `VITE_`. |
 
 ## 9. Datos de demo (`supabase/seed.sql` + `scripts/seed.mjs`)
 

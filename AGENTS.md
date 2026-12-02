@@ -53,7 +53,7 @@ src/
 ├── domain/                  # Entidades y reglas puras (sin React, sin Supabase, sin fechas del sistema)
 │   ├── task/                # Task, estado (R9), próxima a vencer (R16), orden (R19.3, R20)
 │   ├── user/                # User, perfiles (R1)
-│   ├── notice/              # Avisos y novedades (R23, R25, R26)
+│   ├── notice/              # Avisos y Señal de urgencia (R23, R25, R26, R27)
 │   └── time/                # Fechas en palabras («Hoy», «Mañana (2 de 5)»)
 ├── application/
 │   ├── ports/               # Interfaces: TaskRepository, UserRepository, AuthService, NoticeRepository, Clock
@@ -109,7 +109,7 @@ Previstos a partir de la Fase 3 del plan (todavía no hay `package.json`):
 
 - Escribir colores, fuentes, tamaños o radios literales fuera de `src/styles/tokens.css`.
 - Instalar librerías de estilos o de componentes.
-- Mostrar la tarjeta de Novedades, la Campana o el Panel de avisos a un administrador (R23.5, R25.5).
+- Mostrar la Señal de urgencia, la Campana o el Panel de avisos a un administrador (R23.5, R27.1).
 - Borrar tareas: se archivan (R17.1).
 - Usar la `service_role` key en el frontend. Solo la usa la Edge Function.
 - Subir secretos. `.env` está en `.gitignore`.

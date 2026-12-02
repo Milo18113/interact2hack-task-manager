@@ -1,6 +1,6 @@
 # DESIGN.md · Organización del staff del Interact2Hack
 
-Sistema de diseño **«Señal de staff»**, versión 1.0 (noviembre 2026).
+Sistema de diseño **«Señal de staff»**, versión 1.1 (1 de diciembre de 2026). Los cambios respecto a la 1.0 están en §11.
 
 Este archivo es la fuente de verdad de cómo se **ve** y se **comporta** la interfaz de la herramienta de organización del staff. No define funcionalidad: qué hace la herramienta lo dice el PRD (`docs/prd/PRD.md`). Cuando una tarea toque la interfaz, el agente lee este archivo antes de escribir código.
 
@@ -29,7 +29,7 @@ El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.
 ## 3. Principios
 
 1. **El negro manda.** Toda pantalla parte de `--color-fondo`. No hay modo claro: la identidad es oscura por diseño (brandboard §13).
-2. **Una sola señal morada por pantalla.** Como máximo un bloque sólido morado: la tarjeta de Novedades o la acción principal. Si hay dos, ninguna destaca (brandboard, principio 2).
+2. **Una sola señal morada por pantalla.** Como máximo un bloque sólido morado: la Señal de urgencia o la acción principal. Si hay dos, ninguna destaca (brandboard, principio 2).
 3. **Lima = ahora.** El lima marca lo que está en curso: la insignia «En ejecución», el contador de avisos sin leer y el anillo de foco. Nunca como fondo de áreas grandes.
 4. **Nunca solo color.** Todo estado lleva texto e icono. El color refuerza; no informa por sí solo.
 5. **Lo que falta destaca, lo hecho se apaga.** Pendiente en morado o blanco; completado en gris (H-07, H-21).
@@ -42,7 +42,7 @@ El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.
 | --- | --- |
 | Dirección «Señal»: lenguaje de cartel del evento, con títulos en Big Shoulders y cifras grandes | Se distingue de otras herramientas de tareas, es fiel a la marca, muestra la información de forma jerárquica y se siente como el hub del Interact2Hack (`01-eleccion.md`). |
 | Tema oscuro único | Lo exige el brandboard («Modo claro: no se ofrece»). El contraste alto del blanco sobre negro (20.54:1) también resiste el uso en exteriores. |
-| La tarjeta morada es **Novedades**, no «tu próxima tarea» | La versión anterior coronaba una tarea mientras otra vencida quedaba debajo, contra R18 y R19 (H-06). Novedades resume lo que cambió desde la última visita (R25) y la lista conserva el orden del PRD. |
+| La tarjeta morada es la **Señal de urgencia**, no «tu próxima tarea» ni un resumen de novedades | «Tu próxima tarea» coronaba una tarea mientras otra vencida quedaba debajo, contra R18 y R19 (H-06). El resumen de Novedades que la reemplazó en la 1.0 duplicaba el Panel de avisos con otra lógica de conteo (desde el último «Entendido» frente a los no leídos), así que sus tipos pasaron a ser avisos (R25). La Señal cuenta lo urgente (vencidas, próximas a vencer y nuevas sin leer) sin destacar ninguna tarea, así que la lista conserva el orden del PRD (R27; cambio del 1 dic, §11). |
 | Franjas en lugar de tarjetas con borde completo | Cada tarea se entiende como un renglón propio que se abre para ver el detalle y el checklist (descripción: «ingresar al detalle de la tarea»). |
 | Fecha en palabras a la izquierda, hora a la derecha | «Hoy», «Mañana», «En 3 días», «Venció» se leen más rápido que una fecha durante un evento de tres días; la hora queda grande y alineada para comparar (H-02). |
 | Insignias sólidas para lo que pide atención, contorno para lo que espera | Vencida y próxima a vencer en relleno; Pendiente y No asignada en contorno. El lima de «En ejecución» sigue «Lima = ahora» (H-04, rechazado el cambio). |
@@ -66,7 +66,7 @@ Todos los tokens viven en un único archivo de tokens (por ejemplo `src/styles/t
 | `--color-texto-suave` | `rgba(255, 255, 255, 0.64)` | Texto secundario, metadatos, ayudas |
 | `--color-borde` | `rgba(255, 255, 255, 0.14)` | Bordes decorativos, separadores, pasos completados |
 | `--color-borde-control` | `rgba(255, 255, 255, 0.40)` | Borde de campos, casillas y franjas (elementos que se tocan) |
-| `--color-accion` | `#A46CFB` | Botón primario, tarjeta de Novedades, enlaces, pasos pendientes |
+| `--color-accion` | `#A46CFB` | Botón primario, Señal de urgencia, enlaces, pasos pendientes |
 | `--color-sobre-accion` | `#0B0612` | Texto e iconos sobre `--color-accion` y sobre los rellenos de estado (tinta de marca) |
 | `--color-ahora` | `#5CF000` | Contador de avisos sin leer, hover del botón primario |
 | `--color-foco` | `#5CF000` | Anillo de foco sobre fondo y superficie |
@@ -101,14 +101,14 @@ Big Shoulders va siempre en mayúsculas y **nunca por debajo de 24 px** ni en p�
 | --- | --- | --- |
 | `--texto-cifra` | Display · 64 / 0.85 · 900 (44 en celular) | Números del Indicador del tablero |
 | `--texto-pantalla` | Display · 40 / 0.9 · 900 | Título de la pantalla («Mis tareas», título en el detalle) |
-| `--texto-senal` | Display · 36 / 0.92 · 900 | Titular de la tarjeta de Novedades |
+| `--texto-senal` | Display · 36 / 0.92 · 900 | Frase de la Señal de urgencia («¡PILAS!») |
 | `--texto-hora` | Display · 32 / 1 · 900 | Hora de vencimiento en la franja |
 | `--texto-tarea` | Display · 28 / 0.95 · 900 | Título de la tarea en la franja; numeral del checklist |
 | `--texto-aviso` | Display · 24 / 1 · 900 | Título de un aviso; título de sección del panel |
 | `--texto-base` | Texto · 16 / 1.6 · 400 | Texto de lectura, pasos del checklist, campos (nunca menos de 16 px en campos) |
 | `--texto-boton` | Texto · 15 / 1 · 600, mayúsculas, +0.08 em | Botones |
 | `--texto-meta` | Texto · 14 / 1.4 · 400 | Lugar, responsables, ayudas, texto de avisos (H-03) |
-| `--texto-kicker` | Texto · 12 / 1.2 · 600, mayúsculas, +0.2 em | Rótulos: «Novedades», títulos de grupo, etiquetas de campo |
+| `--texto-kicker` | Texto · 12 / 1.2 · 600, mayúsculas, +0.2 em | Rótulos: títulos de grupo («Vencidas · 1»), etiquetas de campo |
 | `--texto-insignia` | Texto · 12 / 1 · 600, mayúsculas, +0.14 em | Insignias de estado |
 
 ### 5.4 Espaciado, radios y bordes
@@ -159,7 +159,7 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 | Peligro | transparente | `--color-vencida` | 2 px `--color-vencida` | Fondo `--color-vencida`, texto tinta |
 | Deshabilitado | transparente | `--color-texto-suave` | 2 px punteado `--color-borde-control` | — |
 
-- Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar avance», «Asignar», «Entendido»).
+- Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar avance», «Asignar», «Reintentar»).
 - Un solo botón primario por pantalla, y cuenta como el bloque morado de esa pantalla (principio 2).
 - Deshabilitado: usa `aria-disabled="true"`, sigue siendo enfocable y muestra el motivo en texto cerca, asociado con `aria-describedby` («Faltan 3 pasos por marcar», R11.1; H-12).
 
@@ -178,7 +178,7 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 Bloque rectangular (radio 0) con icono + texto en `--texto-insignia`, relleno y contorno según §5.2. El texto es siempre visible; el icono es decorativo (`aria-hidden="true"`).
 
 - **Próxima a vencer** se suma a la insignia del estado y lleva el tiempo restante en dos partes: «Próxima:» y «25 min». Cada parte no se corta por dentro (`white-space: nowrap`); si las dos no caben en una línea, «25 min» baja **entera** a la línea siguiente (H-05). Aparece solo cuando faltan 30 minutos o menos (R16).
-- Sobre la tarjeta morada, las insignias se invierten: relleno tinta con texto del color del estado.
+- Sobre un bloque morado, las insignias se invierten: relleno tinta con texto del color del estado.
 
 ### 7.4 Franja de tarea
 
@@ -227,27 +227,38 @@ Pantalla del estudiante al abrir una franja.
 
 Bloque con fondo `--color-superficie`, borde izquierdo de 6 px en el color del tipo, icono de 20 px **en el mismo color que el borde**, título en `--texto-aviso` y texto en `--texto-meta` y `--color-texto-suave`.
 
-| Tipo | Color del borde y del icono | Icono | Ejemplo |
-| --- | --- | --- | --- |
-| Tarea nueva | `--color-ejecucion` (lima) | Reproducir | «Nueva tarea para ti · «Check-in de participantes» · Hall principal · Hoy 10:00» |
-| Próxima a vencer | `--color-proxima` (ámbar) | Reloj de arena | «Próxima a vencer · «Check-in de participantes» vence en 25 min · faltan 3 pasos» |
-| Vencida | `--color-vencida` (rojo) | Triángulo de alerta | «Tarea vencida · «Preparar sala de mentorías» venció a las 08:30. Todavía puedes completarla.» |
-| Cambio de hora o lugar | `--color-accion` (morado) | Reloj | «Cambió la hora · «Check-in de participantes» ahora vence a las 10:30» |
-| Te retiraron de una tarea | `--color-accion` (morado) | Persona tachada | «Ya no eres responsable de «Montar audio del teatro»» |
-| Completada por otro | `--color-borde-control` (gris) | Marca de verificación | «Luis Mena completó «Repartir kits de bienvenida» · 09:42» |
-| Hecho (confirmaste tú) | `--color-ejecucion` (lima) | Marca de verificación | «Completaste «Check-in de participantes» · 14:02» |
+| Tipo (regla) | Título | Color del borde y del icono | Icono | Texto de ejemplo |
+| --- | --- | --- | --- | --- |
+| Tarea nueva (R23.1) | «Nueva tarea para ti» | `--color-ejecucion` (lima) | Reproducir | «Preparar el desayuno del sábado» · Cafetería del campus · Mañana 07:30 |
+| Próxima a vencer (R23.2) | «Próxima a vencer» | `--color-proxima` (ámbar) | Reloj de arena | «Check-in de participantes» vence en 25 min · faltan 3 pasos |
+| Vencida (R23.3) | «Tarea vencida» | `--color-vencida` (rojo) | Triángulo de alerta | «Preparar la sala de mentorías del Reto 02» venció a las 08:30. Todavía puedes completarla. |
+| Completada por otro responsable (R25.1) | «Completada por otra persona» | `--color-borde-control` (gris) | Marca de verificación | Sofía Ruiz completó «Repartir kits de bienvenida» · 08:52 |
+| Cambio de hora (R25.2) | «Cambió la hora» | `--color-accion` (morado) | Reloj | «Check-in de participantes» ahora vence hoy a las 10:00 |
+| Cambio de lugar (R25.2) | «Cambió el lugar» | `--color-accion` (morado) | Ubicación | «Charla inaugural» ahora es en el Aula 101 |
+| Cambio de hora y lugar (R25.2) | «Cambió la hora y el lugar» | `--color-accion` (morado) | Reloj | «Charla inaugural» ahora vence hoy a las 11:00 en Aula 101 |
+| Te retiraron (R25.3) | «Ya no es tuya» | `--color-accion` (morado) | Persona tachada | Te retiraron de «Montar el audio del teatro» |
+| Tarea archivada (R25.4) | «Ya no es tuya» | `--color-accion` (morado) | Caja de archivo | Se archivó «Montar el audio del teatro». Ya no aparece en tu lista. |
+| Hecho (confirmaste tú) | «Completaste la tarea» | `--color-ejecucion` (lima) | Marca de verificación | «Check-in de participantes» · confirmada por ti a las 09:52 |
+
+Los nueve primeros tipos se guardan y forman el Panel de avisos (R26.1). «Completaste la tarea» es la respuesta inmediata a tu propia acción: se muestra en la pantalla del detalle y no se guarda. Los títulos y textos exactos están en `docs/specs/01-pantallas-y-textos.md`.
 
 Se anuncian con `role="status"`; el de tarea vencida con `role="alert"`.
 
-### 7.8 Tarjeta de Novedades
+### 7.8 Señal de urgencia
 
-El único bloque morado de «Mis tareas». Resume lo ocurrido desde la última vez que el estudiante abrió la herramienta (R25). Solo para estudiantes.
+El único bloque morado de «Mis tareas». Cuenta lo urgente de las tareas del estudiante (vencidas, próximas a vencer y nuevas sin leer) sin destacar ninguna tarea, así que la lista conserva el orden del PRD (R27, H-06). Solo para estudiantes (R27.1). Reemplaza a la tarjeta de Novedades de la 1.0 (§11).
 
-- Fondo `--color-accion`, todo el texto en `--color-sobre-accion` puro, sin opacidad (H-08).
-- Rótulo «NOVEDADES» en `--texto-kicker`; titular en `--texto-senal` con el total: «3 novedades».
-- Una línea por tipo de cambio, en Sora 600 de 15 px, solo los tipos que tengan al menos uno: «2 tareas nuevas», «1 completada por Luis Mena», «1 venció», «1 cambió de hora o lugar», «1 ya no es tuya».
-- Botón «Entendido» con la variante «Sobre morado». Al tocarlo la tarjeta desaparece hasta que haya novedades nuevas. Si no hay novedades, la tarjeta no se muestra.
-- El anillo de foco dentro de la tarjeta usa `--color-foco-sobre-accion` (H-09).
+- **Cuándo aparece:** arriba de los grupos de «Mis tareas», solo si hay al menos una tarea vencida, una próxima a vencer o una nueva sin leer (R27.3). Sin urgencia no se muestra y no deja hueco.
+- **Qué cuenta:** cada tarea cuenta **una sola vez**, en su tipo más urgente: vencida, luego próxima a vencer, luego nueva (R27.7). Así los números del detalle suman las tareas que el estudiante tiene que mirar.
+- **Es un botón:** toda la tarjeta es un `<button type="button">` que abre el Panel de avisos (§7.10), igual que la Campana (R27.5). Ancho completo, radio 0, sin borde, relleno `--espacio-5` arriba y abajo y `--espacio-4` a los lados; alto mínimo `--alto-tactil`.
+- **Color:** fondo `--color-accion`; frase, detalle e indicador en `--color-sobre-accion` puro, sin opacidad (H-08).
+- **Contenido:** a la izquierda, la **frase** en `--texto-senal` (Big Shoulders 900, 36 px, mayúsculas) y debajo la **línea de detalle** en Sora 600 de 15 px. A la derecha, «›» de 28 px centrado verticalmente: el mismo indicador de apertura de la Franja (principio 6).
+- **Frase y detalle:** la frase depende de la urgencia (cinco casos: «¡SIN PÁNICO!», «¡SIGAMOS!», «¡VAMOS!», «¡PILAS!», «¡NUEVA!» / «¡NUEVAS!»), y el detalle nombra solo lo que no es cero: «1 vencida · 1 en 25 min · 2 nuevas». Las condiciones y los textos exactos están en `docs/specs/01-pantallas-y-textos.md` (Señal de urgencia); este archivo no los repite.
+- **Saltos de línea:** cada segmento del detalle no se corta por dentro (`white-space: nowrap`); si no caben en una línea, el salto va solo entre segmentos, como «Próxima: 25 min» (H-05). La frase más larga, «¡SIN PÁNICO!», cabe en una línea a 320 px.
+- **Hover:** el «›» se desplaza 4 px a la derecha (`--duracion-ui`, `--curva`; sin movimiento con `prefers-reduced-motion`). El fondo no cambia: el lima no va en áreas grandes (principio 3).
+- **Foco:** anillo de 3 px en `--color-foco-sobre-accion` **por dentro** de la tarjeta (`outline-offset: -6px`). Por fuera quedaría tinta sobre `--color-fondo`, sin contraste; por dentro queda sobre morado (5.83:1, H-09).
+- **Nombre accesible:** frase, detalle en palabras completas y destino, p. ej. «¡Pilas! 1 tarea vence en 25 minutos. Abrir avisos» (texto exacto en la spec 01).
+- **Actualización:** se recalcula al cargar «Mis tareas», al volver de un detalle, al cerrar el Panel de avisos y cada minuto, porque las próximas a vencer cambian con el reloj (R27.6). Al abrir el panel, las nuevas pasan a leídas y dejan de contar; las vencidas y las próximas siguen.
 
 ### 7.9 Campana y contador
 
@@ -257,11 +268,11 @@ El único bloque morado de «Mis tareas». Resume lo ocurrido desde la última v
 
 ### 7.10 Panel de avisos
 
-- Se abre desde la Campana. En celular ocupa toda la pantalla; en escritorio es un panel lateral de 400 px con `--sombra-flotante`.
+- Se abre desde la Campana o desde la Señal de urgencia (§7.8). En celular ocupa toda la pantalla; en escritorio es un panel lateral de 400 px con `--sombra-flotante`.
 - Encabezado «AVISOS» en `--texto-aviso` y botón de cerrar (×) de 44 × 44 px.
-- Lista de Avisos (§7.7) del evento completo, **del más reciente al más antiguo**, cada uno con su hora arriba en `--texto-meta` («Hoy · 09:42»). Al abrir el panel los avisos quedan leídos y el contador vuelve a 0.
+- Lista de Avisos (§7.7) del evento completo, con los tipos de R23 y R25, **del más reciente al más antiguo**, cada uno con su hora arriba en `--texto-meta` («Hoy · 09:42»). Al abrir el panel los avisos quedan leídos y el contador vuelve a 0.
 - Vacío: «Todavía no tienes avisos.»
-- Al abrir, el foco va al título del panel; `Esc` lo cierra y el foco vuelve a la Campana.
+- Al abrir, el foco va al título del panel; `Esc` lo cierra y el foco vuelve al control que lo abrió (la Campana o la Señal de urgencia).
 
 ### 7.11 Indicador del tablero de cumplimiento
 
@@ -320,7 +331,7 @@ Contraste calculado con la fórmula de WCAG 2.x (los colores con transparencia, 
 | `--color-texto-suave` sobre `--color-superficie` | 8.18:1 | 4.5:1 |
 | `--color-accion` sobre `--color-fondo` (rótulos, enlaces) | 5.98:1 | 4.5:1 |
 | `--color-accion` sobre `--color-superficie` | 5.70:1 | 4.5:1 |
-| `--color-sobre-accion` sobre `--color-accion` (botón, Novedades) | 5.83:1 | 4.5:1 |
+| `--color-sobre-accion` sobre `--color-accion` (botón, Señal de urgencia) | 5.83:1 | 4.5:1 |
 | `--color-texto` sobre `--color-sobre-accion` (botón sobre morado) | 20.02:1 | 4.5:1 |
 | Tinta sobre `--color-ejecucion` (insignia, contador) | 13.27:1 | 4.5:1 |
 | Tinta sobre `--color-vencida` (insignia, indicador) | 7.21:1 | 4.5:1 |
@@ -332,7 +343,9 @@ Contraste calculado con la fórmula de WCAG 2.x (los colores con transparencia, 
 | `--color-borde-control` sobre `--color-superficie` | 3.78:1 | 3:1 |
 | `--color-foco` sobre `--color-fondo` | 13.61:1 | 3:1 |
 | `--color-foco` sobre `--color-superficie` | 12.98:1 | 3:1 |
-| `--color-foco-sobre-accion` sobre `--color-accion` | 5.83:1 | 3:1 |
+| `--color-foco-sobre-accion` sobre `--color-accion` (foco interior de la Señal de urgencia) | 5.83:1 | 3:1 |
+
+La Señal de urgencia no agrega pares nuevos: todo su contenido es tinta sobre morado (5.83:1), y su foco va por dentro para no quedar como tinta sobre negro.
 
 **Pares prohibidos:** texto blanco sobre morado (3.43:1, solo para títulos de 24 px o más, y este sistema no lo usa); texto con opacidad sobre morado; foco lima sobre morado (2.28:1); `--color-borde` (1.37:1) como borde de un control.
 
@@ -358,6 +371,7 @@ Además:
 - Ordenar listas y tablero según R18, R19 y R20.
 - Mantener un solo bloque sólido morado por pantalla.
 - Pintar el icono de cada Aviso del mismo color que su borde.
+- Hacer que la Señal de urgencia abra el Panel de avisos, igual que la Campana (R27.5).
 - Respetar los anchos de §6 y probar a 390 px y a 360 px.
 
 **NO DEBE:**
@@ -367,7 +381,8 @@ Además:
 - Usar Big Shoulders por debajo de 24 px, en minúsculas o en párrafos.
 - Poner texto atenuado o foco lima sobre morado.
 - Usar el lima como fondo de áreas grandes.
-- Mostrar la tarjeta de Novedades, la Campana o el Panel de avisos a un administrador (S-15).
+- Mostrar la Señal de urgencia, la Campana o el Panel de avisos a un administrador (S-15, R27.1).
+- Mostrar la Señal de urgencia sin nada urgente, o con una frase que no salga de la tabla de la spec 01.
 - Instalar librerías de estilos o de componentes.
 - Cambiar textos de la herramienta definidos en las specs; el tono es directo y en «tú» (brandboard §11; H-26).
 
@@ -384,7 +399,7 @@ Además:
 | D-07 | El tiempo de «Próxima» nunca se corta por dentro. | A 320 px de ancho, «25 min» aparece entero en una línea, junto a «Próxima:» o debajo. |
 | D-08 | Hay como máximo un bloque sólido morado por pantalla. | En cada pantalla, contar elementos con fondo calculado `rgb(164, 108, 251)`: el resultado es 0 o 1. |
 | D-09 | No hay scroll horizontal en celular. | En ventanas de 390 px y 360 px, `document.documentElement.scrollWidth` es igual al ancho de la ventana. |
-| D-10 | Todo elemento interactivo tiene foco visible con contraste. | Recorrer cada pantalla con Tab: cada elemento muestra el anillo; dentro de Novedades el anillo es tinta. |
+| D-10 | Todo elemento interactivo tiene foco visible con contraste. | Recorrer cada pantalla con Tab: cada elemento muestra el anillo; en la Señal de urgencia el anillo es tinta y va por dentro. |
 | D-11 | Las áreas táctiles miden al menos 44 px. | En las herramientas del navegador, botones, Campana, cerrar del panel, pasos y franjas miden 44 px o más de alto. |
 | D-12 | No hay pares de texto con contraste insuficiente. | `impeccable detect` sobre las pantallas no devuelve `low-contrast`. |
 | D-13 | Las franjas son enlaces reales. | Cada Franja es un `<a>` con `href`; con Enter abre el detalle; su nombre accesible es el título de la tarea. |
@@ -392,9 +407,15 @@ Además:
 | D-15 | Confirmar pide confirmación y muestra el resultado. | Al guardar con todos los pasos marcados aparece el diálogo con los nombres de los responsables; al confirmar aparece el Aviso «Completaste… · hh:mm». |
 | D-16 | El icono de cada aviso coincide con su borde. | En cada Aviso, el color calculado del icono es igual al `border-left-color`. |
 | D-17 | El contador de la Campana refleja los no leídos. | Con 3 avisos nuevos el contador dice «3» y la Campana se anuncia «Avisos, 3 sin leer»; al abrir el panel el contador desaparece. |
-| D-18 | Novedades aparece solo cuando hay algo nuevo. | Sin cambios desde la última apertura, «Mis tareas» no muestra la tarjeta; tras «Entendido» no vuelve a aparecer al recargar hasta que haya un cambio nuevo. |
+| D-18 | La Señal de urgencia aparece solo con urgencia y con la frase correcta. | Con datos de prueba: sin vencidas, próximas ni nuevas, «Mis tareas» no muestra la Señal. Con solo 1 próxima a 25 min dice «¡PILAS!» y «1 en 25 min»; con solo 1 vencida, «¡VAMOS!»; con 3 vencidas, «¡SIN PÁNICO!»; con 1 vencida y 2 nuevas, «¡SIGAMOS!» y «1 vencida · 2 nuevas»; con solo 1 nueva, «¡NUEVA!». Al tocarla se abre el Panel de avisos; al cerrarlo, las nuevas ya no cuentan y, si solo había nuevas, la Señal desaparece. Un administrador nunca la ve. |
 | D-19 | La fecha va en palabras. | Con tareas de hoy, mañana, en 3 días y vencida, las franjas dicen «Hoy», «Mañana», «En 3 días» y «Venció», con la hora a la derecha; en el tablero, «Mañana (2 de 5)». |
 | D-20 | Big Shoulders nunca baja de 24 px. | En las herramientas del navegador, todo elemento con `--fuente-display` tiene un tamaño calculado de 24 px o más. |
 | D-21 | Se respeta el movimiento reducido. | Con `prefers-reduced-motion: reduce` emulado, ninguna transición dura más de 0 ms. |
 | D-22 | Una tarea no se guarda sin pasos. | En el formulario de tarea, quitar todos los pasos y guardar muestra el error bajo el Editor de pasos y no crea la tarea. |
 | D-23 | El Selector de responsables solo ofrece estudiantes activos. | Con un administrador y un estudiante dado de baja en los datos de prueba, ninguno de los dos aparece en la lista. |
+
+## 11. Registro de cambios
+
+| Fecha | Versión | Cambio | Por qué |
+| --- | --- | --- | --- |
+| 1 dic 2026 | 1.1 | La tarjeta de Novedades (§7.8) se reemplaza por la **Señal de urgencia**. Sus cinco tipos de cambio pasan a ser avisos del Panel (§7.7, R25), y se agregan «Cambió el lugar», «Cambió la hora y el lugar» y el aviso de tarea archivada («Ya no es tuya», con icono de caja). Se quita el botón «Entendido». D-18 se reescribe. | Novedades duplicaba el Panel de avisos con otra lógica de conteo (desde el último «Entendido» frente a los no leídos), y el resumen se veía pesado. La Señal mantiene un solo bloque morado (principio 2), da un vistazo de lo urgente con un mensaje corto de ánimo y lleva al mismo panel que la Campana. Decisión del equipo (PRD v1.2, R25, R27 y S-22). |

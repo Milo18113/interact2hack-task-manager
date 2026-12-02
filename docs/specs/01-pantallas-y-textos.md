@@ -1,6 +1,6 @@
 # Spec 01 · Pantallas y textos
 
-**Versión:** 1.0 · **Fecha:** 30 de noviembre de 2026
+**Versión:** 1.1 · **Fecha:** 1 de diciembre de 2026 (la 1.1 reemplaza la Tarjeta de Novedades por la Señal de urgencia, §4.4)
 **Cubre:** todas las épicas. Esta spec es la **fuente de todos los textos** de la interfaz (DESIGN.md §9). El código los copia tal cual en `src/ui/copy/`; si un texto falta aquí, se agrega aquí primero.
 
 Convenciones:
@@ -20,7 +20,7 @@ Convenciones:
 | `/recuperar` | Sin sesión | Pedir enlace de recuperación | — |
 | `/restablecer` | Desde el enlace del correo | Nueva contraseña | Sin token de recuperación → `/ingresar`. |
 | `/cuenta` | Cualquiera con sesión | Cambiar contraseña | Sesión |
-| `/mis-tareas` | Estudiante | Mis tareas (+ Novedades, Campana, Panel de avisos) | Estudiante |
+| `/mis-tareas` | Estudiante | Mis tareas (+ Señal de urgencia, Campana, Panel de avisos) | Estudiante |
 | `/tareas/:id` | Estudiante responsable o administrador | Detalle de tarea (el estudiante ejecuta; el administrador solo ve) | Sesión. Si RLS no devuelve la tarea → pantalla «No encontrada». |
 | `/tablero` | Administrador | Tablero de cumplimiento | Administrador |
 | `/tareas/nueva` | Administrador | Formulario de tarea (crear) | Administrador |
@@ -119,7 +119,7 @@ El mensaje de éxito es el mismo exista o no la cuenta, para no revelar qué cor
 ### 4.1 `/mis-tareas` (R18)
 
 - Título (`--texto-pantalla`): «Mis tareas».
-- Arriba: Tarjeta de Novedades (§4.4), si hay novedades.
+- Arriba: Señal de urgencia (§4.4), solo si hay algo urgente (R27.3).
 - Grupos en el orden de R19.3, solo los que tienen tareas. Título de grupo (`--texto-kicker`): «Vencidas · {n}», «En ejecución · {n}», «Pendientes · {n}», «Completadas · {n}». (Un estudiante no tiene tareas No asignadas: si es responsable, la tarea tiene al menos uno.)
 - Cada tarea es una Franja de tarea (DESIGN.md §7.4).
 
@@ -192,25 +192,58 @@ El mensaje de éxito es el mismo exista o no la cuenta, para no revelar qué cor
 | Error: archivada (`tarea_archivada`) | «Esta tarea se archivó y ya no se puede modificar.» |
 | Botón deshabilitado: motivo (D-14) | «Faltan {n} pasos por marcar» (con 1: «Falta 1 paso por marcar») |
 
-### 4.4 Tarjeta de Novedades (R25, DESIGN.md §7.8)
+### 4.4 Señal de urgencia (R27, DESIGN.md §7.8)
 
-| Clave | Texto |
+Cuenta de las tareas del estudiante: **V** = vencidas, **P** = próximas a vencer, **N** = nuevas (aviso `asignada` sin leer). Cálculo en spec 00 §3.2: cada tarea cuenta una sola vez, en su tipo más urgente (vencida > próxima > nueva, R27.7). Se muestra solo si V + P + N > 0 (R27.3).
+
+**Frase** (`--texto-senal`; se aplica la primera fila que se cumpla):
+
+| # | Condición | Frase |
+| --- | --- | --- |
+| 1 | V ≥ 3 | «¡Sin pánico!» |
+| 2 | Hay más de un tipo con valor mayor que 0 (V, P o N) | «¡Sigamos!» |
+| 3 | Solo V (1 o 2) | «¡Vamos!» |
+| 4 | Solo P | «¡Pilas!» |
+| 5 | Solo N | «¡Nueva!» si N = 1 · «¡Nuevas!» si N ≥ 2 |
+
+**Línea de detalle** (Sora 600, 15 px). Solo los segmentos con valor mayor que 0, en este orden y separados por « · »:
+
+| Segmento | Texto |
 | --- | --- |
-| Rótulo | «Novedades» |
-| Titular | «{total} novedad» / «{total} novedades» |
-| Línea: asignadas | «1 tarea nueva» / «{n} tareas nuevas» |
-| Línea: completada por otro | «1 completada por {nombre}» / «{n} completadas por otras personas» (si son de distintas personas) / «{n} completadas por {nombre}» (si es la misma) |
-| Línea: vencidas | «1 venció» / «{n} vencieron» |
-| Línea: hora o lugar | «1 cambió de hora o lugar» / «{n} cambiaron de hora o lugar» |
-| Línea: retirado o archivada | «1 ya no es tuya» / «{n} ya no son tuyas» |
-| Botón (variante «Sobre morado») | «Entendido» |
+| Vencidas | «1 vencida» / «{V} vencidas» |
+| Próximas a vencer | P = 1: «1 en {n} min» (minutos de esa tarea) · P ≥ 2: «{P} por vencer» |
+| Nuevas | «1 nueva» / «{N} nuevas» |
 
-Solo aparecen las líneas con al menos uno (DESIGN.md §7.8).
+**Nombre accesible del botón** (`aria-label`): «{frase} {detalle en palabras}. Abrir avisos». El detalle en palabras une los segmentos con «, » y « y » antes del último:
+
+| Segmento | Texto en palabras |
+| --- | --- |
+| Vencidas | «1 tarea vencida» / «{V} tareas vencidas» |
+| Próximas a vencer | P = 1: «1 tarea vence en {n} minutos» («en 1 minuto» si n = 1) · P ≥ 2: «{P} tareas por vencer» |
+| Nuevas | «1 tarea nueva» / «{N} tareas nuevas» |
+
+El «›» de la derecha es decorativo (`aria-hidden="true"`).
+
+**Ejemplos:**
+
+| V · P · N | Frase | Detalle | Nombre accesible |
+| --- | --- | --- | --- |
+| 0 · 0 · 0 | — (no se muestra) | — | — |
+| 0 · 1 (25 min) · 0 | «¡Pilas!» | «1 en 25 min» | «¡Pilas! 1 tarea vence en 25 minutos. Abrir avisos» |
+| 1 · 0 · 0 | «¡Vamos!» | «1 vencida» | «¡Vamos! 1 tarea vencida. Abrir avisos» |
+| 3 · 0 · 1 | «¡Sin pánico!» | «3 vencidas · 1 nueva» | «¡Sin pánico! 3 tareas vencidas y 1 tarea nueva. Abrir avisos» |
+| 1 · 1 (25 min) · 2 | «¡Sigamos!» | «1 vencida · 1 en 25 min · 2 nuevas» | «¡Sigamos! 1 tarea vencida, 1 tarea vence en 25 minutos y 2 tareas nuevas. Abrir avisos» |
+| 0 · 2 · 0 | «¡Pilas!» | «2 por vencer» | «¡Pilas! 2 tareas por vencer. Abrir avisos» |
+| 0 · 0 · 1 | «¡Nueva!» | «1 nueva» | «¡Nueva! 1 tarea nueva. Abrir avisos» |
+| 0 · 0 · 2 | «¡Nuevas!» | «2 nuevas» | «¡Nuevas! 2 tareas nuevas. Abrir avisos» |
+
+Al tocarla se abre el Panel de avisos (§4.5), igual que con la Campana (R27.5).
 
 ### 4.5 Campana y Panel de avisos (R26, DESIGN.md §7.9 y §7.10)
 
 | Clave | Texto |
 | --- | --- |
+| Se abre desde | La Campana o la Señal de urgencia (§4.4). Al cerrarlo, el foco vuelve al control que lo abrió. |
 | Título del panel | «Avisos» |
 | Botón cerrar (nombre accesible) | «Cerrar avisos» |
 | Hora de cada aviso | «{fecha en palabras del aviso} · {hh:mm}» (p. ej. «Hoy · 09:42», «Ayer · 18:10») |
@@ -230,11 +263,11 @@ Cada aviso tiene título (`--texto-aviso`) y texto (`--texto-meta`). Los datos s
 | `cambio_hora_lugar` (lugar) | «Cambió el lugar» | ««{titulo}» ahora es en {lugar}» |
 | `cambio_hora_lugar` (ambos) | «Cambió la hora y el lugar» | ««{titulo}» ahora vence {fecha} a las {hh:mm} en {lugar}» |
 | `retirado` | «Ya no es tuya» | «Te retiraron de «{titulo}»» |
-| `archivada` | «Ya no es tuya» | «Se archivó «{titulo}»» |
+| `archivada` | «Ya no es tuya» | «Se archivó «{titulo}». Ya no aparece en tu lista.» |
 | `completada_por_otro` | «Completada por otra persona» | «{nombre} completó «{titulo}» · {hh:mm}» |
 | hecho (local, no se guarda) | «Completaste la tarea» | «Completaste «{titulo}» · {hh:mm}» |
 
-Colores e iconos por tipo: DESIGN.md §7.7 (el `archivada` usa los mismos que `retirado`).
+Colores e iconos por tipo: DESIGN.md §7.7 (el `archivada` usa el color de `retirado` con icono de caja de archivo). Todos los tipos menos «hecho» se guardan en el Panel (R26.1); los de R25 reemplazan a las líneas de la antigua Tarjeta de Novedades.
 
 ## 5. Administrador (E1, E2, E4)
 

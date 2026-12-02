@@ -1,0 +1,40 @@
+/* Estilos base globales. Solo tokens de tokens.css: nada literal (D-01 a D-03). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  /* Evita el scroll horizontal en celular (D-09). */
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: var(--texto-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visible en todo elemento interactivo (D-10). */
+:focus-visible {
+  outline: var(--borde-componente) solid var(--color-foco);
+  outline-offset: var(--borde-componente);
+}
+
+a {
+  color: var(--color-accion);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: var(--borde-fino);
+  height: var(--borde-fino);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

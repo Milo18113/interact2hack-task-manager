@@ -1,0 +1,27 @@
+/* Solo tokens (D-01 a D-03). */
+.placeholder {
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--espacio-4);
+}
+
+.placeholder__kicker {
+  margin: 0 0 var(--espacio-2);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+/* Big Shoulders siempre en mayúsculas (DESIGN.md §5.3). */
+.placeholder__title {
+  margin: 0 0 var(--espacio-4);
+  font: var(--texto-pantalla);
+  text-transform: uppercase;
+}
+
+.placeholder__text {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}

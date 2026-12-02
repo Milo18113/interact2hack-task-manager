@@ -32,14 +32,14 @@ El administrador crea una tarea con título, fecha y hora de vencimiento, lugar,
 | AC-E2-08 | una llamada directa a `guardar_tarea` con el `id` de un administrador como responsable | se ejecuta | la base la rechaza (trigger de `responsables`). | R7.1 |
 | AC-E2-09 | un estudiante con sesión | llama a `guardar_tarea` o `archivar_tarea` | la base responde `no_autorizado`. | R6.5, R7.3 |
 | AC-E2-10 | una tarea Pendiente con Ana Torres | el administrador agrega a Luis Mena y guarda | Luis la ve en «Mis tareas» y recibe el aviso «Nueva tarea para ti». | R7.2, R7.3, R23.1 |
-| AC-E2-11 | una tarea con Ana Torres y Luis Mena | el administrador quita a Luis y guarda | Luis deja de verla y recibe «Ya no es tuya · Te retiraron de «{titulo}»»; Ana no recibe nada. | R7.3, R18.1, R25.2 |
+| AC-E2-11 | una tarea con Ana Torres y Luis Mena | el administrador quita a Luis y guarda | Luis deja de verla y recibe «Ya no es tuya · Te retiraron de «{titulo}»»; Ana no recibe nada. | R7.3, R18.1, R25.3 |
 | AC-E2-12 | una tarea en ejecución con responsables | el administrador cambia su hora o su lugar | cada responsable recibe el aviso «Cambió la hora» / «Cambió el lugar» con el dato nuevo. Cambiar solo el título no genera aviso. | R25.2 |
 | AC-E2-13 | una tarea **Vencida** con 1 de 3 pasos marcados | el administrador la reagenda para dentro de 2 horas | pasa a **En ejecución** con «(1 de 3)»; la ayuda del formulario lo anticipaba. | R14.1, R14.2, R14.4 |
 | AC-E2-14 | una tarea **Vencida** sin pasos marcados y sin responsables | se reagenda para mañana | pasa a **No asignada**. | R14.4, R9 |
 | AC-E2-15 | una tarea **Completada** confirmada por Sofía Ruiz | el administrador la reagenda | sigue **Completada**, conserva «Confirmó Sofía Ruiz…» y sus pasos marcados; el Editor de pasos queda bloqueado con su motivo. | R14.1–R14.3 |
 | AC-E2-16 | una tarea cualquiera en su detalle | el administrador toca «Archivar» y confirma | vuelve al tablero con «Archivaste «{titulo}».»; la tarea ya no está en el tablero ni en la lista de sus responsables, y sigue en la base con `archivada_en`. | R17.1, R17.2 |
 | AC-E2-17 | una tarea archivada | se abre `/tareas/{id}` (administrador o estudiante) | aparece «No encontramos esta página». No hay ninguna pantalla para ver o restaurar archivadas. | R17.2, R17.3 |
-| AC-E2-18 | una tarea con responsables | se archiva | cada responsable recibe «Ya no es tuya · Se archivó «{titulo}»». | R25.2 |
+| AC-E2-18 | una tarea con responsables | se archiva | cada responsable recibe «Ya no es tuya · Se archivó «{titulo}». Ya no aparece en tu lista.» | R25.4 |
 | AC-E2-19 | un administrador en el tablero | abre cualquier tarea | ve el detalle con checklist, observaciones y quién confirmó, **sin** poder marcar pasos ni escribir observaciones. | R19.4, R12.3 |
 | AC-E2-20 | el formulario | se busca un campo de categoría | no existe. | R6.4 |
 | AC-E2-21 | un administrador elige una fecha y hora que ya pasaron | guarda | se crea y aparece en **Vencidas**; bajo el campo se le avisó antes de guardar. | R9, R15.1 |

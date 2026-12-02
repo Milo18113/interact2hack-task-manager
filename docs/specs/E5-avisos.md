@@ -1,25 +1,28 @@
-# Spec E5 · Avisos, Novedades e historial
+# Spec E5 · Avisos, Señal de urgencia e historial
 
-**Prioridad:** Should (se construye después de E1–E4, solo si hay tiempo para el Avance 3) · **Versión:** 1.0 · **Fecha:** 30 de noviembre de 2026
-**Sub-reglas:** R23.1–R23.5, R25.1–R25.5, R26.1–R26.4
-**Pantallas y textos:** spec 01 §4.4–4.6 · **Datos:** spec 00 §3.1 (`avisos`), §3.2, §3.3, §4 (`sincronizar_avisos`, `marcar_avisos_leidos`, `descartar_novedades`)
-**Componentes:** Aviso, Tarjeta de Novedades, Campana y contador, Panel de avisos (DESIGN.md)
+**Prioridad:** Should (se construye después de E1–E4, solo si hay tiempo para el Avance 3) · **Versión:** 1.1 · **Fecha:** 1 de diciembre de 2026 (la 1.1 reemplaza Novedades por avisos de cambios y la Señal de urgencia)
+**Sub-reglas:** R23.1–R23.5, R25.1–R25.5, R26.1–R26.4, R27.1–R27.7
+**Pantallas y textos:** spec 01 §4.4–4.6 · **Datos:** spec 00 §3.1 (`avisos`), §3.2, §3.3, §4 (`sincronizar_avisos`, `marcar_avisos_leidos`)
+**Componentes:** Aviso, Señal de urgencia, Campana y contador, Panel de avisos (DESIGN.md)
 
 ## Alcance
 
-Avisos dentro de la app para el estudiante (asignación, próxima a vencer, vencida), resumen de novedades desde la última vez que lo descartó, y Panel de avisos con todos los avisos del evento y el contador de no leídos. Nada de esto existe para administradores.
+Avisos dentro de la app para el estudiante: asignación, próxima a vencer y vencida (R23); completada por otro responsable, cambio de hora o lugar, retiro y archivo (R25). Panel de avisos con todos los avisos del evento y el contador de no leídos (R26). Señal de urgencia en «Mis tareas» que cuenta vencidas, próximas a vencer y nuevas, y abre el Panel (R27). Nada de esto existe para administradores.
 
-**Fuera:** correo, push o mensajería (PRD §5), avisos para administradores (R23.5).
+Si E5 no entra completo en el Avance 3, la Señal de urgencia puede salir solo con V y P, que salen del domain sin necesidad de la tabla `avisos`; N y el Panel quedan para después.
+
+**Fuera:** correo, push o mensajería (PRD §5), avisos para administradores (R23.5), un resumen de novedades aparte (R25.5).
 
 ## Historias
 
 - **H-E5-1.** Como estudiante, quiero enterarme cuando me asignan una tarea o cuando una de las mías está por vencer, para llegar a tiempo.
-- **H-E5-2.** Como estudiante, quiero ver al abrir la app qué cambió desde la última vez, para no revisar tarea por tarea.
-- **H-E5-3.** Como estudiante, quiero volver a leer avisos anteriores, para no perder uno que no vi a tiempo.
+- **H-E5-2.** Como estudiante, quiero enterarme cuando cambian la hora o el lugar de una tarea mía, o cuando ya no es mía, para no llegar tarde ni al aula equivocada.
+- **H-E5-3.** Como estudiante, quiero ver de un vistazo al abrir la app si algo exige atención ya, para saber por dónde empezar.
+- **H-E5-4.** Como estudiante, quiero volver a leer avisos anteriores, para no perder uno que no vi a tiempo.
 
 ## Criterios de aceptación
 
-### Avisos (R23)
+### Avisos de asignación y vencimiento (R23)
 
 | Id | DADO | CUANDO | ENTONCES | Reglas |
 | --- | --- | --- | --- | --- |
@@ -29,37 +32,59 @@ Avisos dentro de la app para el estudiante (asignación, próxima a vencer, venc
 | AC-E5-04 | una tarea de Ana que vence a las 08:30 sin confirmar | son las 08:31 y Ana abre la app | tiene el aviso «Tarea vencida · «{titulo}» venció a las 08:30. Todavía puedes completarla.», anunciado con `role="alert"`. | R23.3 |
 | AC-E5-05 | una tarea Completada antes de vencer | pasa su hora de vencimiento | no se crea aviso de vencida ni de próxima. | R23.2, R23.3, R9 |
 | AC-E5-06 | una tarea vencida que se reagenda y vuelve a acercarse a su nuevo vencimiento | faltan 30 min para el nuevo vencimiento | se crea un nuevo aviso «Próxima a vencer» (es otro vencimiento). | R23.2, R14.4 |
-| AC-E5-07 | un administrador con sesión | se busca la Campana, el Panel o la Tarjeta de Novedades | no aparecen en ninguna de sus pantallas, y `avisos` no le devuelve filas. | R23.5, R25.5 |
+| AC-E5-07 | un administrador con sesión | se busca la Campana, el Panel o la Señal de urgencia | no aparecen en ninguna de sus pantallas, y `avisos` no le devuelve filas. | R23.5, R27.1 |
 | AC-E5-08 | cada Aviso del Panel | se inspecciona el color del icono | es igual al `border-left-color` del Aviso. | D-16 |
 
-### Novedades (R25)
+### Avisos de cambios (R25)
 
 | Id | DADO | CUANDO | ENTONCES | Reglas |
 | --- | --- | --- | --- | --- |
-| AC-E5-09 | Ana tocó «Entendido» ayer; desde entonces le asignaron 1 tarea, Sofía Ruiz completó 1 que comparten, 1 suya venció, a 1 le cambiaron la hora y la retiraron de 1 | abre «Mis tareas» | ve la Tarjeta de Novedades con «5 novedades» y las líneas «1 tarea nueva», «1 completada por Sofía Ruiz», «1 venció», «1 cambió de hora o lugar», «1 ya no es tuya». | R25.1, R25.2 |
-| AC-E5-10 | la tarjeta visible | Ana recarga la página sin tocar «Entendido» | la tarjeta sigue ahí. | R25.3 |
-| AC-E5-11 | la tarjeta visible | Ana toca «Entendido» y recarga | la tarjeta no aparece hasta que haya un cambio nuevo. | R25.3, D-18 |
-| AC-E5-12 | ningún cambio desde el último «Entendido» | Ana abre «Mis tareas» | no hay tarjeta. | R25.4, D-18 |
-| AC-E5-13 | Luis marcó pasos de una tarea que comparte con Ana | Ana abre la app | eso **no** cuenta como novedad (se ve en «2 de 5»). | R25.2 |
-| AC-E5-14 | una tarea de Ana pasó a «próxima a vencer» | Ana abre la app | eso no cuenta como novedad (es estado en vivo: Insignia y aviso R23.2). | R25.2 |
-| AC-E5-15 | Ana confirmó una tarea ella misma | abre la app más tarde | su propia confirmación no cuenta como «completada por otro». | R25.2 |
-| AC-E5-16 | la tarjeta visible | se cuentan bloques sólidos morados en «Mis tareas» | hay uno solo: la tarjeta. Dentro, el foco usa `--color-foco-sobre-accion`. | D-08, D-10 |
+| AC-E5-09 | Ana y Sofía Ruiz comparten «Repartir kits de bienvenida» | Sofía la confirma a las 08:52 | Ana recibe «Completada por otra persona · Sofía Ruiz completó «Repartir kits de bienvenida» · 08:52»; Sofía no recibe ese aviso. | R25.1, R11.4 |
+| AC-E5-10 | una tarea de Ana que vence hoy a las 09:30 | un administrador cambia la hora a las 10:00 | Ana recibe «Cambió la hora · «{titulo}» ahora vence hoy a las 10:00». | R25.2 |
+| AC-E5-11 | una tarea de Ana en el Aula 204 | un administrador cambia el lugar a Aula 101 | Ana recibe «Cambió el lugar · «{titulo}» ahora es en Aula 101». Si cambian hora y lugar en la misma edición, recibe un solo aviso «Cambió la hora y el lugar». | R25.2 |
+| AC-E5-12 | una tarea de Ana | un administrador cambia solo el título | no se crea ningún aviso. | R25.2 |
+| AC-E5-13 | Ana y Luis Mena en «Montar el audio del teatro» | un administrador retira a Ana | Ana recibe «Ya no es tuya · Te retiraron de «Montar el audio del teatro»»; Luis no recibe nada. | R25.3 |
+| AC-E5-14 | una tarea de Ana | un administrador la archiva | Ana recibe «Ya no es tuya · Se archivó «{titulo}». Ya no aparece en tu lista.» | R25.4 |
+| AC-E5-15 | Luis marcó pasos de una tarea que comparte con Ana | Ana abre la app | no hay aviso: el avance se ve en «2 de 5». | R25.5 |
+| AC-E5-16 | Ana confirmó una tarea ella misma | abre el Panel más tarde | no tiene «Completada por otra persona» de esa tarea; «Completaste la tarea» se mostró en el detalle y no se guarda. | R25.1, R26.1 |
+
+### Señal de urgencia (R27)
+
+V = vencidas, P = próximas a vencer, N = nuevas sin leer (spec 00 §3.2). Textos en spec 01 §4.4.
+
+| Id | DADO | CUANDO | ENTONCES | Reglas |
+| --- | --- | --- | --- | --- |
+| AC-E5-17 | Ana sin tareas vencidas, sin próximas a vencer y sin avisos de asignación sin leer | abre «Mis tareas» | no hay Señal de urgencia ni hueco en su lugar. | R27.3, D-18 |
+| AC-E5-18 | V = 0, P = 1 (vence en 25 min), N = 0 | Ana abre «Mis tareas» | la Señal dice «¡PILAS!» y «1 en 25 min», con nombre accesible «¡Pilas! 1 tarea vence en 25 minutos. Abrir avisos». | R27.2, R27.4, D-18 |
+| AC-E5-19 | V = 1, P = 0, N = 0 | Ana abre «Mis tareas» | la Señal dice «¡VAMOS!» y «1 vencida». | R27.4, D-18 |
+| AC-E5-20 | V = 3, P = 0, N = 1 | Ana abre «Mis tareas» | la Señal dice «¡SIN PÁNICO!» y «3 vencidas · 1 nueva» (3 o más vencidas manda sobre la mezcla). | R27.4, D-18 |
+| AC-E5-21 | V = 1, P = 1 (25 min), N = 2 | Ana abre «Mis tareas» | la Señal dice «¡SIGAMOS!» y «1 vencida · 1 en 25 min · 2 nuevas». | R27.4, D-18 |
+| AC-E5-22 | V = 0, P = 0, N = 1 | Ana abre «Mis tareas» | la Señal dice «¡NUEVA!» y «1 nueva»; con N = 2, «¡NUEVAS!» y «2 nuevas». | R27.4, D-18 |
+| AC-E5-23 | V = 0, P = 2, N = 0 | Ana abre «Mis tareas» | la Señal dice «¡PILAS!» y «2 por vencer». | R27.4 |
+| AC-E5-24 | la Señal visible | Ana la toca (o la activa con Enter o Espacio) | se abre el Panel de avisos, igual que con la Campana, y sus avisos quedan leídos. | R27.5, R26.4 |
+| AC-E5-25 | V = 1 y N = 2, y Ana abrió el Panel | cierra el Panel | la Señal se recalcula: N = 0, sigue V = 1 y ahora dice «¡VAMOS!» y «1 vencida». El foco vuelve a la Señal. | R27.5, R27.6 |
+| AC-E5-26 | solo N = 1 | Ana abre y cierra el Panel | la Señal desaparece; al recargar no vuelve. | R27.3, R27.5, D-18 |
+| AC-E5-27 | P = 1 a 1 min de vencer | pasa 1 minuto con la app abierta | la tarea pasa a contar en V, no en P: la Señal dice «¡VAMOS!» y «1 vencida». | R27.6 |
+| AC-E5-28 | una tarea recién asignada a Ana que ya está vencida y cuyo aviso no leyó | Ana abre «Mis tareas» | cuenta una sola vez, como vencida: «¡VAMOS!» y «1 vencida», no «¡SIGAMOS!». | R27.7 |
+| AC-E5-29 | la Señal visible | se cuentan bloques sólidos morados en «Mis tareas» | hay uno solo: la Señal. Con Tab, su anillo de foco es tinta y va por dentro de la tarjeta. | D-08, D-10 |
+| AC-E5-30 | la Señal con la frase «¡SIN PÁNICO!» y el detalle más largo | se mira a 320 px y a 360 px | la frase cabe en una línea; el detalle salta solo entre segmentos, sin cortar «1 en 25 min». | D-07, D-09 |
 
 ### Campana y Panel (R26)
 
 | Id | DADO | CUANDO | ENTONCES | Reglas |
 | --- | --- | --- | --- | --- |
-| AC-E5-17 | 3 avisos sin leer | se ve el encabezado | la Campana muestra «3» y se anuncia «Avisos, 3 sin leer». | R26.3, D-17 |
-| AC-E5-18 | 12 avisos sin leer | se ve el contador | dice «9+». | R26.3 |
-| AC-E5-19 | 3 avisos sin leer | Ana abre el Panel | ve todos sus avisos del evento, del más reciente al más antiguo, cada uno con «Hoy · hh:mm»; el contador desaparece. Al cerrar y recargar, sigue en 0. | R26.1, R26.2, R26.4, D-17 |
-| AC-E5-20 | 40 avisos en tres días | Ana abre el Panel | ve los 40, sin paginar. | R26.2 |
-| AC-E5-21 | Ana sin avisos | abre el Panel | ve «Todavía no tienes avisos.» | R26.2 |
-| AC-E5-22 | el Panel abierto | Ana pulsa Esc | el Panel se cierra y el foco vuelve a la Campana. | DESIGN.md §7.10 |
-| AC-E5-23 | Ana y Luis | Ana lee sus avisos | los avisos de Luis siguen sin leer (cada aviso es de un estudiante). | R26.4 |
+| AC-E5-31 | 3 avisos sin leer | se ve el encabezado | la Campana muestra «3» y se anuncia «Avisos, 3 sin leer». | R26.3, D-17 |
+| AC-E5-32 | 12 avisos sin leer | se ve el contador | dice «9+». | R26.3 |
+| AC-E5-33 | 3 avisos sin leer | Ana abre el Panel | ve todos sus avisos del evento, del más reciente al más antiguo, cada uno con «Hoy · hh:mm»; el contador desaparece. Al cerrar y recargar, sigue en 0. | R26.1, R26.2, R26.4, D-17 |
+| AC-E5-34 | 40 avisos en tres días, de los siete tipos guardados | Ana abre el Panel | ve los 40, sin paginar, cada uno con el título, el color y el icono de su tipo. | R26.1, R26.2 |
+| AC-E5-35 | Ana sin avisos | abre el Panel | ve «Todavía no tienes avisos.» | R26.2 |
+| AC-E5-36 | el Panel abierto desde la Campana | Ana pulsa Esc | el Panel se cierra y el foco vuelve a la Campana (si lo abrió la Señal, vuelve a la Señal). | DESIGN.md §7.10 |
+| AC-E5-37 | Ana y Luis | Ana lee sus avisos | los avisos de Luis siguen sin leer (cada aviso es de un estudiante). | R26.4 |
 
 ## Casos borde
 
 - **Aviso de una tarea que luego se archiva:** el aviso viejo sigue en el Panel con su texto original (instantánea en `avisos.datos`); al tocarlo no navega, porque la tarea ya no existe para el estudiante.
-- **Asignar y retirar antes de que Ana abra la app:** las dos novedades cuentan («1 tarea nueva», «1 ya no es tuya»); es lo que pasó.
-- **Una tarea asignada que ya está vencida:** genera «Nueva tarea para ti» y, en la siguiente sincronización, «Tarea vencida».
-- **Sin `pg_cron`:** si nadie abre la app, los avisos de próxima y vencida se crean en la siguiente apertura, con la hora de creación de ese momento. Es aceptable para el demo; queda anotado para el cliente.
+- **Asignar y retirar antes de que Ana abra la app:** recibe los dos avisos («Nueva tarea para ti» y «Ya no es tuya»); es lo que pasó. La tarea retirada no cuenta en N porque ya no está a su cargo.
+- **Una tarea asignada que ya está vencida:** genera «Nueva tarea para ti» y, en la siguiente sincronización, «Tarea vencida». En la Señal cuenta solo como vencida (R27.7).
+- **Reagendar una tarea completada (R14.3):** genera «Cambió la hora» para sus responsables; la tarea sigue Completada y no entra en la Señal.
+- **Sin `pg_cron`:** si nadie abre la app, los avisos de próxima y vencida se crean en la siguiente apertura, con la hora de creación de ese momento. La Señal no depende de eso: V y P salen del estado de la tarea. Es aceptable para el demo; queda anotado para el cliente.

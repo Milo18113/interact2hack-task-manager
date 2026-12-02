@@ -10,7 +10,7 @@ Las specs dicen **cómo se construye** la herramienta a partir del PRD (`docs/pr
 | [E2-gestion-de-tareas.md](E2-gestion-de-tareas.md) | Crear, editar, asignar, reagendar y archivar tareas. | Must |
 | [E3-ejecucion.md](E3-ejecucion.md) | «Mis tareas», detalle, checklist compartido, guardar y confirmar. | Must |
 | [E4-tablero.md](E4-tablero.md) | Tablero de cumplimiento e Indicador. | Must |
-| [E5-avisos.md](E5-avisos.md) | Avisos, Novedades, Campana y Panel de avisos. | Should |
+| [E5-avisos.md](E5-avisos.md) | Avisos (R23, R25), Señal de urgencia (R27), Campana y Panel de avisos. | Should |
 
 ## Orden de construcción
 
@@ -32,7 +32,8 @@ Las specs dicen **cómo se construye** la herramienta a partir del PRD (`docs/pr
 | Dónde | Decisión |
 | --- | --- |
 | 00 §2.1 | «Ayer» y «Hace n días» para tareas completadas con fecha pasada. |
-| 00 §3.2 | Novedades se cuentan desde el último «Entendido», no desde la última apertura. |
+| 00 §3.2 | ~~Novedades se cuentan desde el último «Entendido»~~. Ya no aplica (1 dic): Novedades se reemplazó por la Señal de urgencia (PRD v1.2, R27). |
+| 00 §3.2 | En la Señal de urgencia, una tarea completada no cuenta como nueva aunque su aviso de asignación siga sin leer. |
 | 00 §4 | El checklist de una tarea completada queda en solo lectura (para responsables y para el formulario del administrador). |
 | 01 §5.3 | Se permite crear una tarea con fecha pasada (nace Vencida), con advertencia. |
 | 01 §5.4 | Los estudiantes dados de baja no aparecen en la lista de gestión. |

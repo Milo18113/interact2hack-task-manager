@@ -166,7 +166,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
 .btn-ancho { width: 100%; }
 .ayuda { font-size: 14px; color: var(--color-texto-suave); }
 .bloque-morado { background: var(--color-accion); padding: var(--espacio-4); display: inline-flex; }
-.bloque-morado :focus-visible, .novedades :focus-visible { outline-color: var(--color-foco-sobre-accion); }
+.bloque-morado :focus-visible { outline-color: var(--color-foco-sobre-accion); }
 
 /* ---------- 7.3 Insignia de estado ---------- */
 .insignia { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 2px; padding: 6px 10px; border: var(--borde-componente) solid transparent; font: 600 12px/1 var(--fuente-texto); text-transform: uppercase; letter-spacing: 0.14em; }
@@ -237,10 +237,20 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
 .aviso.otro { --tono: var(--color-borde-control); }
 .aviso-hora { font-size: 14px; color: var(--color-texto-suave); margin: var(--espacio-4) 0 var(--espacio-2); }
 
-/* ---------- 7.8 Tarjeta de Novedades ---------- */
-.novedades { background: var(--color-accion); color: var(--color-sobre-accion); padding: var(--espacio-5) var(--espacio-4); display: grid; gap: var(--espacio-3); }
-.novedades ul { display: grid; gap: var(--espacio-1); font: 600 15px/1.4 var(--fuente-texto); }
-.novedades .btn { justify-self: start; }
+/* ---------- 7.8 Señal de urgencia ---------- */
+/* Toda la tarjeta es un botón que abre el Panel de avisos (R27.5). */
+.senal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--espacio-1) var(--espacio-3); width: 100%; min-height: var(--alto-tactil); padding: var(--espacio-5) var(--espacio-4); background: var(--color-accion); color: var(--color-sobre-accion); border: 0; text-align: left; cursor: pointer; }
+.senal .t-senal { grid-column: 1; }
+.senal .detalle { grid-column: 1; display: flex; flex-wrap: wrap; column-gap: 0.4em; font: 600 15px/1.4 var(--fuente-texto); }
+/* Cada segmento no se corta por dentro: el salto va solo entre segmentos (H-05). */
+.senal .detalle span { white-space: nowrap; }
+.senal .detalle span:not(:last-child)::after { content: ' ·'; }
+.senal .abrir { grid-column: 2; grid-row: 1 / span 2; font: 400 28px/1 var(--fuente-texto); transition: transform var(--duracion-ui) var(--curva); }
+.senal:hover .abrir { transform: translateX(4px); }
+/* El foco va por dentro: por fuera sería tinta sobre negro, sin contraste. */
+.senal:focus-visible { outline-color: var(--color-foco-sobre-accion); outline-offset: -6px; }
+.senales { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--espacio-5) var(--espacio-4); align-items: start; }
+.senal-caso { display: grid; gap: var(--espacio-2); }
 
 /* ---------- 7.9 Campana y contador ---------- */
 .campana { position: relative; display: inline-grid; place-items: center; width: var(--alto-tactil); height: var(--alto-tactil); background: none; border: 0; color: var(--color-texto); cursor: pointer; }
@@ -338,13 +348,14 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
   <symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.5 4 2.5 4 5.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-archivo" viewBox="0 0 24 24"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></symbol>
 </svg>
 
 <main class="board">
   <header class="board-head">
-    <p class="t-kicker">Brand board · Señal de staff v1.0 · noviembre 2026</p>
+    <p class="t-kicker">Brand board · Señal de staff v1.1 · diciembre 2026</p>
     <h1 class="board-title">Organización del <em>staff</em> del Interact2Hack</h1>
-    <p class="board-lead">Generado desde <code>DESIGN.md</code>: si algo no coincide, manda el DESIGN.md. Extiende la identidad Señal Neón v1.0 a la herramienta del staff. Los datos son de ejemplo y están fijados al viernes 19 de febrero de 2027 a las 09:35; cumplen R16 (próxima a vencer a 30 minutos), R18 a R21 y R25.</p>
+    <p class="board-lead">Generado desde <code>DESIGN.md</code>: si algo no coincide, manda el DESIGN.md. Extiende la identidad Señal Neón v1.0 a la herramienta del staff. Los datos son de ejemplo y están fijados al viernes 19 de febrero de 2027 a las 09:35; cumplen R16 (próxima a vencer a 30 minutos), R18 a R21, R25 y R27.</p>
   </header>
 
   <!-- ============================== PALETA ============================== -->
@@ -359,7 +370,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <div class="swatch"><i style="background:var(--color-texto-suave)"></i><div><b>Texto suave</b><code>--color-texto-suave · blanco 64 %</code><span>8.27:1 · metadatos, ayudas</span></div></div>
       <div class="swatch"><i style="background:var(--color-borde-control)"></i><div><b>Borde de control</b><code>--color-borde-control · blanco 40 %</code><span>3.71:1 · campos, casillas, franjas</span></div></div>
       <div class="swatch"><i style="background:var(--color-borde)"></i><div><b>Borde</b><code>--color-borde · blanco 14 %</code><span>1.37:1 · solo decorativo</span></div></div>
-      <div class="swatch"><i style="background:var(--color-accion)"></i><div><b>Acción</b><code>--color-accion · #A46CFB</code><span>5.98:1 · botón primario, Novedades</span></div></div>
+      <div class="swatch"><i style="background:var(--color-accion)"></i><div><b>Acción</b><code>--color-accion · #A46CFB</code><span>5.98:1 · botón primario, Señal de urgencia</span></div></div>
       <div class="swatch"><i style="background:var(--color-sobre-accion)"></i><div><b>Sobre acción (tinta)</b><code>--color-sobre-accion · #0B0612</code><span>5.83:1 sobre morado</span></div></div>
       <div class="swatch"><i style="background:var(--color-ahora)"></i><div><b>Ahora · foco</b><code>--color-ahora · #5CF000</code><span>13.61:1 · contador, foco</span></div></div>
       <div class="swatch"><i style="background:var(--degradado-progreso)"></i><div><b>Progreso</b><code>--degradado-progreso</code><span>Morado → lima, solo avance</span></div></div>
@@ -381,14 +392,14 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
     <p class="nota">DESIGN.md §5.3. Big Shoulders Display 900, siempre en mayúsculas y nunca por debajo de 24 px; Sora 400 y 600 para leer.</p>
     <div class="tipo-fila"><small>--texto-cifra · Display 64</small><span class="t-cifra">12</span></div>
     <div class="tipo-fila"><small>--texto-pantalla · Display 40</small><span class="t-pantalla">Mis tareas</span></div>
-    <div class="tipo-fila"><small>--texto-senal · Display 36</small><span class="t-senal">5 novedades</span></div>
+    <div class="tipo-fila"><small>--texto-senal · Display 36</small><span class="t-senal">¡Pilas!</span></div>
     <div class="tipo-fila"><small>--texto-hora · Display 32</small><span class="t-hora">10:00</span></div>
     <div class="tipo-fila"><small>--texto-tarea · Display 28</small><span class="t-tarea">Check-in de participantes</span></div>
     <div class="tipo-fila"><small>--texto-aviso · Display 24</small><span class="t-aviso">Nueva tarea para ti</span></div>
     <div class="tipo-fila"><small>--texto-base · Sora 400 · 16</small><span class="t-base">Instalar 2 laptops en la mesa de registro</span></div>
     <div class="tipo-fila"><small>--texto-boton · Sora 600 · 15</small><span class="t-boton">Confirmar ejecución</span></div>
     <div class="tipo-fila"><small>--texto-meta · Sora 400 · 14</small><span class="t-meta">Hall principal · Ana Torres, Luis Mena</span></div>
-    <div class="tipo-fila"><small>--texto-kicker · Sora 600 · 12</small><span class="t-kicker">Novedades</span></div>
+    <div class="tipo-fila"><small>--texto-kicker · Sora 600 · 12</small><span class="t-kicker">Vencidas · 1</span></div>
     <div class="tipo-fila"><small>--texto-insignia · Sora 600 · 12</small><span class="t-insignia">En ejecución</span></div>
   </section>
 
@@ -418,7 +429,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <button class="btn btn-primario" type="button">Confirmar ejecución</button>
       <button class="btn btn-secundario" type="button">Guardar avance</button>
       <button class="btn btn-peligro" type="button">Dar de baja</button>
-      <div class="bloque-morado"><button class="btn btn-sobre-morado" type="button">Entendido</button></div>
+      <div class="bloque-morado"><button class="btn btn-sobre-morado" type="button">Ver avisos</button></div>
     </div>
     <div class="muestra-fila" style="margin-top:var(--espacio-4);align-items:center">
       <button class="btn" type="button" aria-disabled="true" aria-describedby="ayuda-deshabilitado">Confirmar ejecución</button>
@@ -523,32 +534,31 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
       <div class="aviso proxima" role="status"><svg class="ico" aria-hidden="true"><use href="#i-arena"/></svg><b>Próxima a vencer</b><p>«Check-in de participantes» vence en 25 min · faltan 3 pasos</p></div>
       <div class="aviso vencida" role="alert"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><b>Tarea vencida</b><p>«Preparar la sala de mentorías del Reto 02» venció a las 08:30. Todavía puedes completarla.</p></div>
       <div class="aviso cambio" role="status"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg><b>Cambió la hora</b><p>«Check-in de participantes» ahora vence hoy a las 10:00</p></div>
+      <div class="aviso cambio" role="status"><svg class="ico" aria-hidden="true"><use href="#i-lugar"/></svg><b>Cambió el lugar</b><p>«Charla inaugural» ahora es en Aula 101</p></div>
+      <div class="aviso cambio" role="status"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg><b>Cambió la hora y el lugar</b><p>«Charla inaugural» ahora vence hoy a las 11:00 en Aula 101</p></div>
       <div class="aviso retiro" role="status"><svg class="ico" aria-hidden="true"><use href="#i-sin-persona"/></svg><b>Ya no es tuya</b><p>Te retiraron de «Montar el audio del teatro»</p></div>
+      <div class="aviso retiro" role="status"><svg class="ico" aria-hidden="true"><use href="#i-archivo"/></svg><b>Ya no es tuya</b><p>Se archivó «Revisar las extensiones eléctricas». Ya no aparece en tu lista.</p></div>
       <div class="aviso otro" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><b>Completada por otra persona</b><p>Sofía Ruiz completó «Repartir kits de bienvenida» · 08:52</p></div>
       <div class="aviso hecho" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><b>Completaste la tarea</b><p>«Check-in de participantes» · confirmada por ti a las 09:52</p></div>
     </div>
-    <p class="ref" style="margin-top:var(--espacio-3)">El icono va siempre en el mismo color que el borde izquierdo.</p>
+    <p class="ref" style="margin-top:var(--espacio-3)">El icono va siempre en el mismo color que el borde izquierdo. Todos menos «Completaste la tarea» se guardan en el Panel de avisos (R23, R25, R26).</p>
 
-    <h3 class="sub">7.8 Tarjeta de Novedades · 7.9 Campana y contador</h3>
-    <div class="grid-auto">
-      <section class="novedades" aria-labelledby="nov-titulo">
-        <p class="t-kicker">Novedades</p>
-        <h4 id="nov-titulo" class="t-senal">5 novedades</h4>
-        <ul>
-          <li>1 tarea nueva</li>
-          <li>1 completada por Sofía Ruiz</li>
-          <li>1 venció</li>
-          <li>1 cambió de hora o lugar</li>
-          <li>1 ya no es tuya</li>
-        </ul>
-        <button class="btn btn-sobre-morado" type="button">Entendido</button>
-      </section>
-      <div class="muestra-fila" style="align-items:center">
-        <button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button>
-        <button class="campana" type="button" aria-label="Avisos, más de 9 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">9+</span></button>
-        <button class="campana" type="button" aria-label="Avisos"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg></button>
-        <p class="ref">3 sin leer · más de 9 · ninguno. Solo estudiantes.</p>
-      </div>
+    <h3 class="sub">7.8 Señal de urgencia</h3>
+    <p class="ref" style="margin-bottom:var(--espacio-3)">Solo para estudiantes y solo si hay algo urgente (R27). Toda la tarjeta es un botón que abre el Panel de avisos. Frases y textos: spec 01 §4.4. Se muestran los cinco casos juntos; en «Mis tareas» hay una sola.</p>
+    <div class="senales">
+      <div class="senal-caso"><button class="senal" type="button" aria-label="¡Sin pánico! 3 tareas vencidas y 1 tarea nueva. Abrir avisos"><span class="t-senal">¡Sin pánico!</span><span class="detalle"><span>3 vencidas</span><span>1 nueva</span></span><span class="abrir" aria-hidden="true">›</span></button><p class="ref">V ≥ 3 · manda sobre todo lo demás</p></div>
+      <div class="senal-caso"><button class="senal" type="button" aria-label="¡Sigamos! 1 tarea vencida, 1 tarea vence en 25 minutos y 2 tareas nuevas. Abrir avisos"><span class="t-senal">¡Sigamos!</span><span class="detalle"><span>1 vencida</span><span>1 en 25 min</span><span>2 nuevas</span></span><span class="abrir" aria-hidden="true">›</span></button><p class="ref">Más de un tipo a la vez</p></div>
+      <div class="senal-caso"><button class="senal" type="button" aria-label="¡Vamos! 1 tarea vencida. Abrir avisos"><span class="t-senal">¡Vamos!</span><span class="detalle"><span>1 vencida</span></span><span class="abrir" aria-hidden="true">›</span></button><p class="ref">Solo vencidas (1 o 2)</p></div>
+      <div class="senal-caso"><button class="senal" type="button" aria-label="¡Pilas! 1 tarea vence en 25 minutos. Abrir avisos"><span class="t-senal">¡Pilas!</span><span class="detalle"><span>1 en 25 min</span></span><span class="abrir" aria-hidden="true">›</span></button><p class="ref">Solo próximas a vencer (≤ 30 min)</p></div>
+      <div class="senal-caso"><button class="senal" type="button" aria-label="¡Nueva! 1 tarea nueva. Abrir avisos"><span class="t-senal">¡Nueva!</span><span class="detalle"><span>1 nueva</span></span><span class="abrir" aria-hidden="true">›</span></button><p class="ref">Solo nuevas sin leer · con 2 o más: «¡Nuevas!»</p></div>
+    </div>
+
+    <h3 class="sub">7.9 Campana y contador</h3>
+    <div class="muestra-fila" style="align-items:center">
+      <button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button>
+      <button class="campana" type="button" aria-label="Avisos, más de 9 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">9+</span></button>
+      <button class="campana" type="button" aria-label="Avisos"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg></button>
+      <p class="ref">3 sin leer · más de 9 · ninguno. Solo estudiantes.</p>
     </div>
 
     <h3 class="sub">7.11 Indicador del tablero de cumplimiento</h3>
@@ -609,12 +619,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           <div class="barra-sistema"><span>09:35</span><span>Estudiante</span></div>
           <div class="encabezado"><h3 class="t-pantalla">Mis tareas</h3><button class="campana" type="button" aria-label="Avisos, 3 sin leer"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><span class="contador" aria-hidden="true">3</span></button></div>
           <div class="cuerpo">
-            <section class="novedades" aria-labelledby="nov-2">
-              <p class="t-kicker">Novedades</p>
-              <h4 id="nov-2" class="t-senal">5 novedades</h4>
-              <ul><li>1 tarea nueva</li><li>1 completada por Sofía Ruiz</li><li>1 venció</li><li>1 cambió de hora o lugar</li><li>1 ya no es tuya</li></ul>
-              <button class="btn btn-sobre-morado" type="button">Entendido</button>
-            </section>
+            <button class="senal" type="button" aria-label="¡Sigamos! 1 tarea vencida, 1 tarea vence en 25 minutos y 1 tarea nueva. Abrir avisos"><span class="t-senal">¡Sigamos!</span><span class="detalle"><span>1 vencida</span><span>1 en 25 min</span><span>1 nueva</span></span><span class="abrir" aria-hidden="true">›</span></button>
             <p class="grupo">Vencidas · 1</p>
             <a class="franja is-vencida" href="#detalle">
               <div class="franja-insignias"><span class="insignia vencida"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-alerta"/></svg>Vencida</span></div>
@@ -649,7 +654,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
             </a>
           </div>
         </div>
-        <p class="leyenda">«Mis tareas»: Novedades es el único bloque morado; los grupos siguen R18 y R19.</p>
+        <p class="leyenda">«Mis tareas»: la Señal de urgencia es el único bloque morado (1 vencida, 1 próxima y el desayuno, asignado sin leer); al tocarla se abre el Panel de avisos. Los grupos siguen R18 y R19.</p>
       </div>
 
       <!-- Detalle -->
@@ -694,13 +699,15 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
             <div class="aviso otro" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><b>Completada por otra persona</b><p>Sofía Ruiz completó «Repartir kits de bienvenida»</p></div>
             <p class="aviso-hora">Hoy · 08:30</p>
             <div class="aviso vencida" role="alert"><svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><b>Tarea vencida</b><p>«Preparar la sala de mentorías del Reto 02» venció. Todavía puedes completarla.</p></div>
+            <p class="aviso-hora">Hoy · 08:20</p>
+            <div class="aviso retiro" role="status"><svg class="ico" aria-hidden="true"><use href="#i-sin-persona"/></svg><b>Ya no es tuya</b><p>Te retiraron de «Montar el audio del teatro»</p></div>
             <p class="aviso-hora">Hoy · 08:05</p>
             <div class="aviso cambio" role="status"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg><b>Cambió la hora</b><p>«Check-in de participantes» ahora vence hoy a las 10:00</p></div>
             <p class="aviso-hora">Hoy · 07:50</p>
             <div class="aviso nueva" role="status"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><b>Nueva tarea para ti</b><p>«Preparar el desayuno del sábado» · Mañana 07:30</p></div>
           </div>
         </div>
-        <p class="leyenda">Panel de avisos: del más reciente al más antiguo, con su hora; al abrirlo, el contador vuelve a 0.</p>
+        <p class="leyenda">Panel de avisos: se abre desde la Campana o la Señal de urgencia; del más reciente al más antiguo, con su hora; al abrirlo, el contador vuelve a 0 y las nuevas dejan de contar en la Señal.</p>
       </div>
     </div>
 
@@ -755,7 +762,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           <tr><td>Texto sobre fondo</td><td>20.54:1</td><td>4.5:1</td></tr>
           <tr><td>Texto suave sobre superficie</td><td>8.18:1</td><td>4.5:1</td></tr>
           <tr><td>Acción (morado) sobre fondo</td><td>5.98:1</td><td>4.5:1</td></tr>
-          <tr><td>Tinta sobre acción (botón, Novedades)</td><td>5.83:1</td><td>4.5:1</td></tr>
+          <tr><td>Tinta sobre acción (botón, Señal de urgencia)</td><td>5.83:1</td><td>4.5:1</td></tr>
           <tr><td>Tinta sobre en ejecución (lima)</td><td>13.27:1</td><td>4.5:1</td></tr>
           <tr><td>Tinta sobre vencida (rojo)</td><td>7.21:1</td><td>4.5:1</td></tr>
           <tr><td>Tinta sobre próxima (ámbar)</td><td>13.01:1</td><td>4.5:1</td></tr>
@@ -764,7 +771,7 @@ button, input, textarea { font: inherit; color: inherit; border-radius: var(--ra
           <tr><td>Borde de control sobre fondo</td><td>3.71:1</td><td>3:1</td></tr>
           <tr><td>Borde de control sobre superficie</td><td>3.78:1</td><td>3:1</td></tr>
           <tr><td>Foco lima sobre fondo</td><td>13.61:1</td><td>3:1</td></tr>
-          <tr><td>Foco tinta sobre acción</td><td>5.83:1</td><td>3:1</td></tr>
+          <tr><td>Foco tinta sobre acción (por dentro de la Señal de urgencia)</td><td>5.83:1</td><td>3:1</td></tr>
         </tbody>
       </table>
     </div>

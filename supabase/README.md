@@ -1,0 +1,29 @@
+# Supabase
+
+En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
+
+1. `schema.sql` para inicializar las tablas y las políticas de acceso.
+2. `migrations/000_rpc_tareas.sql` para instalar las funciones de tareas.
+
+Aplica cada archivo una sola vez. Las siguientes migraciones siguen el orden numérico.
+Copia `.env.example` a `.env` y completa la URL y la clave pública del proyecto.
+El inicio de sesión usa correo y contraseña y consulta el perfil en `public.perfiles`
+por ID de Auth. Deshabilita el registro público desde la configuración de Auth del proyecto.
+
+## Datos de demo
+
+`seed.sql` contiene usuarios ficticios con una contraseña conocida. Úsalo únicamente en una base local y descartable.
+
+| Cuenta local | Perfil |
+| --- | --- |
+| `admin@example.test` | Administrador |
+| `ana@example.test` | Estudiante con tareas compartidas con Luis |
+| `luis@example.test` | Estudiante con una tarea vencida |
+
+Las cuentas de demo usan `Interact2Hack-demo`.
+
+Para crear o editar una tarea, llama a `guardar_tarea` con `titulo`, `vence_en`, `lugar`,
+`pasos` como `[{ "texto": "Preparar el aula" }]` y `responsables` como un arreglo de UUID.
+En edición incluye `id` de la tarea y el `id` de cada paso existente para conservar su avance.
+Las RPC de avance y confirmación se pueden seguir con una lectura de la tarea actualizada.
+El tablero deriva sus estados y totales en el dominio, a partir de las tareas visibles.

@@ -212,4 +212,20 @@ describe('BoardPage · actualización automática (AC-E4-12)', () => {
     expect(screen.getByText('No se pudo actualizar el tablero. Ves lo último que cargó.')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('deja terminar la carga inicial aunque dure más de un intervalo', async () => {
+    let finish = () => {};
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    const task = makeTask({ title: 'Armar el stand' });
+    const { listForBoard, advance } = startedBoard(async () => {
+      await pending;
+      return [task];
+    });
+    await advance(1);
+    expect(listForBoard).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(); });
+    expect(screen.getByText('Armar el stand')).toBeTruthy();
+    await advance(0.5);
+    expect(listForBoard).toHaveBeenCalledTimes(2);
+  });
 });

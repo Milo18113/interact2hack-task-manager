@@ -22,9 +22,9 @@ export interface UserRepository {
   /** Estudiantes; con `activeOnly` solo los activos, para el Selector de responsables (D-23). */
   listStudents(options: { activeOnly: boolean }): Promise<UserProfile[]>;
   /** Crea un estudiante con contraseña inicial (R3.2). Lanza `correo_repetido` (R4.3). Devuelve el id. */
-  createStudent(input: NewStudentInput): Promise<string>;
+  createStudent(input: NewStudentInput, requestId?: string): Promise<string>;
   /** Edita nombre, correo y teléfono de un estudiante; nunca de un administrador (R2.3, R4.4). */
-  updateStudent(id: string, input: StudentInput): Promise<void>;
+  updateStudent(id: string, input: StudentInput, requestId?: string): Promise<void>;
   /** Da de baja: deshabilita la cuenta y lo retira de todas sus tareas (R24.1–R24.4). */
   disableStudent(id: string): Promise<void>;
 }

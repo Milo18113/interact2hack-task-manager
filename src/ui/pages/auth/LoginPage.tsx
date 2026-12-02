@@ -22,12 +22,12 @@ interface FieldErrors {
  * `navigate` de aquí solo adelanta ese salto.
  */
 export function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn, reason } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(() => reason ? loginErrorMessage(reason) : null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {

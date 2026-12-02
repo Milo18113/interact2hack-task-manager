@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useServices } from '../../../app/servicesContext';
 import type { TaskInput } from '../../../application/ports';
@@ -16,8 +17,9 @@ import { NotFoundPage } from '../NotFoundPage';
 export function TaskFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { tasks, clock, timeZone } = useServices();
+  const { tasks, clock, timeZone, notices } = useServices();
   const data = useTaskFormData(id);
+  const requestId = useRef<string | null>(null);
   const isEdit = id !== undefined;
   const title = isEdit ? TASK_FORM.titleEdit : TASK_FORM.titleCreate;
 
@@ -25,11 +27,12 @@ export function TaskFormPage() {
 
   const handleSubmit = async (input: TaskInput): Promise<void> => {
     if (id === undefined) {
-      await tasks.create(input);
+      requestId.current ??= crypto.randomUUID();
+      await tasks.create(input, requestId.current);
       navigate('/tablero', { state: flashState({ text: TASK_FORM_FLASH.created(input.title) }) });
       return;
     }
-    await tasks.update(id, input);
+    if (data.status === 'ready' && data.task) await tasks.update(id, input, data.task);
     navigate(`/tareas/${id}`, { state: flashState({ text: TASK_FORM_FLASH.edited(input.title) }) });
   };
 
@@ -54,6 +57,7 @@ export function TaskFormPage() {
           clock={clock}
           timeZone={timeZone}
           onSubmit={handleSubmit}
+          noticesEnabled={notices !== null}
           cancelTo={isEdit ? `/tareas/${id}` : '/tablero'}
         />
       ) : null}

@@ -6,6 +6,7 @@ export function postgrestError(error: PostgrestError, status: number): AppError 
   switch (error.message) {
     case 'no_autorizado':
     case 'tarea_archivada':
+    case 'tarea_editada':
     case 'ya_confirmada':
     case 'pasos_incompletos':
     case 'sin_pasos':

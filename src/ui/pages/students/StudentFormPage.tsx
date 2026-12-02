@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
@@ -10,6 +10,15 @@ import type { StudentFormValues } from '../../components/students/StudentForm';
 import { genericErrorMessage } from '../../copy/common';
 import { STUDENT_FORM } from '../../copy/students';
 import { NotFoundPage } from '../NotFoundPage';
+
+function useStudentRequestId() {
+  const request = useRef<{ key: string; id: string } | null>(null);
+  return (target: string, values: StudentFormValues): string => {
+    const key = JSON.stringify([target, values.name, values.email, values.phone]);
+    if (request.current?.key !== key) request.current = { key, id: crypto.randomUUID() };
+    return request.current.id;
+  };
+}
 
 /**
  * `/estudiantes/nuevo` y `/estudiantes/:id/editar` (spec 01 §5.5). Se distingue con `:id`.
@@ -23,6 +32,7 @@ export function StudentFormPage() {
 function CreateStudent() {
   const { users } = useServices();
   const navigate = useNavigate();
+  const requestId = useStudentRequestId();
 
   const handleSubmit = async (values: StudentFormValues): Promise<void> => {
     await users.createStudent({
@@ -30,7 +40,7 @@ function CreateStudent() {
       email: values.email,
       phone: values.phone,
       initialPassword: values.initialPassword,
-    });
+    }, requestId('nuevo', values));
     navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.created(values.name) }) });
   };
 
@@ -51,6 +61,7 @@ type EditState =
 function EditStudent({ id }: { id: string }) {
   const { users } = useServices();
   const navigate = useNavigate();
+  const requestId = useStudentRequestId();
   const [state, setState] = useState<EditState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -76,7 +87,7 @@ function EditStudent({ id }: { id: string }) {
   if (state.status === 'notFound') return <NotFoundPage />;
 
   const handleSubmit = async (values: StudentFormValues): Promise<void> => {
-    await users.updateStudent(id, { name: values.name, email: values.email, phone: values.phone });
+    await users.updateStudent(id, { name: values.name, email: values.email, phone: values.phone }, requestId(id, values));
     navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.edited(values.name) }) });
   };
 

@@ -8,6 +8,18 @@ function toSession(session: SupabaseSession): Session {
   return { userId: session.user.id, email: session.user.email ?? '' };
 }
 
+const disabledListeners = new Set<Parameters<AuthService['onSessionChange']>[0]>();
+let disablingSession: Promise<void> | undefined;
+
+export function closeDisabledSession(): Promise<void> {
+  disablingSession ??= (async () => {
+    for (const listener of disabledListeners) listener(null, 'cuenta_deshabilitada');
+    // RLS ya niega las operaciones, incluso si Auth no responde al cierre.
+    await closeSession().catch(() => undefined);
+  })().finally(() => { disablingSession = undefined; });
+  return disablingSession;
+}
+
 export const supabaseAuthService: AuthService = {
   async signIn(email, password) {
     await startSession(email, password);
@@ -21,6 +33,7 @@ export const supabaseAuthService: AuthService = {
     return session ? toSession(session) : null;
   },
   onSessionChange(listener) {
+    disabledListeners.add(listener);
     let active = true;
     const { data } = getSupabase().auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION') return;
@@ -31,6 +44,7 @@ export const supabaseAuthService: AuthService = {
     });
     return () => {
       active = false;
+      disabledListeners.delete(listener);
       data.subscription.unsubscribe();
     };
   },

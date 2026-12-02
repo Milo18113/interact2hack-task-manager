@@ -40,6 +40,49 @@ function setup(responses: Response[]) {
 }
 
 describe('SupabaseTaskRepository', () => {
+  it('pagina el tablero con orden estable y conserva todas las tareas', async () => {
+    const nextId = '10000000-0000-4000-8000-000000000004';
+    const { repository, fetcher } = setup([
+      Response.json(true), Response.json([row]), Response.json([{ ...row, id: nextId }]), Response.json([]),
+    ]);
+    expect((await repository.listForBoard()).map((task) => task.id)).toEqual([taskId, nextId]);
+    const pages = fetcher.mock.calls.slice(1).map(([input]) => new URL(String(input)).searchParams);
+    expect(pages.map((params) => params.get('id'))).toEqual([null, `gt.${taskId}`, `gt.${nextId}`]);
+    expect(pages.every((params) => params.get('order') === 'id.asc')).toBe(true);
+  });
+
+  it('conserva el ID de la solicitud de alta al reintentar', async () => {
+    const { repository, fetcher } = setup([Response.json(taskId), Response.json(taskId)]);
+    const input = {
+      title: 'Check-in', dueAt: new Date(timestamp), place: 'Hall',
+      steps: [{ text: 'Abrir' }], assigneeIds: [studentId],
+    };
+    expect(await repository.create(input, taskId)).toBe(taskId);
+    expect(await repository.create(input, taskId)).toBe(taskId);
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_tarea_admin');
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+      titulo: 'Check-in', vence_en: new Date(timestamp).toISOString(), lugar: 'Hall',
+      pasos: [{ texto: 'Abrir' }], responsables: [studentId], solicitud_id: taskId,
+    });
+    expect(fetcher.mock.calls[1]?.[1]?.body).toBe(fetcher.mock.calls[0]?.[1]?.body);
+  });
+
+  it('envía la versión original del formulario y traduce un conflicto', async () => {
+    const { repository, fetcher } = setup([
+      Response.json([row]), Response.json({ code: 'P0001', message: 'tarea_editada' }, { status: 400 }),
+    ]);
+    const original = await repository.getById(taskId);
+    if (!original) throw new Error('Falta la tarea de prueba');
+    await expect(repository.update(taskId, {
+      title: 'Nuevo', place: original.place, dueAt: original.dueAt,
+      steps: original.steps, assigneeIds: [],
+    }, original)).rejects.toMatchObject({ code: 'tarea_editada' });
+    expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).original).toEqual({
+      titulo: row.titulo, lugar: row.lugar, vence_ms: new Date(timestamp).getTime(),
+      pasos: [{ id: 'paso-1', texto: 'Abrir' }, { id: 'paso-2', texto: 'Listo' }],
+      responsables: [studentId],
+    });
+  });
   it('filtra por el usuario con sesión y conserva todos los responsables y el orden de pasos', async () => {
     const { repository, fetcher } = setup([Response.json([row])]);
     const [task] = await repository.listMine();

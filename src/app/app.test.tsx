@@ -51,6 +51,8 @@ describe('guards y marco (spec 01 §1 y §2)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/mis-tareas'));
     await router.navigate('/tablero');
     await waitFor(() => expect(router.state.location.pathname).toBe('/mis-tareas'));
+    await router.navigate('/estudiantes');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/mis-tareas'));
     await router.navigate('/tareas/nueva');
     await waitFor(() => expect(router.state.location.pathname).toBe('/mis-tareas'));
   });
@@ -76,6 +78,13 @@ describe('guards y marco (spec 01 §1 y §2)', () => {
     expect(screen.getByRole('link', { name: COMMON.skipToContent }).getAttribute('href')).toBe('#contenido');
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: COMMON.nav.label })).toBeTruthy();
+  });
+
+  it('habilita la gestión de estudiantes para el administrador en modo Supabase', async () => {
+    const { services } = setup('/estudiantes', 'supabase');
+    await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
+    expect(await screen.findByRole('heading', { name: 'Estudiantes' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Crear estudiante' })).toBeTruthy();
   });
 
   it('abre el detalle asignado, oculta avisos remotos y rechaza tareas no visibles', async () => {

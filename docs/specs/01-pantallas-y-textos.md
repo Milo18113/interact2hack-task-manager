@@ -322,6 +322,7 @@ Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitad
 | Error: lugar vacío | «Escribe el lugar o aula.» |
 | Error: sin pasos (D-22) | «Agrega al menos un paso.» |
 | Error: paso vacío | «Escribe el paso {n} o quítalo.» |
+| Error: la tarea cambió desde que se abrió el formulario | «Alguien guardó otros cambios en esta tarea. Conserva lo que escribiste y vuelve a abrir el detalle antes de editarla.» |
 | Ayuda al reagendar una Completada (R14.3) | «La tarea sigue completada y conserva quién la confirmó.» |
 | Ayuda al reagendar una Vencida (R14.4) | «Con la nueva fecha, la tarea vuelve a su estado según su avance.» |
 | Pasos bloqueados en una Completada | «Los pasos de una tarea completada no se pueden cambiar.» |

@@ -8,7 +8,7 @@ import type { AuthContextValue, AuthState } from './authContext';
 import { useServices } from './servicesContext';
 
 const LOADING: AuthState = { status: 'loading', profile: null };
-const SIGNED_OUT: AuthState = { status: 'signedOut', profile: null };
+const SIGNED_OUT = { status: 'signedOut', profile: null } satisfies AuthState;
 
 /**
  * Sesión y perfil de la app. El perfil se pide al port cada vez que cambia la sesión: así un
@@ -27,15 +27,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // sesión (p. ej. un login mientras se resuelve la sesión inicial), el resultado viejo se descarta.
     const claim = (): number => ++latest.current;
 
-    const apply = async (session: Session | null, ticket: number): Promise<void> => {
+    const apply = async (
+      session: Session | null, ticket: number, reason?: 'cuenta_deshabilitada',
+    ): Promise<void> => {
       if (session === null) {
-        setState(SIGNED_OUT);
+        setState((previous) => ({
+          ...SIGNED_OUT,
+          reason: reason ?? (previous.status === 'signedOut' ? previous.reason : undefined),
+        }));
         return;
       }
       try {
         const profile = await users.getCurrentProfile();
         if (!active || ticket !== latest.current) return;
         if (profile === null || !profile.active) {
+          setState({ ...SIGNED_OUT, reason: profile ? 'cuenta_deshabilitada' : undefined });
           await auth.signOut(); // avisa a los oyentes, que dejan el estado en «sin sesión»
           return;
         }
@@ -45,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    const unsubscribe = auth.onSessionChange((session) => void apply(session, claim()));
+    const unsubscribe = auth.onSessionChange((session, reason) => void apply(session, claim(), reason));
     void (async () => {
       const ticket = claim();
       try {
@@ -83,7 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status: state.status, profile: state.profile, signIn, signOut }),
+    () => ({
+      status: state.status,
+      profile: state.profile,
+      reason: state.status === 'signedOut' ? state.reason : undefined,
+      signIn,
+      signOut,
+    }),
     [state, signIn, signOut],
   );
 

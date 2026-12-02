@@ -1,14 +1,25 @@
 import { getSupabase } from '../../lib/supabase';
-import { supabaseAuthService } from './SupabaseAuthService';
+import { AppError, isAppError } from '../../application/errors';
+import { closeDisabledSession, supabaseAuthService } from './SupabaseAuthService';
 import { createSupabaseTaskRepository } from './SupabaseTaskRepository';
 import { createSupabaseUserRepository } from './SupabaseUserRepository';
 
 export function createSupabaseServices() {
   const client = getSupabase();
+  const users = createSupabaseUserRepository(client);
   return {
     auth: supabaseAuthService,
-    users: createSupabaseUserRepository(client),
-    tasks: createSupabaseTaskRepository(client),
+    users,
+    tasks: createSupabaseTaskRepository(client, async () => {
+      try {
+        const profile = await users.getCurrentProfile();
+        if (!profile) throw new AppError('sesion_vencida');
+        if (!profile.active) throw new AppError('cuenta_deshabilitada');
+      } catch (error) {
+        if (isAppError(error) && error.code === 'cuenta_deshabilitada') await closeDisabledSession();
+        throw error;
+      }
+    }),
     notices: null,
   };
 }

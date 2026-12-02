@@ -42,17 +42,18 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
 
   useEffect(() => {
     let active = true;
-    // Una respuesta lenta no debe pisar a una más reciente, ni llegar después de desmontar.
-    let latestRequest = 0;
+    // Un refresco lento puede terminar aunque llegue el siguiente intervalo.
+    let pending = false;
 
     const refresh = async (): Promise<void> => {
-      const request = ++latestRequest;
+      if (pending) return;
+      pending = true;
       try {
         const tasks = await repository.listForBoard();
-        if (!active || request !== latestRequest) return;
+        if (!active) return;
         setState({ status: 'ready', tasks, now: clock.now(), refreshFailed: false });
       } catch (error) {
-        if (!active || request !== latestRequest) return;
+        if (!active) return;
         const code: AppErrorCode = isAppError(error) ? error.code : 'desconocido';
         // `now` avanza aunque falle la red: los estados por tiempo se recalculan con los datos que hay.
         setState((previous) =>
@@ -60,6 +61,8 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
             ? { ...previous, now: clock.now(), refreshFailed: true }
             : { status: 'error', code },
         );
+      } finally {
+        pending = false;
       }
     };
 

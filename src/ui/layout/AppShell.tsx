@@ -31,14 +31,12 @@ const STUDENT_NAV: NavItem[] = [
  */
 export function AppShell({ children }: { children?: ReactNode }) {
   const { profile, signOut } = useAuth();
-  const { dataSource, notices } = useServices();
+  const { notices } = useServices();
   // RequireAuth garantiza el perfil; sin él no hay nada que dibujar.
   if (profile === null) return null;
 
   const isStudent = profile.role === 'student';
-  const items = isStudent ? STUDENT_NAV : ADMIN_NAV.filter(
-    (item) => dataSource === 'memory' || item.to !== '/estudiantes',
-  );
+  const items = isStudent ? STUDENT_NAV : ADMIN_NAV;
 
   const shell = (
     <div className="shell">

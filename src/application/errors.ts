@@ -7,6 +7,7 @@ export type AppErrorCode =
   | 'pasos_incompletos'
   | 'ya_confirmada'
   | 'tarea_archivada'
+  | 'tarea_editada'
   | 'sin_pasos'
   | 'correo_repetido'
   | 'credenciales_invalidas'

@@ -3,6 +3,7 @@ import { AppError } from '../../application/errors';
 import type { TaskInput, TaskRepository } from '../../application/ports';
 import type { Task } from '../../domain';
 import { postgrestError } from './postgrestError';
+import { pagedRows } from './pagedRows';
 import { taskColumns, toTask, type ConfirmerRow, type TaskRow } from './taskRows';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -12,7 +13,10 @@ interface WriteResult {
   confirmante: ConfirmerRow | null;
 }
 
-export function createSupabaseTaskRepository(client: SupabaseClient): TaskRepository {
+export function createSupabaseTaskRepository(
+  client: SupabaseClient,
+  requireActiveProfile: () => Promise<void> = async () => {},
+): TaskRepository {
   async function mapRows(rows: TaskRow[]): Promise<Task[]> {
     const confirmedIds = rows.filter((row) => row.confirmada_por !== null).map((row) => row.id);
     if (!confirmedIds.length) return rows.map((row) => toTask(row));
@@ -30,6 +34,7 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
   }
 
   async function getById(id: string): Promise<Task | null> {
+    await requireActiveProfile();
     if (!uuid.test(id)) return null;
     const { data, error, status } = await client.from('tareas').select(taskColumns)
       .eq('id', id).maybeSingle().overrideTypes<TaskRow | null, { merge: false }>();
@@ -43,6 +48,7 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
     rpc: 'guardar_avance_staff' | 'confirmar_tarea_staff',
     args: { tarea_id: string; cambios?: { paso_id: string; marcado: boolean }[]; observaciones?: string | null },
   ): Promise<Task> {
+    await requireActiveProfile();
     const { data, error, status } = await client.rpc(rpc, args);
     if (error) throw postgrestError(error, status);
     const result: WriteResult | null = data;
@@ -50,9 +56,9 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
     return toTask(result.tarea, result.confirmante ?? undefined);
   }
 
-  async function saveTask(input: TaskInput, id?: string): Promise<string> {
-    const { data, error, status } = await client.rpc('guardar_tarea', {
-      ...(id ? { id } : {}),
+  async function saveTask(input: TaskInput, identity: { solicitud_id: string } | { id: string; original: object }): Promise<string> {
+    const { data, error, status } = await client.rpc('guardar_tarea_admin', {
+      ...identity,
       titulo: input.title,
       vence_en: input.dueAt.toISOString(),
       lugar: input.place,
@@ -66,6 +72,7 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
 
   return {
     async listMine() {
+      await requireActiveProfile();
       const { data: session, error: sessionError } = await client.auth.getSession();
       if (sessionError || !session.session) {
         throw new AppError('sesion_vencida', undefined, { cause: sessionError });
@@ -80,14 +87,30 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
       const { data: isAdmin, error: roleError, status: roleStatus } = await client.rpc('es_admin');
       if (roleError) throw postgrestError(roleError, roleStatus);
       if (!isAdmin) throw new AppError('no_autorizado');
-      const { data, error, status } = await client.from('tareas').select(taskColumns).returns<TaskRow[]>();
-      if (error) throw postgrestError(error, status);
-      return mapRows(data);
+      const data = await pagedRows<TaskRow>((after, limit) => {
+        let query = client.from('tareas').select(taskColumns);
+        if (after) query = query.gt('id', after);
+        return query.order('id').limit(limit).returns<TaskRow[]>();
+      });
+      const batches: Task[] = [];
+      for (let offset = 0; offset < data.length; offset += 250) {
+        batches.push(...await mapRows(data.slice(offset, offset + 250)));
+      }
+      return batches;
     },
     getById,
-    create: saveTask,
-    async update(id, input) {
-      await saveTask(input, id);
+    create(input, requestId = crypto.randomUUID()) {
+      return saveTask(input, { solicitud_id: requestId });
+    },
+    async update(id, input, original) {
+      if (!original || original.id !== id) throw new AppError('tarea_editada');
+      await saveTask(input, { id, original: {
+        titulo: original.title,
+        vence_ms: original.dueAt.getTime(),
+        lugar: original.place,
+        pasos: original.steps.map((step) => ({ id: step.id, texto: step.text })),
+        responsables: original.assignees.map((assignee) => assignee.id).sort(),
+      } });
     },
     async archive(id) {
       const { error, status } = await client.rpc('archivar_tarea', { id });

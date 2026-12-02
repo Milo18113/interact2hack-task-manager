@@ -8,7 +8,8 @@ cuando `VITE_DATA_SOURCE=supabase`. El cliente usa la URL y la clave pública de
   `confirmantes_de_tareas`, que solo devuelve datos de tareas visibles.
 - Las escrituras usan las RPC y devuelven errores de aplicación para que la interfaz muestre los
   textos de la spec. Guardar avance transmite solo los pasos modificados.
-- Los avisos y las pantallas de gestión de estudiantes siguen disponibles en el demo en memoria.
-  En Supabase quedan pendientes la tabla y RPC de avisos y la Edge Function `admin-usuarios`.
+- La gestión de estudiantes usa la Edge Function `admin-usuarios` y la RPC de baja de la
+  migración `003_admin_student_disable.sql`.
+- Los avisos siguen disponibles en el demo en memoria. En Supabase se habilitarán con E5.
 
 El [orden de aplicación en el SQL Editor](../../../supabase/README.md) está documentado junto a las migraciones.

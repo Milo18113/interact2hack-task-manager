@@ -36,6 +36,7 @@ interface TaskFormProps {
   onSubmit: (input: TaskInput) => Promise<void>;
   /** Adónde lleva «Cancelar»: el tablero al crear, el detalle al editar. */
   cancelTo: string;
+  noticesEnabled?: boolean;
 }
 
 /**
@@ -46,7 +47,7 @@ interface TaskFormProps {
  * Los errores se calculan a partir de los valores una vez que se intentó guardar, así
  * desaparecen solos en cuanto el campo queda bien y nunca se quedan viejos.
  */
-export function TaskForm({ original, students, clock, timeZone, onSubmit, cancelTo }: TaskFormProps) {
+export function TaskForm({ original, students, clock, timeZone, onSubmit, cancelTo, noticesEnabled = true }: TaskFormProps) {
   const [values, setValues] = useState<TaskFormValues>(() => {
     if (original === null) return emptyTaskForm();
     const fromTask = valuesFromTask(original, timeZone);
@@ -60,6 +61,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   const [saveErrorCode, setSaveErrorCode] = useState<AppErrorCode | null>(null);
   const [serverStepsError, setServerStepsError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const writePending = useRef(false);
 
   const now = clock.now();
   const originalStatus = original === null ? null : computeStatus(original, now);
@@ -74,7 +76,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
 
   const dueAt = zonedLocalToDate(values.dueLocal, timeZone);
   const dueHelp = dueFieldHelp({ dueAt, now, originalStatus });
-  const notifiesChange = original !== null && willNotifyTimeOrPlaceChange(original, values, timeZone);
+  const notifiesChange = noticesEnabled && original !== null && willNotifyTimeOrPlaceChange(original, values, timeZone);
 
   // Al fallar la validación el foco va al primer campo con error, para que quien usa teclado o
   // lector de pantalla no tenga que buscarlo.
@@ -84,6 +86,8 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   }, [focusRequest]);
 
   const save = async (): Promise<void> => {
+    if (writePending.current) return;
+    writePending.current = true;
     setSaving(true);
     setSaveErrorCode(null);
     try {
@@ -99,13 +103,14 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
         setSaveErrorCode(code);
       }
     } finally {
+      writePending.current = false;
       setSaving(false);
     }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (saving) return;
+    if (writePending.current) return;
     setSubmitted(true);
     if (hasErrors(validateTaskForm(values, timeZone, stepsLocked))) {
       setFocusRequest((current) => current + 1);
@@ -115,6 +120,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   };
 
   const patch = (change: Partial<TaskFormValues>): void => {
+    if (writePending.current) return;
     if (change.steps !== undefined) setServerStepsError(false);
     setValues((current) => ({ ...current, ...change }));
   };
@@ -177,11 +183,11 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
           icon="alert"
           role="alert"
           title={TASK_FORM.saveError.title}
-          action={
-            <Button variant="secondary" onClick={() => void save()}>
+          action={saveErrorCode !== 'tarea_editada' ? (
+            <Button variant="secondary" onClick={() => void save()} disabled={saving}>
               {COMMON.retry}
             </Button>
-          }
+          ) : undefined}
         >
           <p>{saveErrorMessage(saveErrorCode)}</p>
           <p>{TASK_FORM.saveError.text}</p>

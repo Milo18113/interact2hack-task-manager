@@ -15,7 +15,7 @@ export interface AuthService {
   /** Sesión vigente, o null si no hay. */
   currentSession(): Promise<Session | null>;
   /** Avisa cada cambio de sesión (login, logout, expiración); devuelve la función para desuscribirse. */
-  onSessionChange(listener: (session: Session | null) => void): () => void;
+  onSessionChange(listener: (session: Session | null, reason?: 'cuenta_deshabilitada') => void): () => void;
   /** Envía el correo de recuperación con enlace a `redirectTo` (R5.2). No revela si el correo existe. */
   requestPasswordReset(email: string, redirectTo: string): Promise<void>;
   /** Cambia la contraseña del usuario con sesión, también desde el enlace de recuperación (R5.1, R5.2). */

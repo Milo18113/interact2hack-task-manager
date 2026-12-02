@@ -1,5 +1,6 @@
 import type { AppErrorCode } from '../../application/errors';
 import { genericErrorMessage } from './common';
+import { TASK_DETAIL } from './execution';
 
 /**
  * Textos de la gestión de tareas del administrador (E2), copiados de
@@ -23,6 +24,7 @@ export const TASK_FORM = {
     due: 'Elige la fecha y la hora de vencimiento.',
     place: 'Escribe el lugar o aula.',
     noSteps: 'Agrega al menos un paso.',
+    stale: 'Alguien guardó otros cambios en esta tarea. Conserva lo que escribiste y vuelve a abrir el detalle antes de editarla.',
   },
   /** Ayuda del campo de fecha y hora (R14.3, R14.4) y aviso de fecha pasada (decisión de spec, AC-E2-21). */
   dueHelp: {
@@ -85,5 +87,8 @@ export const ARCHIVE_TASK = {
 /** Mensaje de un error al guardar o archivar: los genéricos de la spec 01 §2, o el de la RPC `sin_pasos`. */
 export function saveErrorMessage(code: AppErrorCode): string {
   if (code === 'sin_pasos') return TASK_FORM.errors.noSteps;
+  if (code === 'tarea_archivada') return TASK_DETAIL.errors.archived;
+  if (code === 'tarea_editada') return TASK_FORM.errors.stale;
+  if (code === 'ya_confirmada') return STEPS_EDITOR.locked;
   return genericErrorMessage(code);
 }

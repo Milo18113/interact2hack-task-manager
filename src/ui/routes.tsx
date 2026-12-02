@@ -1,6 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireRole } from '../app/guards';
-import { RequireStudentAdministration } from '../app/guards/RequireStudentAdministration';
 import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
 import { RouteErrorPage } from './layout/RouteErrorPage';
@@ -65,14 +64,9 @@ export const appRoutes: RouteObject[] = [
                   { path: '/tablero', element: <BoardPage /> },
                   { path: '/tareas/nueva', element: <TaskFormPage /> },
                   { path: '/tareas/:id/editar', element: <TaskFormPage /> },
-                  {
-                    element: <RequireStudentAdministration />,
-                    children: [
-                      { path: '/estudiantes', element: <StudentsPage /> },
-                      { path: '/estudiantes/nuevo', element: <StudentFormPage /> },
-                      { path: '/estudiantes/:id/editar', element: <StudentFormPage /> },
-                    ],
-                  },
+                  { path: '/estudiantes', element: <StudentsPage /> },
+                  { path: '/estudiantes/nuevo', element: <StudentFormPage /> },
+                  { path: '/estudiantes/:id/editar', element: <StudentFormPage /> },
                 ],
               },
             ],

@@ -29,9 +29,9 @@ export interface TaskRepository {
   /** Una tarea visible para el usuario, o null si no existe o RLS no la devuelve. */
   getById(id: string): Promise<Task | null>;
   /** Crea la tarea con pasos y responsables en una transacción (`guardar_tarea`). Devuelve el id. */
-  create(input: TaskInput): Promise<string>;
+  create(input: TaskInput, requestId?: string): Promise<string>;
   /** Edita o reagenda (R14); en una Completada no cambia los pasos. */
-  update(id: string, input: TaskInput): Promise<void>;
+  update(id: string, input: TaskInput, original?: Task): Promise<void>;
   /** Archiva la tarea; es irreversible (R17.1). */
   archive(id: string): Promise<void>;
   /** Guarda solo los cambios (R10, R12.1). null conserva las observaciones; '' las borra. */

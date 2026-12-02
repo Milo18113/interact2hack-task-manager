@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { loadConfig } from '../config/env';
+import { loadConfig } from '../infrastructure/config/env';
 
 /**
  * Cliente único de Supabase (patrón Singleton): una sola conexión y una sola sesión de Auth

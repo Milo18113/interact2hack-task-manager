@@ -2,7 +2,7 @@
 
 Adapters que implementan los ports de `src/application/ports/` sobre Supabase. **Los hace Juanda (back)**, según `.claude/plan-proyecto.md` §2.5.
 
-- `client.ts`: cliente único, ya listo. Lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de `.env`.
+- `src/lib/supabase.ts`: cliente único. Lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de `.env`.
 - Pendiente: `SupabaseAuthService`, `SupabaseUserRepository`, `SupabaseTaskRepository` y `SupabaseNoticeRepository`, uno por archivo.
 
 Reglas:

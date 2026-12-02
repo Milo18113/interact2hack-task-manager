@@ -17,7 +17,7 @@ export const TASK_FORM = {
   submitEdit: 'Guardar cambios',
   cancel: 'Cancelar',
   title: { label: 'Título', placeholder: 'Por ejemplo: Check-in de participantes' },
-  due: { label: 'Fecha y hora de vencimiento' },
+  due: { dateLabel: 'Fecha de vencimiento', timeLabel: 'Hora de vencimiento' },
   place: { label: 'Lugar o aula', help: 'Escribe el lugar donde se hace la tarea.' },
   errors: {
     title: 'Escribe un título.',

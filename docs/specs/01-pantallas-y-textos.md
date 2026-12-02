@@ -310,7 +310,8 @@ Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitad
 | Título (crear) | «Crear tarea» |
 | Título (editar) | «Editar tarea» |
 | Campo | «Título» · placeholder «Por ejemplo: Check-in de participantes» |
-| Campo | «Fecha y hora de vencimiento» |
+| Campo de fecha (selector de calendario) | «Fecha de vencimiento» |
+| Campo de hora (selector de hora) | «Hora de vencimiento» |
 | Campo | «Lugar o aula» · ayuda «Escribe el lugar donde se hace la tarea.» |
 | Editor de pasos (DESIGN.md §7.12) | Etiqueta «Pasos del checklist» · placeholder de cada paso «Describe el paso {n}» · botón «Agregar paso» · nombre accesible «Quitar paso {n}» · motivo deshabilitado «La tarea necesita al menos un paso» |
 | Selector de responsables (DESIGN.md §7.13) | Etiqueta «Responsables» · búsqueda «Busca por nombre» · ayuda «Sin responsables, la tarea queda No asignada.» · sin resultados «Ningún estudiante activo coincide con «{busqueda}».» · nombre accesible del chip «Quitar a {nombre}» |
@@ -318,7 +319,7 @@ Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitad
 | Botón primario (editar) | «Guardar cambios» |
 | Botón secundario | «Cancelar» |
 | Error: título vacío | «Escribe un título.» |
-| Error: fecha vacía | «Elige la fecha y la hora de vencimiento.» |
+| Error: fecha u hora ausente o inválida | «Elige la fecha y la hora de vencimiento.» |
 | Error: lugar vacío | «Escribe el lugar o aula.» |
 | Error: sin pasos (D-22) | «Agrega al menos un paso.» |
 | Error: paso vacío | «Escribe el paso {n} o quítalo.» |
@@ -360,4 +361,5 @@ Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en
 | Error: correo inválido | «Revisa el correo: debe tener la forma nombre@dominio.» |
 | Error: correo repetido (R4.3) | «Ya hay un usuario con este correo.» |
 | Error: contraseña corta | «La contraseña necesita al menos 8 caracteres.» |
+| Error: servicio de estudiantes inaccesible al guardar | «No pudimos comunicarnos con el servicio de estudiantes. Inténtalo de nuevo.» |
 | Éxito | Vuelve a `/estudiantes` con Aviso «hecho»: «Creaste a {nombre}.» · «Guardaste los cambios de {nombre}.» |

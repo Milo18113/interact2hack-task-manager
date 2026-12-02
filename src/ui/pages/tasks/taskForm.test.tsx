@@ -104,7 +104,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     await screen.findByLabelText('Título');
 
     fill('Título', '  Armar la mesa de registro ');
-    fill('Fecha y hora de vencimiento', '2026-12-02T10:00');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Hall principal');
     fill('Describe el paso 1', 'Traer las mesas');
     fireEvent.click(screen.getByRole('button', { name: 'Agregar paso' }));
@@ -150,7 +151,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     const { router } = await setup('/tareas/nueva');
     await screen.findByLabelText('Título');
     fill('Título', 'Algo');
-    fill('Fecha y hora de vencimiento', '2026-12-02T10:00');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Hall');
     fill('Describe el paso 1', '   ');
     fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
@@ -163,7 +165,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     const { services, router } = await setup('/tareas/nueva');
     await screen.findByLabelText('Título');
     fill('Título', 'Rotular las puertas');
-    fill('Fecha y hora de vencimiento', '2026-12-02T10:00');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Pasillo A');
     fill('Describe el paso 1', 'Imprimir los rótulos');
     fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
@@ -187,7 +190,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     const { services, router } = await setup('/tareas/nueva');
     await screen.findByLabelText('Título');
     fill('Título', 'Recoger la basura');
-    fill('Fecha y hora de vencimiento', '2026-12-01T08:00');
+    fill('Fecha de vencimiento', '2026-12-01');
+    fill('Hora de vencimiento', '08:00');
     expect(screen.getByText('Esta fecha ya pasó: la tarea aparecerá como vencida.')).toBeTruthy();
     fill('Lugar o aula', 'Patio');
     fill('Describe el paso 1', 'Sacar las bolsas');
@@ -208,7 +212,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     vi.spyOn(services.tasks, 'create').mockRejectedValueOnce(new AppError('red'));
     await screen.findByLabelText('Título');
     fill('Título', 'Armar el escenario');
-    fill('Fecha y hora de vencimiento', '2026-12-02T10:00');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Teatro');
     fill('Describe el paso 1', 'Montar las vigas');
     fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
@@ -227,7 +232,8 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     vi.spyOn(services.tasks, 'create').mockRejectedValueOnce(new AppError('sin_pasos'));
     await screen.findByLabelText('Título');
     fill('Título', 'Algo');
-    fill('Fecha y hora de vencimiento', '2026-12-02T10:00');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Hall');
     fill('Describe el paso 1', 'Hacer algo');
     fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
@@ -245,7 +251,8 @@ describe('Editar y reagendar (AC-E2-12, 13, 15)', () => {
     await screen.findByLabelText('Título');
     // Con la fecha original (ya pasada) el campo avisa que seguiría vencida.
     expect(screen.getByText('Esta fecha ya pasó: la tarea aparecerá como vencida.')).toBeTruthy();
-    fill('Fecha y hora de vencimiento', '2026-12-01T11:35');
+    fill('Fecha de vencimiento', '2026-12-01');
+    fill('Hora de vencimiento', '11:35');
     expect(screen.getByText('Con la nueva fecha, la tarea vuelve a su estado según su avance.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
@@ -266,7 +273,8 @@ describe('Editar y reagendar (AC-E2-12, 13, 15)', () => {
     expect(screen.getByText('La tarea sigue completada y conserva quién la confirmó.')).toBeTruthy();
     expect(screen.getByText('Los pasos de una tarea completada no se pueden cambiar.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Agregar paso' })).toBeNull();
-    fill('Fecha y hora de vencimiento', '2026-12-03T09:00');
+    fill('Fecha de vencimiento', '2026-12-03');
+    fill('Hora de vencimiento', '09:00');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tareas/${done.id}`));

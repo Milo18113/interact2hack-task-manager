@@ -74,6 +74,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   // La base rechazó la tarea por no tener pasos (AC-E2-04); el error se va en cuanto se tocan los pasos.
   if (serverStepsError) errors.steps = TASK_FORM.errors.noSteps;
 
+  const [dueDate, dueTime = ''] = values.dueLocal.split('T');
   const dueAt = zonedLocalToDate(values.dueLocal, timeZone);
   const dueHelp = dueFieldHelp({ dueAt, now, originalStatus });
   const notifiesChange = noticesEnabled && original !== null && willNotifyTimeOrPlaceChange(original, values, timeZone);
@@ -138,12 +139,19 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
             onChange={(event) => patch({ title: event.target.value })}
           />
           <Field
-            label={TASK_FORM.due.label}
-            type="datetime-local"
-            value={values.dueLocal}
+            label={TASK_FORM.due.dateLabel}
+            type="date"
+            value={dueDate}
+            error={dueDate === '' ? errors.due : undefined}
+            onChange={(event) => patch({ dueLocal: `${event.target.value}T${dueTime}` })}
+          />
+          <Field
+            label={TASK_FORM.due.timeLabel}
+            type="time"
+            value={dueTime}
             help={dueHelp}
-            error={errors.due}
-            onChange={(event) => patch({ dueLocal: event.target.value })}
+            error={dueDate !== '' ? errors.due : undefined}
+            onChange={(event) => patch({ dueLocal: `${dueDate}T${event.target.value}` })}
           />
           <Field
             label={TASK_FORM.place.label}

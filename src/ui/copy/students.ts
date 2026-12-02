@@ -50,6 +50,7 @@ export const STUDENT_FORM = {
   created: (name: string): string => `Creaste a ${name}.`,
   edited: (name: string): string => `Guardaste los cambios de ${name}.`,
   errors: {
+    serviceUnavailable: 'No pudimos comunicarnos con el servicio de estudiantes. Inténtalo de nuevo.',
     nameRequired: 'Escribe el nombre.',
     emailRequired: 'Escribe el correo.',
     phoneRequired: 'Escribe el teléfono.',

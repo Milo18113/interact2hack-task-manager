@@ -104,7 +104,8 @@ export function StudentForm({ mode, initial, onSubmit }: StudentFormProps) {
         setErrors(taken);
         focusFirst(taken);
       } else {
-        setFormError(genericErrorMessage(isAppError(error) ? error.code : 'desconocido'));
+        const code = isAppError(error) ? error.code : 'desconocido';
+        setFormError(code === 'red' ? STUDENT_FORM.errors.serviceUnavailable : genericErrorMessage(code));
       }
       // Solo al fallar: si salió bien, la pantalla ya navegó a la lista.
       setSubmitting(false);

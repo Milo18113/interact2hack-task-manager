@@ -12,7 +12,7 @@ import { dateToZonedLocal, zonedLocalToDate } from './zonedDateTime';
 
 export interface TaskFormValues {
   title: string;
-  /** Valor de `datetime-local`, en la zona del evento. */
+  /** Fecha y hora locales separadas por T, en la zona del evento. */
   dueLocal: string;
   place: string;
   steps: StepDraft[];

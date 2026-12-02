@@ -1,0 +1,17 @@
+/* Solo tokens (D-01 a D-03). */
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3) var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+}
+
+/* Big Shoulders siempre en mayúsculas (DESIGN.md §5.3). */
+.page-heading__title {
+  margin: 0;
+  font: var(--texto-pantalla);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,61 @@
+/* DESIGN.md §7.8. Solo tokens (D-01 a D-03). */
+.signal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  width: 100%;
+  min-height: var(--alto-tactil);
+  margin-bottom: var(--espacio-5);
+  padding: var(--espacio-5) var(--espacio-4);
+  background: var(--color-accion);
+  /* Todo en tinta pura, sin opacidad: el texto atenuado no cumple contraste sobre morado (H-08). */
+  color: var(--color-sobre-accion);
+  border: 0;
+  border-radius: var(--radio);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* El foco va POR DENTRO de la tarjeta y en tinta: por fuera quedaría tinta sobre el fondo negro (H-09). */
+.signal:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco-sobre-accion);
+  outline-offset: calc(-1 * var(--borde-aviso));
+}
+
+.signal__text {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* Big Shoulders siempre en mayúsculas y desde 24 px (D-20). */
+.signal__phrase {
+  font: var(--texto-senal);
+  text-transform: uppercase;
+}
+
+.signal__detail {
+  font: var(--texto-boton);
+}
+
+.signal__segment {
+  white-space: nowrap;
+}
+
+/* El «›» es el mismo indicador de apertura de la Franja (principio 6). */
+.signal__chevron {
+  flex: none;
+  transition: transform var(--duracion-ui) var(--curva);
+}
+
+/* Hover: el «›» avanza 4 px. El fondo no cambia: el lima no va en áreas grandes (principio 3). */
+.signal:hover .signal__chevron {
+  transform: translateX(var(--espacio-1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal:hover .signal__chevron {
+    transform: none;
+  }
+}

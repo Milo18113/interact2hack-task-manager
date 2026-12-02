@@ -1,0 +1,65 @@
+/* Solo tokens (D-01 a D-03). */
+.public {
+  min-height: 100dvh;
+}
+
+.public__skip {
+  position: absolute;
+  left: var(--espacio-4);
+  top: var(--espacio-2);
+  z-index: 10;
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+  font: var(--texto-boton);
+  letter-spacing: var(--tracking-boton);
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.public__skip:focus {
+  transform: none;
+  outline: var(--grosor-foco) solid var(--color-foco-sobre-accion);
+  outline-offset: calc(-1 * var(--espacio-2));
+}
+
+.public__header {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-2) var(--espacio-4) 0;
+}
+
+.public__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  color: var(--color-texto);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* Columna angosta: un formulario de acceso no necesita el ancho del tablero. */
+.public__main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--espacio-5) var(--espacio-4) var(--espacio-7);
+}
+
+.public__main:focus {
+  outline: none;
+}
+
+@media (min-width: 641px) {
+  .public__header,
+  .public__main {
+    padding-left: var(--espacio-6);
+    padding-right: var(--espacio-6);
+  }
+
+  .public__main {
+    padding-top: var(--espacio-7);
+  }
+}

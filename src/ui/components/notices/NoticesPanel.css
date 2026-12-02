@@ -1,0 +1,94 @@
+/* DESIGN.md §7.10. Solo tokens (D-01 a D-03). */
+.notices-panel {
+  /* Panel lateral de 400 px pegado a la derecha; el <dialog> nativo lo centra, así que se reancla. */
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(400px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  border: 0;
+  border-left: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.notices-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.notices-panel::backdrop {
+  background: var(--color-fondo);
+  opacity: 0.8;
+}
+
+/* En celular ocupa toda la pantalla; la sombra flotante solo existe en escritorio. */
+@media (max-width: 640px) {
+  .notices-panel {
+    width: 100vw;
+    border-left: 0;
+  }
+}
+
+@media (min-width: 641px) {
+  .notices-panel {
+    box-shadow: var(--sombra-flotante);
+  }
+}
+
+.notices-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+/* Big Shoulders siempre en mayúsculas y desde 24 px (D-20). */
+.notices-panel__title {
+  margin: 0;
+  font: var(--texto-aviso);
+  text-transform: uppercase;
+}
+
+/* El título recibe el foco al abrir (§7.10) y no es un control: sin anillo. */
+.notices-panel__title:focus {
+  outline: none;
+}
+
+.notices-panel__close {
+  display: grid;
+  place-items: center;
+  /* Área tocable de 44 × 44 px (D-11). */
+  width: var(--alto-tactil);
+  height: var(--alto-tactil);
+  padding: 0;
+  background: none;
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.notices-panel__list {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-3);
+  flex: 1;
+  margin: 0;
+  padding: var(--espacio-4);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.notices-panel__empty {
+  margin: 0;
+  padding: var(--espacio-5) var(--espacio-4);
+  font: var(--texto-base);
+  color: var(--color-texto-suave);
+}

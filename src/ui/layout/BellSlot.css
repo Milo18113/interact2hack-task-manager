@@ -1,0 +1,31 @@
+/* DESIGN.md §7.9. Solo tokens (D-01 a D-03). */
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* Área tocable de 44 × 44 px (D-11). */
+  width: var(--alto-tactil);
+  height: var(--alto-tactil);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+/* Círculo lima de 20 px mínimo en la esquina superior derecha: «Lima = ahora». */
+.bell__count {
+  position: absolute;
+  top: var(--espacio-1);
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--espacio-1);
+  background: var(--color-ahora);
+  border-radius: var(--radio-circulo);
+  color: var(--color-sobre-accion);
+  font: var(--texto-insignia);
+}

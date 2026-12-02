@@ -1,0 +1,36 @@
+/* DESIGN.md §6 y §7.4. Solo tokens (D-01 a D-03). */
+.task-groups {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+/* Título de grupo en `--texto-kicker` y `--color-accion`: «VENCIDAS · 1». */
+.task-group__title {
+  margin: 0 0 var(--espacio-3);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+/* Celular: una columna. minmax(0, 1fr) para que un título largo no ensanche la columna (H-10). */
+.task-group__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 641px) {
+  .task-group__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) {
+  .task-group__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,152 @@
+/* DESIGN.md §7.12. Solo tokens (D-01 a D-03). */
+.steps {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* La leyenda hace de etiqueta del grupo y se ve igual que la de los demás campos (§7.2). */
+.steps__label {
+  padding: 0;
+  margin-bottom: var(--espacio-2);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.steps__list {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Celular: el numeral y el campo arriba, las herramientas debajo y a la derecha, para que el
+   campo no quede de 100 px de ancho a 360 px. Desde 641 px todo va en una fila. */
+.steps__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-3) var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  border-top: var(--borde-fino) solid var(--color-borde);
+}
+
+.steps__number {
+  /* Ancho de dos dígitos: así el campo empieza en el mismo punto en «01» y en «02», aunque el «1» sea más angosto. */
+  min-width: 2ch;
+  /* Alineado con el centro del campo de 44 px. */
+  padding-top: var(--espacio-1);
+  font: var(--texto-tarea);
+  color: var(--color-accion);
+}
+
+.steps__field {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.steps__input {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: transparent;
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  /* 16 px como mínimo: evita el zoom automático de iOS al enfocar. */
+  font: var(--texto-base);
+}
+
+.steps__input::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 1;
+}
+
+/* Solo lectura (tarea completada): se apaga como lo hecho y no parece editable. */
+.steps__input[readonly] {
+  color: var(--color-texto-suave);
+  border-style: dotted;
+}
+
+.steps__row--error .steps__input {
+  border-color: var(--color-vencida);
+}
+
+.steps__tools {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+/* Área tocable de 44 × 44 px (D-11). */
+.steps__tool,
+.steps__tool-spacer {
+  display: inline-grid;
+  place-content: center;
+  width: var(--alto-tactil);
+  height: var(--alto-tactil);
+}
+
+.steps__tool {
+  padding: 0;
+  background: transparent;
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.steps__tool:hover {
+  border-color: var(--color-accion);
+  color: var(--color-accion);
+}
+
+/* Un solo icono («›») sirve para los dos sentidos: se gira. */
+.steps__tool--up .icon {
+  transform: rotate(-90deg);
+}
+
+.steps__tool--down .icon {
+  transform: rotate(90deg);
+}
+
+/* Quitar deshabilitado: punteado y apagado, como el resto de botones deshabilitados (§7.1). */
+.steps__tool[aria-disabled='true'],
+.steps__tool[aria-disabled='true']:hover {
+  border-style: dotted;
+  color: var(--color-texto-suave);
+  border-color: var(--color-borde-control);
+  cursor: not-allowed;
+}
+
+.steps__hint {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+.steps__error {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-vencida);
+}
+
+@media (min-width: 641px) {
+  .steps__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .steps__tools {
+    grid-column: auto;
+  }
+}

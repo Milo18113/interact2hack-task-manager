@@ -1,0 +1,49 @@
+/* Solo tokens (D-01 a D-03). */
+.account {
+  display: grid;
+  gap: var(--espacio-4);
+  /* Evita que la columna de datos se ensanche con un correo largo. */
+  min-width: 0;
+}
+
+/* El título de la pantalla ya trae su propio margen inferior; aquí solo se agrupa el resto. */
+.account .page-heading {
+  margin-bottom: var(--espacio-2);
+}
+
+.account__data {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 520px;
+  margin: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-top: var(--borde-componente) solid var(--color-borde-control);
+  border-bottom: var(--borde-componente) solid var(--color-borde-control);
+}
+
+.account__datum {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.account__datum dt {
+  color: var(--color-accion);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.account__datum dd {
+  margin: 0;
+  font: var(--texto-base);
+  overflow-wrap: anywhere;
+}
+
+/* Big Shoulders desde 24 px (D-20). */
+.account__section {
+  margin: var(--espacio-4) 0 0;
+  font: var(--texto-tarea);
+  text-transform: uppercase;
+}

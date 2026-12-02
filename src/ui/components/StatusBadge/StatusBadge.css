@@ -1,0 +1,95 @@
+/* DESIGN.md §7.3 y §5.2. Solo tokens (D-01 a D-03). */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-2);
+  border: var(--borde-componente) solid transparent;
+  border-radius: var(--radio);
+  font: var(--texto-insignia);
+  letter-spacing: var(--tracking-insignia);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* No asignada: contorno punteado y texto suave. */
+.badge--unassigned {
+  border: var(--borde-componente) dashed var(--color-borde-control);
+  color: var(--color-no-asignada);
+}
+
+/* Pendiente: contorno de 2 px y texto blanco. */
+.badge--pending {
+  border-color: var(--color-pendiente);
+  color: var(--color-pendiente);
+}
+
+/* En ejecución, Vencida y Próxima: relleno con texto en tinta. */
+.badge--in_progress {
+  background: var(--color-ejecucion);
+  color: var(--color-sobre-accion);
+}
+
+.badge--overdue {
+  background: var(--color-vencida);
+  color: var(--color-sobre-accion);
+}
+
+.badge--due-soon {
+  background: var(--color-proxima);
+  color: var(--color-sobre-accion);
+}
+
+/* Completada: relleno apagado y texto normal. */
+.badge--completed {
+  background: var(--color-completada);
+  color: var(--color-texto);
+}
+
+/* «Próxima: 25 min» en dos partes: cada una no se corta; el salto solo cae entre ellas. */
+.badge__parts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-1);
+}
+
+.badge__part {
+  white-space: nowrap;
+}
+
+/* Sobre morado: relleno tinta y texto del color del estado (DESIGN.md §7.3). */
+.badge--on-accent {
+  border-color: transparent;
+  background: var(--color-sobre-accion);
+}
+
+.badge--on-accent.badge--unassigned {
+  color: var(--color-no-asignada);
+}
+
+.badge--on-accent.badge--pending {
+  color: var(--color-pendiente);
+}
+
+.badge--on-accent.badge--in_progress {
+  color: var(--color-ejecucion);
+}
+
+.badge--on-accent.badge--overdue {
+  color: var(--color-vencida);
+}
+
+.badge--on-accent.badge--due-soon {
+  color: var(--color-proxima);
+}
+
+.badge--on-accent.badge--completed {
+  color: var(--color-texto);
+}

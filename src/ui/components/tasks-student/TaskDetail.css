@@ -1,0 +1,146 @@
+/* DESIGN.md §6, §7.5 y §7.6. Solo tokens (D-01 a D-03). */
+.task-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  /* Columna de lectura: en escritorio el detalle no se estira a los 1200 px del contenedor. */
+  max-width: 720px;
+}
+
+.detail-header {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+}
+
+/* Enlace de regreso con área tocable de 44 px (D-11). */
+.detail-header__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+  text-decoration: none;
+}
+
+.detail-header__back:hover {
+  color: var(--color-texto);
+}
+
+/* El título ya trae su propio margen inferior en PageHeading; aquí lo apretamos contra la meta. */
+.detail-header .page-heading {
+  margin-bottom: 0;
+}
+
+.detail-header__meta {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+.detail-header__meta li {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.task-detail__admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+.detail-section {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+/* Título de sección en `--texto-kicker` y `--color-accion`, como los grupos de «Mis tareas». */
+.detail-section__title {
+  margin: 0;
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.checklist {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-notes {
+  margin: 0;
+  font: var(--texto-base);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail-confirmation {
+  margin: 0;
+  font: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.confirm-row {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-2);
+}
+
+.confirm-row__reason {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* Barra inferior FIJA (H-19). No es `sticky` a propósito: base.css pone `overflow-x: hidden` en html y
+   body, y eso convierte al body en el contenedor de scroll del sticky, que entonces nunca se pega. */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: var(--color-fondo);
+  border-top: var(--borde-componente) solid var(--color-borde-control);
+}
+
+/* Misma geometría horizontal que `.shell__main`, para que la barra quede alineada con el contenido. */
+.action-bar__inner {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.action-bar__inner > * {
+  max-width: 720px;
+}
+
+.action-bar__help {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* La barra fija tapa el final de la página: se deja sitio igual a su alto máximo (ayuda de 2 líneas + botón). */
+.task-detail--with-bar {
+  padding-bottom: calc(var(--alto-boton) + var(--espacio-7) + var(--espacio-8));
+}
+
+@media (min-width: 641px) {
+  .action-bar__inner {
+    padding-left: var(--espacio-6);
+    padding-right: var(--espacio-6);
+  }
+}

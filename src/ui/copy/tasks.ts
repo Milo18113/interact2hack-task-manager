@@ -59,3 +59,26 @@ export function boardDueLabel(day: RelativeDay, progress: Progress): string {
 export function progressLabel(progress: Progress): string {
   return `${progress.checked} de ${progress.total} pasos`;
 }
+
+/** Meta del tablero cuando la tarea no tiene responsables (spec 01 §5.1). */
+export const NO_ASSIGNEES = 'Sin responsables';
+
+/** Meta de una Completada en la lista del estudiante: «Confirmó Ana Torres · 09:52» (spec 01 §4.1, R11.4). */
+export function confirmedByLabel(name: string, time: string): string {
+  return `Confirmó ${name} · ${time}`;
+}
+
+/** Responsables separados por coma: «Ana Torres, Luis Mena» (R18.4). */
+export function assigneesLabel(names: readonly string[]): string {
+  return names.join(', ');
+}
+
+/** Nombre accesible de la casilla de un paso: «Paso 2: Conectar los lectores de QR» (spec 01 §4.3). */
+export function stepAccessibleName(number: number, text: string): string {
+  return `Paso ${number}: ${text}`;
+}
+
+/** Numeral del paso: «01», «02»… (DESIGN.md §7.5). */
+export function stepNumeral(number: number): string {
+  return String(number).padStart(2, '0');
+}

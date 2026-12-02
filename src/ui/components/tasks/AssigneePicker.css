@@ -1,0 +1,157 @@
+/* DESIGN.md §7.13. Solo tokens (D-01 a D-03). */
+.picker {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker__label {
+  padding: 0;
+  margin-bottom: var(--espacio-2);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.picker__help,
+.picker__empty {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* Chips: radio 0, borde de 2 px y 44 px de alto (§7.13). */
+.picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  padding-left: var(--espacio-3);
+  border: var(--borde-componente) solid var(--color-borde);
+  border-radius: var(--radio);
+  /* Sora 600; el token de botón es el más cercano al de 13 px del sistema. */
+  font: var(--texto-boton);
+}
+
+.picker__chip-name {
+  overflow-wrap: anywhere;
+}
+
+/* La × ocupa todo el alto del chip: 44 × 44 px tocables (D-11). */
+.picker__chip-remove {
+  display: inline-grid;
+  place-content: center;
+  width: var(--alto-tactil);
+  align-self: stretch;
+  margin-left: var(--espacio-1);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.picker__chip-remove:hover {
+  color: var(--color-vencida);
+}
+
+.picker__search {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  font: var(--texto-base);
+}
+
+.picker__search::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 1;
+}
+
+/* Si hay muchos estudiantes, la lista se desplaza dentro de su caja y no alarga el formulario. */
+.picker__list {
+  display: grid;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+.picker__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espacio-4);
+  min-height: 52px;
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie);
+  border-top: var(--borde-fino) solid var(--color-borde);
+  cursor: pointer;
+}
+
+.picker__row:hover {
+  background: var(--color-superficie-hover);
+}
+
+.picker__who {
+  display: grid;
+  min-width: 0;
+}
+
+.picker__name {
+  font: var(--texto-base);
+  overflow-wrap: anywhere;
+}
+
+.picker__email {
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+/* La misma casilla del Ítem de checklist (§7.5): 28 × 28 px, marca dibujada con bordes. */
+.picker__box {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  cursor: inherit;
+}
+
+.picker__box:checked {
+  background: var(--color-texto);
+  border-color: var(--color-texto);
+}
+
+.picker__box:checked::after {
+  content: '';
+  width: 7px;
+  height: 14px;
+  margin-bottom: 3px;
+  border: solid var(--color-sobre-accion);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}

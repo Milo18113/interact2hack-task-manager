@@ -1,15 +1,92 @@
-import { Navigate, createBrowserRouter } from 'react-router-dom';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { createBrowserRouter } from 'react-router-dom';
+import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireRole } from '../app/guards';
+import { AppShell } from './layout/AppShell';
+import { PublicLayout } from './layout/PublicLayout';
+import { RouteErrorPage } from './layout/RouteErrorPage';
+import { AccountPage } from './pages/account/AccountPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { RecoverPasswordPage } from './pages/auth/RecoverPasswordPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { BoardPage } from './pages/board/BoardPage';
+import { MyTasksPage } from './pages/my-tasks/MyTasksPage';
+import { NotFoundRoute } from './pages/NotFoundRoute';
+import { StudentFormPage } from './pages/students/StudentFormPage';
+import { StudentsPage } from './pages/students/StudentsPage';
+import { TaskDetailPage } from './pages/tasks/TaskDetailPage';
+import { TaskFormPage } from './pages/tasks/TaskFormPage';
 
 /**
- * Rutas de la spec 01 §1. Por ahora todas son provisionales y sin guards: los guards por
- * perfil llegan con E1 (plan §2.6), cuando exista el AuthService.
+ * Rutas de la spec 01 §1, TODAS ya declaradas: cada agente de la Oleada 2 edita solo su página y
+ * nadie vuelve a tocar este archivo. Estructura:
+ *
+ *   /                          → HomeRedirect (según perfil)
+ *   PublicLayout               → /ingresar, /recuperar, /restablecer (sin sesión)
+ *   RequireAuth → AppShell     → pantallas con sesión
+ *     RequireRole('student')   → /mis-tareas
+ *     RequireRole('admin')     → /tablero, /tareas/nueva, /tareas/:id/editar, /estudiantes…
+ *
+ * `/tareas/nueva` gana a `/tareas/:id` porque React Router prefiere el segmento fijo; un estudiante
+ * que abre `/tareas/nueva` cae en el guard de administrador y vuelve a `/mis-tareas` (AC-E1-05).
  */
 export const router = createBrowserRouter([
-  // Sin sesión todavía no hay a dónde redirigir por perfil; se resuelve con E1.
-  { path: '/', element: <Navigate to="/mis-tareas" replace /> },
-  { path: '/ingresar', element: <PlaceholderPage title="Ingresar" /> },
-  { path: '/mis-tareas', element: <PlaceholderPage title="Mis tareas" /> },
-  { path: '/tablero', element: <PlaceholderPage title="Tablero" /> },
-  { path: '*', element: <PlaceholderPage title="No encontramos esta página" /> },
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      { path: '/', element: <HomeRedirect /> },
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            element: <RedirectIfSignedIn />,
+            children: [{ path: '/ingresar', element: <LoginPage /> }],
+          },
+          // /restablecer no usa RedirectIfSignedIn: con Supabase, el enlace del correo deja una
+          // sesión de recuperación iniciada y la pantalla tiene que verse igual (spec 00 §7).
+          { path: '/recuperar', element: <RecoverPasswordPage /> },
+          { path: '/restablecer', element: <ResetPasswordPage /> },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppShell />,
+            children: [
+              { path: '/cuenta', element: <AccountPage /> },
+              // Una sola pantalla para dos perfiles: el estudiante ejecuta, el administrador solo ve (R12.3).
+              { path: '/tareas/:id', element: <TaskDetailPage /> },
+              {
+                element: <RequireRole role="student" />,
+                children: [{ path: '/mis-tareas', element: <MyTasksPage /> }],
+              },
+              {
+                element: <RequireRole role="admin" />,
+                children: [
+                  { path: '/tablero', element: <BoardPage /> },
+                  { path: '/tareas/nueva', element: <TaskFormPage /> },
+                  { path: '/tareas/:id/editar', element: <TaskFormPage /> },
+                  { path: '/estudiantes', element: <StudentsPage /> },
+                  { path: '/estudiantes/nuevo', element: <StudentFormPage /> },
+                  { path: '/estudiantes/:id/editar', element: <StudentFormPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      // Catálogo de componentes, solo en desarrollo. `lazy` + la condición constante hacen que el
+      // build de producción lo descarte por completo.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: '/__componentes',
+              lazy: async () => ({
+                Component: (await import('./pages/dev/ComponentsGalleryPage')).ComponentsGalleryPage,
+              }),
+            },
+          ]
+        : []),
+      { path: '*', element: <NotFoundRoute /> },
+    ],
+  },
 ]);

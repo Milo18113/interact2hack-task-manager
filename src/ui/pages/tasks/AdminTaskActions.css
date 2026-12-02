@@ -1,0 +1,28 @@
+/* Acciones del administrador en el detalle de tarea (spec 01 §5.2). Solo tokens (D-01 a D-03). */
+.admin-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-5);
+}
+
+/* En celular los botones van a ancho completo y apilados (§6, §7.14). */
+@media (max-width: 640px) {
+  .admin-task-actions {
+    flex-direction: column;
+  }
+
+  .admin-task-actions > * {
+    width: 100%;
+  }
+}
+
+.admin-task-actions__text {
+  margin: 0;
+}
+
+.admin-task-actions__error {
+  margin: var(--espacio-3) 0 0;
+  font: var(--texto-meta);
+  color: var(--color-vencida);
+}

@@ -1,0 +1,143 @@
+/* DESIGN.md §6. Solo tokens (D-01 a D-03). */
+.shell {
+  min-height: 100dvh;
+}
+
+/* Enlace para saltar al contenido: invisible hasta recibir el foco con Tab. */
+.shell__skip {
+  position: absolute;
+  left: var(--espacio-4);
+  top: var(--espacio-2);
+  z-index: 10;
+  padding: var(--espacio-3) var(--espacio-4);
+  /* Sin relleno morado hasta tener foco: así no cuenta como bloque morado en reposo (D-08). */
+  background: transparent;
+  color: transparent;
+  font: var(--texto-boton);
+  letter-spacing: var(--tracking-boton);
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.shell__skip:focus {
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+  transform: none;
+  outline: var(--grosor-foco) solid var(--color-foco-sobre-accion);
+  outline-offset: calc(-1 * var(--espacio-2));
+}
+
+/* La línea inferior va de borde a borde; el contenido queda en el contenedor de 1200 px. */
+.shell__header {
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+/* Celular: fila 1 = marca + Campana; fila 2 = navegación. */
+.shell__header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: var(--espacio-2) var(--espacio-4) 0;
+}
+
+.shell__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-height: var(--alto-tactil);
+}
+
+.shell__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  color: var(--color-texto);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-4);
+}
+
+.shell__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-tactil);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: var(--borde-componente) solid transparent;
+  border-radius: var(--radio);
+  color: var(--color-texto-suave);
+  font: var(--texto-meta);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--duracion-ui) var(--curva),
+    border-color var(--duracion-ui) var(--curva);
+}
+
+.shell__link:hover {
+  color: var(--color-texto);
+}
+
+/* Pantalla actual: subrayado morado, no solo color (principio 4). */
+.shell__link--active {
+  color: var(--color-texto);
+  border-bottom-color: var(--color-accion);
+}
+
+/* «Salir» queda al final de la fila. */
+.shell__signout {
+  margin-left: auto;
+}
+
+.shell__main {
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: var(--espacio-5) var(--espacio-4) var(--espacio-7);
+}
+
+.shell__main:focus {
+  outline: none;
+}
+
+/* Escritorio: marca, navegación y Campana en una sola fila, con márgenes de 32 px. */
+@media (min-width: 641px) {
+  .shell__header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand nav bell';
+    align-items: center;
+    gap: var(--espacio-5);
+    padding: 0 var(--espacio-6);
+  }
+
+  .shell__bar {
+    display: contents;
+  }
+
+  .shell__brand {
+    grid-area: brand;
+  }
+
+  .shell__nav {
+    grid-area: nav;
+    justify-content: flex-start;
+  }
+
+  .shell__bell {
+    grid-area: bell;
+  }
+
+  .shell__main {
+    padding: var(--espacio-6) var(--espacio-6) var(--espacio-8);
+  }
+}

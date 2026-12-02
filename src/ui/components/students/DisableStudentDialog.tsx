@@ -1,0 +1,55 @@
+import type { UserProfile } from '../../../domain';
+import { Button, Dialog, Notice } from '../index';
+import { STUDENTS } from '../../copy/students';
+import './DisableStudentDialog.css';
+
+interface DisableStudentDialogProps {
+  /** El estudiante a dar de baja; con `null` el diálogo está cerrado. */
+  student: UserProfile | null;
+  /** Cuántas tareas no archivadas tiene (el «n» de R24.2). */
+  taskCount: number;
+  busy: boolean;
+  /** Texto de error ya redactado si la baja falló; el diálogo sigue abierto para reintentar. */
+  error: string | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * Diálogo de «Dar de baja» (DESIGN.md §7.14 y §7.6, AC-E1-21): explica las consecuencias antes
+ * de actuar. Es una acción que no se puede deshacer en esta versión (R24), así que el botón de
+ * peligro nunca es el que recibe el foco inicial por accidente: el navegador enfoca el primer
+ * control del `<dialog>`, y «Cancelar» va primero en el orden de tabulación.
+ */
+export function DisableStudentDialog({ student, taskCount, busy, error, onConfirm, onCancel }: DisableStudentDialogProps) {
+  const texts = STUDENTS.disableDialog;
+  return (
+    <Dialog
+      open={student !== null}
+      // Esc durante la baja no cancela: la petición ya salió y cerrar daría una falsa sensación de «no pasó nada».
+      onClose={() => {
+        if (!busy) onCancel();
+      }}
+      title={student ? texts.title(student.name) : ''}
+      actions={
+        <>
+          <Button variant="secondary" disabled={busy} onClick={onCancel}>
+            {texts.cancel}
+          </Button>
+          <Button variant="danger" disabled={busy} onClick={onConfirm}>
+            {busy ? texts.confirming : texts.confirm}
+          </Button>
+        </>
+      }
+    >
+      <p className="disable-dialog__text">{texts.text(taskCount)}</p>
+      {error ? (
+        <div className="disable-dialog__error">
+          <Notice tone="red" icon="alert" role="alert">
+            {error}
+          </Notice>
+        </div>
+      ) : null}
+    </Dialog>
+  );
+}

@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useServices } from '../../../app/servicesContext';
+import { isAppError } from '../../../application/errors';
+import type { AppErrorCode } from '../../../application/errors';
+import type { UserProfile } from '../../../domain';
+import { PageHeading, ScreenState, flashState } from '../../components';
+import { StudentForm } from '../../components/students/StudentForm';
+import type { StudentFormValues } from '../../components/students/StudentForm';
+import { genericErrorMessage } from '../../copy/common';
+import { STUDENT_FORM } from '../../copy/students';
+import { NotFoundPage } from '../NotFoundPage';
+
+/**
+ * `/estudiantes/nuevo` y `/estudiantes/:id/editar` (spec 01 §5.5). Se distingue con `:id`.
+ * Éxito: vuelve a `/estudiantes` con el aviso «hecho».
+ */
+export function StudentFormPage() {
+  const { id } = useParams();
+  return id === undefined ? <CreateStudent /> : <EditStudent id={id} />;
+}
+
+function CreateStudent() {
+  const { users } = useServices();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (values: StudentFormValues): Promise<void> => {
+    await users.createStudent({
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      initialPassword: values.initialPassword,
+    });
+    navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.created(values.name) }) });
+  };
+
+  return (
+    <section>
+      <PageHeading title={STUDENT_FORM.createTitle} />
+      <StudentForm mode="create" onSubmit={handleSubmit} />
+    </section>
+  );
+}
+
+type EditState =
+  | { status: 'loading' }
+  | { status: 'error'; code: AppErrorCode }
+  | { status: 'notFound' }
+  | { status: 'ready'; student: UserProfile };
+
+function EditStudent({ id }: { id: string }) {
+  const { users } = useServices();
+  const navigate = useNavigate();
+  const [state, setState] = useState<EditState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        // Solo activos: un estudiante dado de baja no se edita ni se restaura (spec 01 §5.4), y
+        // un administrador nunca aparece en esta lista (R2.3), así que su id cae en «no encontrada».
+        const students = await users.listStudents({ activeOnly: true });
+        if (!active) return;
+        const student = students.find((candidate) => candidate.id === id);
+        setState(student ? { status: 'ready', student } : { status: 'notFound' });
+      } catch (error) {
+        if (active) setState({ status: 'error', code: isAppError(error) ? error.code : 'desconocido' });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [users, id, attempt]);
+
+  if (state.status === 'notFound') return <NotFoundPage />;
+
+  const handleSubmit = async (values: StudentFormValues): Promise<void> => {
+    await users.updateStudent(id, { name: values.name, email: values.email, phone: values.phone });
+    navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.edited(values.name) }) });
+  };
+
+  return (
+    <section>
+      <PageHeading title={STUDENT_FORM.editTitle} />
+      {state.status === 'loading' ? <ScreenState kind="loading" count={1} /> : null}
+      {state.status === 'error' ? (
+        <ScreenState
+          kind="error"
+          message={genericErrorMessage(state.code)}
+          onRetry={() => {
+            setState({ status: 'loading' });
+            setAttempt((value) => value + 1);
+          }}
+        />
+      ) : null}
+      {state.status === 'ready' ? (
+        // `key`: si cambia el estudiante (otra URL de edición) el formulario arranca con sus datos.
+        <StudentForm key={state.student.id} mode="edit" initial={state.student} onSubmit={handleSubmit} />
+      ) : null}
+    </section>
+  );
+}

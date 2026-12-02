@@ -1,0 +1,62 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import { useServices } from '../../../app/servicesContext';
+import type { TaskInput } from '../../../application/ports';
+import { PageHeading, ScreenState, flashState } from '../../components';
+import { TaskForm } from '../../components/tasks/TaskForm';
+import { genericErrorMessage } from '../../copy/common';
+import { TASK_FORM, TASK_FORM_FLASH } from '../../copy/taskForm';
+import { useTaskFormData } from '../../hooks/tasks/useTaskFormData';
+import { NotFoundPage } from '../NotFoundPage';
+
+/**
+ * `/tareas/nueva` (crear) y `/tareas/:id/editar` (editar o reagendar) · spec 01 §5.3 ·
+ * E2-gestion-de-tareas.md. Esta pantalla carga los datos y decide adónde ir al guardar; el
+ * formulario en sí vive en `components/tasks/TaskForm`.
+ */
+export function TaskFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { tasks, clock, timeZone } = useServices();
+  const data = useTaskFormData(id);
+  const isEdit = id !== undefined;
+  const title = isEdit ? TASK_FORM.titleEdit : TASK_FORM.titleCreate;
+
+  if (data.status === 'notFound') return <NotFoundPage />;
+
+  const handleSubmit = async (input: TaskInput): Promise<void> => {
+    if (id === undefined) {
+      await tasks.create(input);
+      navigate('/tablero', { state: flashState({ text: TASK_FORM_FLASH.created(input.title) }) });
+      return;
+    }
+    await tasks.update(id, input);
+    navigate(`/tareas/${id}`, { state: flashState({ text: TASK_FORM_FLASH.edited(input.title) }) });
+  };
+
+  return (
+    <section>
+      <PageHeading title={title} />
+      {data.status === 'loading' ? <ScreenState kind="loading" count={3} /> : null}
+      {data.status === 'error' ? (
+        <ScreenState
+          kind="error"
+          message={genericErrorMessage(data.code)}
+          title={TASK_FORM.loadError}
+          onRetry={data.reload}
+        />
+      ) : null}
+      {data.status === 'ready' ? (
+        // `key`: al pasar de una tarea a otra el formulario arranca limpio, no con lo escrito antes.
+        <TaskForm
+          key={id ?? 'nueva'}
+          original={data.task}
+          students={data.students}
+          clock={clock}
+          timeZone={timeZone}
+          onSubmit={handleSubmit}
+          cancelTo={isEdit ? `/tareas/${id}` : '/tablero'}
+        />
+      ) : null}
+    </section>
+  );
+}

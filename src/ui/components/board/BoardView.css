@@ -1,0 +1,5 @@
+/* Solo tokens (D-01 a D-03). */
+.board-view__sections {
+  display: grid;
+  gap: var(--espacio-6);
+}

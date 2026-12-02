@@ -1,0 +1,46 @@
+/* DESIGN.md §7.14. Solo tokens (D-01 a D-03). */
+.student-row {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+  list-style: none;
+}
+
+.student-row__info {
+  /* Sin esto, un correo largo ensancha la fila y provoca scroll horizontal (D-09). */
+  min-width: 0;
+}
+
+.student-row__name {
+  margin: 0;
+  /* Sora 600 de 16 px: el tamaño sale de --texto-base, solo cambia el peso. */
+  font: var(--texto-base);
+  font-weight: 600;
+}
+
+.student-row__contact {
+  margin: var(--espacio-1) 0 0;
+  color: var(--color-texto-suave);
+  font: var(--texto-meta);
+  overflow-wrap: anywhere;
+}
+
+/* En celular: botones debajo de los datos, a ancho completo. */
+.student-row__actions {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+@media (min-width: 641px) {
+  .student-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--espacio-4);
+  }
+
+  .student-row__actions {
+    grid-auto-flow: column;
+  }
+}

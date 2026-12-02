@@ -1,3 +1,4 @@
+import { PageHeading } from '../components';
 import './PlaceholderPage.css';
 
 interface PlaceholderPageProps {
@@ -5,15 +6,14 @@ interface PlaceholderPageProps {
 }
 
 /**
- * Pantalla provisional mientras se construye la UI (plan §2.6). Sirve para comprobar que el
- * router, los tokens y las fuentes autoalojadas cargan bien.
+ * Pantalla provisional de la Oleada 1: cada página real la reemplaza (ver README de esta carpeta).
+ * Sirve para comprobar rutas, guards, marco y tokens antes de que existan las pantallas.
  */
 export function PlaceholderPage({ title }: PlaceholderPageProps) {
   return (
-    <main className="placeholder">
-      <p className="placeholder__kicker">Staff · Interact2Hack</p>
-      <h1 className="placeholder__title">{title}</h1>
+    <section className="placeholder">
+      <PageHeading title={title} />
       <p className="placeholder__text">Esta pantalla todavía está en construcción.</p>
-    </main>
+    </section>
   );
 }

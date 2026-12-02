@@ -1,0 +1,77 @@
+/* DESIGN.md §7.7. Solo tokens (D-01 a D-03). */
+.notice {
+  /* El color del tipo vive en una sola variable: borde e icono nunca se desparejan (D-16). */
+  --notice-color: var(--color-ejecucion);
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: flex-start;
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-left: var(--borde-aviso) solid var(--notice-color);
+  border-radius: var(--radio);
+}
+
+.notice--lime {
+  --notice-color: var(--color-ejecucion);
+}
+
+.notice--amber {
+  --notice-color: var(--color-proxima);
+}
+
+.notice--red {
+  --notice-color: var(--color-vencida);
+}
+
+.notice--gray {
+  --notice-color: var(--color-borde-control);
+}
+
+.notice--purple {
+  --notice-color: var(--color-accion);
+}
+
+.notice__icon {
+  color: var(--notice-color);
+  /* Alinea el icono con la primera línea del título (24 px). */
+  margin-top: var(--espacio-1);
+}
+
+.notice__body {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.notice__time {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* Big Shoulders siempre en mayúsculas y desde 24 px (D-20). */
+.notice__title {
+  margin: 0;
+  font: var(--texto-aviso);
+  text-transform: uppercase;
+}
+
+.notice__text {
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.notice__action {
+  margin-top: var(--espacio-2);
+}
+
+/* Sin título, el texto es la frase completa: se lee como texto normal y no apagado. */
+.notice--plain .notice__text {
+  font: var(--texto-base);
+  color: var(--color-texto);
+}
+
+.notice--plain .notice__icon {
+  margin-top: 2px;
+}

@@ -1,0 +1,54 @@
+/* Formulario de tarea (spec 01 §5.3, DESIGN.md §6). Solo tokens (D-01 a D-03). */
+.task-form {
+  display: grid;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+/* Celular: una sola columna en el orden título, fecha, lugar, responsables, pasos.
+   Escritorio: datos y responsables a la izquierda, el checklist a la derecha. */
+.task-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+}
+
+.task-form__column {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+.task-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+/* Párrafos de dentro del aviso de error: sin el margen por defecto. */
+.task-form .notice__text p {
+  margin: 0;
+}
+
+/* En celular los botones van a ancho completo y apilados (§6). */
+@media (max-width: 640px) {
+  .task-form__actions {
+    flex-direction: column;
+  }
+
+  .task-form__actions > * {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1025px) {
+  .task-form__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espacio-6);
+  }
+
+  .task-form__actions {
+    max-width: 420px;
+  }
+}

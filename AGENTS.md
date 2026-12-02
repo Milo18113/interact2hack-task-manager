@@ -58,8 +58,10 @@ src/
 ├── application/
 │   ├── ports/               # Interfaces: TaskRepository, UserRepository, AuthService, NoticeRepository, Clock
 │   └── use-cases/           # Un caso de uso por archivo (confirmTask, saveProgress, createTask…)
+├── app/                     # Composition root: ServicesProvider (useServices), AuthProvider (useAuth), guards por perfil
 ├── infrastructure/
 │   ├── supabase/            # Adapters que implementan los ports
+│   ├── memory/              # Adapters de demo en localStorage (VITE_DATA_SOURCE=memory); ver su README
 │   └── config/env.ts        # Lee y valida las variables de entorno
 ├── ui/
 │   ├── components/          # Componentes de DESIGN.md §7, uno por carpeta (Badge, TaskStrip…)

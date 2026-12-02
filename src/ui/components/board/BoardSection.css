@@ -1,0 +1,41 @@
+/* DESIGN.md §6. Solo tokens (D-01 a D-03). */
+.board-section__title {
+  margin: 0 0 var(--espacio-3);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.board-section__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espacio-3);
+  /* Celular: una columna. minmax(0, 1fr): un título largo no ensancha la columna (H-10). */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Las franjas de una misma fila miden lo mismo aunque una tenga menos líneas. */
+.board-section__item {
+  display: flex;
+  min-width: 0;
+}
+
+.board-section__item > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (min-width: 641px) {
+  .board-section__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) {
+  .board-section__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

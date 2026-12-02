@@ -1,0 +1,121 @@
+/* DESIGN.md §7.4. Solo tokens (D-01 a D-03). */
+.strip {
+  position: relative;
+  display: grid;
+  gap: var(--espacio-3);
+  /* A la derecha queda sitio para el «›», que se centra con posición absoluta. */
+  padding: var(--espacio-4) 52px var(--espacio-4) var(--espacio-4);
+  background: var(--color-superficie);
+  /* Borde solo arriba y abajo: la franja se lee como un renglón que se abre. */
+  border-top: var(--borde-componente) solid var(--color-borde-control);
+  border-bottom: var(--borde-componente) solid var(--color-borde-control);
+  color: inherit;
+  text-decoration: none;
+  /* minmax(0, …): el título largo no ensancha la columna (H-10). */
+  grid-template-columns: minmax(0, 1fr);
+  transition: background-color var(--duracion-ui) var(--curva);
+}
+
+.strip:hover {
+  background: var(--color-superficie-hover);
+}
+
+.strip:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--separacion-foco);
+}
+
+.strip__chevron {
+  position: absolute;
+  right: var(--espacio-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-texto-suave);
+  transition: color var(--duracion-ui) var(--curva);
+}
+
+.strip:hover .strip__chevron {
+  color: var(--color-accion);
+}
+
+/* Título en Big Shoulders, mayúsculas, cortado a 3 líneas en la lista (H-18). */
+.strip__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: var(--texto-tarea);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.strip__meta {
+  display: grid;
+  gap: var(--espacio-1);
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+.strip__meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.strip__bar {
+  display: block;
+  height: var(--alto-progreso);
+  background: var(--color-borde);
+}
+
+.strip__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--degradado-progreso);
+}
+
+/* Fila de vencimiento: fecha en palabras a la izquierda, hora grande a la derecha (H-02). */
+.strip__due {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+
+.strip__day {
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+.strip__time {
+  font: var(--texto-hora);
+}
+
+/* Vencida: bordes y hora en rojo; la fecha ya dice «Venció». */
+.strip--overdue {
+  border-top-color: var(--color-vencida);
+  border-bottom-color: var(--color-vencida);
+}
+
+.strip--overdue .strip__time {
+  color: var(--color-vencida);
+}
+
+/* Completada: se apaga para que lo que falta destaque (H-21). */
+.strip--completed {
+  background: transparent;
+}
+
+.strip--completed .strip__title,
+.strip--completed .strip__time {
+  color: var(--color-texto-suave);
+}
+
+.strip--completed .strip__bar-fill {
+  background: var(--color-borde);
+}
+
+.strip--completed:hover {
+  background: var(--color-superficie-hover);
+}

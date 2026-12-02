@@ -1,0 +1,59 @@
+/* DESIGN.md §7.6: radio 0, borde superior de 2 px morado, sombra flotante solo en escritorio. Solo tokens. */
+.dialog {
+  width: min(520px, calc(100vw - 2 * var(--espacio-4)));
+  max-height: calc(100dvh - 2 * var(--espacio-4));
+  margin: auto;
+  padding: var(--espacio-5) var(--espacio-4);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 0;
+  border-top: var(--borde-componente) solid var(--color-accion);
+  border-radius: var(--radio);
+  overflow: auto;
+}
+
+/* El fondo atenuado usa el negro de marca con opacidad, sin escribir ningún color nuevo. */
+.dialog::backdrop {
+  background: var(--color-fondo);
+  opacity: 0.8;
+}
+
+.dialog[open] {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+@media (min-width: 641px) {
+  .dialog {
+    box-shadow: var(--sombra-flotante);
+  }
+}
+
+/* Título en Big Shoulders, mayúsculas y desde 24 px (D-20). */
+.dialog__title {
+  margin: 0;
+  font: var(--texto-tarea);
+  text-transform: uppercase;
+}
+
+.dialog__text {
+  font: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+/* En celular los botones van a ancho completo (§6). */
+@media (max-width: 640px) {
+  .dialog__actions {
+    flex-direction: column;
+  }
+
+  .dialog__actions > * {
+    width: 100%;
+  }
+}

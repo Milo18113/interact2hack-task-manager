@@ -1,0 +1,9 @@
+/* Solo tokens (D-01 a D-03). Trazo recto y esquinas vivas: coherente con «radio 0 en todo». */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}

@@ -1,0 +1,62 @@
+/* DESIGN.md §7.2. Solo tokens (D-01 a D-03). */
+.field {
+  display: grid;
+  /* Si la celda de una cuadrícula es más alta (otro campo con ayuda), el campo no se estira. */
+  align-content: start;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* Etiqueta arriba, en kicker y morado. */
+.field__label {
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.field__control {
+  width: 100%;
+  min-height: var(--alto-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  border: var(--borde-componente) solid var(--color-borde-control);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  /* Nunca menos de 16 px en campos: evita el zoom automático de iOS al enfocar. */
+  font: var(--texto-base);
+}
+
+.field__control--area {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* El color por defecto del placeholder da 4.3:1; con texto suave y opacidad 1 da 8.18:1. */
+.field__control::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 1;
+}
+
+.field__control[aria-disabled='true'],
+.field__control:disabled {
+  color: var(--color-texto-suave);
+  border-style: dotted;
+}
+
+.field__help {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* Error: borde y mensaje en rojo, mensaje debajo y enlazado con aria-describedby. */
+.field--error .field__control {
+  border-color: var(--color-vencida);
+}
+
+.field__error {
+  margin: 0;
+  font: var(--texto-meta);
+  color: var(--color-vencida);
+}

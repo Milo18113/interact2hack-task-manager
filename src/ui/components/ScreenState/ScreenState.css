@@ -1,0 +1,33 @@
+/* DESIGN.md §7.15. Solo tokens (D-01 a D-03). */
+.screen-state__skeletons {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+/* Mismo alto aproximado que una franja, para que la lista no salte al cargar. */
+.screen-state__skeleton {
+  height: 168px;
+  background: var(--color-superficie);
+  border-top: var(--borde-componente) solid var(--color-borde);
+  border-bottom: var(--borde-componente) solid var(--color-borde);
+}
+
+.screen-state--empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5) 0;
+}
+
+.screen-state__title {
+  margin: 0;
+  font: var(--texto-tarea);
+  text-transform: uppercase;
+}
+
+.screen-state__text {
+  margin: 0;
+  max-width: 48ch;
+  font: var(--texto-base);
+  color: var(--color-texto-suave);
+}

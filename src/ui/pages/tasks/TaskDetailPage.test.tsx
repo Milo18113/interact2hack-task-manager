@@ -1,0 +1,243 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppError } from '../../../application/errors';
+import { createHarness, renderAs } from './executionHarness';
+
+afterEach(cleanup);
+
+const ANA = 'ana.torres@ejemplo.edu';
+const DANIELA = 'daniela.cruz@ejemplo.edu';
+
+// t-mentorias: vencida, Ana y Luis, pasos 1 y 2 de 4 ya marcados.
+const STEP_3 = 'Paso 3: Dejar agua y vasos en cada mesa';
+const STEP_4 = 'Paso 4: Pegar el mapa de mentores en la entrada';
+// t-stand: pendiente, solo Ana, 0 de 4 pasos.
+const STAND_STEPS = [
+  'Paso 1: Montar las 4 mesas',
+  'Paso 2: Colocar los banners',
+  'Paso 3: Probar las tomas de corriente',
+  'Paso 4: Dejar los folletos',
+];
+
+async function openTask(taskId: string, email = ANA) {
+  const harness = createHarness();
+  const view = await renderAs(harness, email, `/tareas/${taskId}`);
+  await screen.findByRole('heading', { level: 1 });
+  return { harness, ...view };
+}
+
+const check = (name: string): void => {
+  fireEvent.click(screen.getByRole('checkbox', { name }));
+};
+const save = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar avance' }));
+};
+
+/** Marca todos los pasos de «Armar el stand» y guarda: abre el diálogo de confirmación. */
+async function completeStandSteps(): Promise<HTMLElement> {
+  STAND_STEPS.forEach(check);
+  save();
+  return screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' });
+}
+
+describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
+  it('muestra el encabezado, el checklist compartido y la ayuda de una vencida (R10, R15.2)', async () => {
+    await openTask('t-mentorias');
+    expect(screen.getByRole('heading', { level: 1, name: 'Preparar la sala de mentorías del Reto 02' })).toBeTruthy();
+    expect(screen.getByText('Aula 204')).toBeTruthy();
+    expect(screen.getByText('Venció · 08:30')).toBeTruthy();
+    expect(screen.getByText('Responsables: Ana Torres, Luis Mena')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '‹ Mis tareas' }).getAttribute('href')).toBe('/mis-tareas');
+    expect(screen.getByText('2 de 4 pasos')).toBeTruthy();
+    expect((screen.getByRole('checkbox', { name: 'Paso 1: Acomodar las 12 mesas por equipos' }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: STEP_3 }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText('Venció a las 08:30. Todavía puedes completarla.')).toBeTruthy();
+  });
+
+  it('con pasos sin marcar, «Confirmar ejecución» está deshabilitado y dice por qué (AC-E3-21, D-14)', async () => {
+    await openTask('t-mentorias');
+    const confirm = screen.getByRole('button', { name: 'Confirmar ejecución' });
+    expect(confirm.getAttribute('aria-disabled')).toBe('true');
+    const reasonId = confirm.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(reasonId)?.textContent).toBe('Faltan 2 pasos por marcar');
+    fireEvent.click(confirm);
+    expect(screen.queryByRole('dialog', { name: '¿Confirmar la ejecución?' })).toBeNull();
+  });
+
+  it('con un solo paso por marcar el motivo va en singular', async () => {
+    await openTask('t-mentorias');
+    check(STEP_3);
+    const confirm = screen.getByRole('button', { name: 'Confirmar ejecución' });
+    expect(document.getElementById(confirm.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Falta 1 paso por marcar');
+    expect(screen.getByText('3 de 4 pasos')).toBeTruthy();
+  });
+
+  it('guardar un avance parcial pasa la tarea a En ejecución sin pedir confirmar (AC-E3-12)', async () => {
+    await openTask('t-stand');
+    expect(screen.getByText('Pendiente')).toBeTruthy();
+    expect(screen.getByText('Con los 4 pasos marcados podrás confirmar la ejecución.')).toBeTruthy();
+    check(STAND_STEPS[0] as string);
+    check(STAND_STEPS[1] as string);
+    save();
+    expect(await screen.findByText('Avance guardado')).toBeTruthy();
+    expect(screen.getByText('2 de 4 pasos · 09:35')).toBeTruthy();
+    expect(screen.getByText('En ejecución')).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: '¿Confirmar la ejecución?' })).toBeNull();
+  });
+
+  it('lo marcado sin guardar se pierde al salir y la tarea sigue Pendiente (AC-E3-13)', async () => {
+    const { router } = await openTask('t-stand');
+    check(STAND_STEPS[0] as string);
+    expect(screen.getByText('1 de 4 pasos')).toBeTruthy();
+    await router.navigate('/tablero');
+    await screen.findByText('pantalla tablero');
+    await router.navigate('/tareas/t-stand');
+    expect(await screen.findByText('0 de 4 pasos')).toBeTruthy();
+    expect(screen.getByText('Pendiente')).toBeTruthy();
+  });
+
+  it('las observaciones se guardan en un solo campo compartido (AC-E3-16, R13.2)', async () => {
+    const { harness } = await openTask('t-stand');
+    fireEvent.change(screen.getByLabelText('Observaciones · opcional'), { target: { value: 'Faltan 20 manillas' } });
+    save();
+    await screen.findByText('Avance guardado');
+    expect((await harness.services.tasks.getById('t-stand'))?.notes).toBe('Faltan 20 manillas');
+  });
+
+  it('guardar con todos los pasos marcados abre el diálogo con los nombres de los responsables (AC-E3-22, D-15)', async () => {
+    await openTask('t-mentorias');
+    check(STEP_3);
+    check(STEP_4);
+    save();
+    const dialog = await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    expect(within(dialog).getByText('Se marcará como completada para Ana Torres y Luis Mena. Quedará registrada a tu nombre.')).toBeTruthy();
+  });
+
+  it('un responsable único ve el texto del diálogo sin lista de nombres', async () => {
+    await openTask('t-stand');
+    const dialog = await completeStandSteps();
+    expect(within(dialog).getByText('Se marcará como completada. Quedará registrada a tu nombre.')).toBeTruthy();
+  });
+
+  it('confirmar completa una tarea VENCIDA para todos y la deja en solo lectura (AC-E3-23, AC-E3-28, AC-E3-29, R15)', async () => {
+    const { harness } = await openTask('t-mentorias');
+    check(STEP_3);
+    check(STEP_4);
+    save();
+    const dialog = await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar ejecución' }));
+
+    expect(await screen.findByText('Completaste la tarea')).toBeTruthy();
+    expect(screen.getByText('Completaste «Preparar la sala de mentorías del Reto 02» · 09:35')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Completada')).toBeTruthy());
+    expect(screen.getByText('Confirmó Ana Torres hoy a las 09:35.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Guardar avance' })).toBeNull();
+    for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLInputElement).disabled).toBe(true);
+
+    const saved = await harness.services.tasks.getById('t-mentorias');
+    expect(saved?.confirmation?.by.name).toBe('Ana Torres');
+  });
+
+  it('«Aún no» cierra el diálogo: el avance queda guardado y la tarea sigue En ejecución (AC-E3-24)', async () => {
+    const { harness } = await openTask('t-stand');
+    const dialog = await completeStandSteps();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aún no' }));
+    await waitFor(() => expect(dialog.hasAttribute('open')).toBe(false));
+    expect(screen.getByText('En ejecución')).toBeTruthy();
+    expect((await harness.services.tasks.getById('t-stand'))?.confirmation).toBeNull();
+    // Con todo guardado, el botón pasa a habilitado y vuelve a abrir el diálogo sin guardar de nuevo.
+    const confirm = screen.getByRole('button', { name: 'Confirmar ejecución' });
+    expect(confirm.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(confirm);
+    expect(await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' })).toBeTruthy();
+  });
+
+  it('con el diálogo abierto no hay dos bloques morados: el primario de la barra pasa a contorno (D-08)', async () => {
+    await openTask('t-stand');
+    await completeStandSteps();
+    const bar = screen.getByRole('button', { name: 'Guardar avance' });
+    expect(bar.className).toContain('btn--secondary');
+    expect(bar.className).not.toContain('btn--primary');
+  });
+
+  it('el error de red al guardar conserva los pasos y ofrece «Reintentar» (AC-E3-20)', async () => {
+    const { harness } = await openTask('t-stand');
+    vi.spyOn(harness.services.tasks, 'saveProgress').mockRejectedValueOnce(new AppError('red'));
+    check(STAND_STEPS[0] as string);
+    save();
+    expect(await screen.findByText('No se pudo guardar tu avance')).toBeTruthy();
+    expect(screen.getByText('Tus pasos marcados siguen aquí.')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('No se pudo guardar tu avance');
+    expect((screen.getByRole('checkbox', { name: STAND_STEPS[0] }) as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText('Avance guardado')).toBeTruthy();
+    expect(screen.getByText('1 de 4 pasos · 09:35')).toBeTruthy();
+  });
+
+  it('si otro responsable desmarcó un paso, avisa y recarga el checklist (AC-E3-26, R11.1)', async () => {
+    const { harness } = await openTask('t-stand');
+    await completeStandSteps();
+    const stale = await harness.services.tasks.getById('t-stand');
+    if (stale === null) throw new Error('la tarea de prueba no existe');
+    const unchecked = { ...stale, steps: stale.steps.map((step) => (step.order === 4 ? { ...step, checked: false } : step)) };
+    vi.spyOn(harness.services.tasks, 'confirm').mockRejectedValueOnce(new AppError('pasos_incompletos'));
+    vi.spyOn(harness.services.tasks, 'getById').mockResolvedValueOnce(unchecked);
+
+    const dialog = screen.getByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar ejecución' }));
+    expect(await screen.findByText('Falta 1 paso por marcar. Alguien pudo desmarcarlo; revisa la lista.')).toBeTruthy();
+    expect(screen.getByText('3 de 4 pasos')).toBeTruthy();
+    expect((screen.getByRole('checkbox', { name: STAND_STEPS[3] }) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('si otra persona ya confirmó, dice quién y a qué hora (AC-E3-27, R11.3)', async () => {
+    const { harness } = await openTask('t-mentorias');
+    check(STEP_3);
+    check(STEP_4);
+    save();
+    await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    const saved = await harness.services.tasks.getById('t-mentorias');
+    if (saved === null) throw new Error('la tarea de prueba no existe');
+    const confirmedByLuis = { ...saved, confirmation: { by: { id: 'u-luis', name: 'Luis Mena' }, at: new Date('2026-12-01T09:36:00-05:00') } };
+    vi.spyOn(harness.services.tasks, 'confirm').mockRejectedValueOnce(new AppError('ya_confirmada'));
+    vi.spyOn(harness.services.tasks, 'getById').mockResolvedValueOnce(confirmedByLuis);
+
+    const dialog = screen.getByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar ejecución' }));
+    expect(await screen.findByText('Luis Mena ya confirmó esta tarea a las 09:36.')).toBeTruthy();
+    expect(await screen.findByText('Completada')).toBeTruthy();
+  });
+
+  it('una tarea que no es suya, o archivada, es «No encontramos esta página» (AC-E3-01)', async () => {
+    await openTask('t-wifi');
+    expect(await screen.findByText('No encontramos esta página')).toBeTruthy();
+    cleanup();
+    await openTask('t-catering');
+    expect(await screen.findByText('No encontramos esta página')).toBeTruthy();
+  });
+});
+
+describe('Detalle de tarea del administrador: solo lectura (R12.3, R19.4)', () => {
+  it('ve el checklist con las casillas deshabilitadas, sin barra ni confirmar, y vuelve al tablero (AC-E3-18)', async () => {
+    await openTask('t-mentorias', DANIELA);
+    expect(screen.getByRole('link', { name: '‹ Tablero' }).getAttribute('href')).toBe('/tablero');
+    for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Guardar avance' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
+    // Las observaciones se leen como texto, no como campo.
+    expect(screen.getByText('Sin observaciones.')).toBeTruthy();
+    expect(screen.queryByLabelText('Observaciones · opcional')).toBeNull();
+  });
+
+  it('lee las observaciones que dejó el staff', async () => {
+    await openTask('t-audio', DANIELA);
+    expect(screen.getByText('Falta un cable XLR; ya lo pedí a bodega.')).toBeTruthy();
+  });
+
+  it('una completada dice quién la confirmó y marca la cuenta deshabilitada (R11.4, R24.4)', async () => {
+    await openTask('t-proyectores', DANIELA);
+    expect(await screen.findByText('Confirmó Diego Salazar (cuenta deshabilitada) ayer a las 15:35.')).toBeTruthy();
+  });
+});

@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useServices } from '../../../app/servicesContext';
+import type { AppErrorCode } from '../../../application/errors';
+import type { Task } from '../../../domain';
+import { TICK_MS, useNow } from './useNow';
+import { toAppErrorCode } from './toAppErrorCode';
+
+export type MyTasksState =
+  | { status: 'loading' }
+  | { status: 'error'; code: AppErrorCode }
+  | { status: 'ready'; tasks: Task[] };
+
+/**
+ * Tareas del estudiante (R18.1) más la hora con la que se calcula todo. Se vuelven a pedir cada
+ * 30 s en silencio (un compañero pudo confirmar o un administrador pudo reagendar) y `now`
+ * avanza con ellas, así lo que vence con la pantalla abierta cambia de grupo solo (AC-E3-08).
+ */
+export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => void } {
+  const { tasks: repository } = useServices();
+  const now = useNow();
+  const [state, setState] = useState<MyTasksState>({ status: 'loading' });
+  // Cambia al pulsar «Reintentar»: vuelve a correr el efecto, que es quien pide las tareas.
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const load = async (silent: boolean): Promise<void> => {
+      try {
+        const tasks = await repository.listMine();
+        if (active) setState({ status: 'ready', tasks });
+      } catch (error) {
+        // Un refresco en segundo plano que falla no debe tapar la lista que ya se ve.
+        if (active && !silent) setState({ status: 'error', code: toAppErrorCode(error) });
+      }
+    };
+    void load(false);
+    const id = setInterval(() => void load(true), TICK_MS);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [repository, attempt]);
+
+  const reload = useCallback((): void => {
+    setState({ status: 'loading' });
+    setAttempt((previous) => previous + 1);
+  }, []);
+
+  return { state, now, reload };
+}

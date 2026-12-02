@@ -1,0 +1,24 @@
+/* Solo tokens (D-01 a D-03). */
+.students__notices {
+  display: grid;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+/* Sin avisos el contenedor queda vacío y no deja hueco. */
+.students__notices:empty {
+  display: none;
+}
+
+/* El aviso de éxito recibe el foco por código; no necesita el anillo, el aviso ya se anuncia. */
+.students__done:focus {
+  outline: none;
+}
+
+.students__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  /* La primera fila lleva borde arriba para que la lista se lea como bloque (§7.14 solo da el inferior). */
+  border-top: var(--borde-fino) solid var(--color-borde);
+}

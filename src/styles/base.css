@@ -20,10 +20,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Foco visible en todo elemento interactivo (D-10). */
+/* Foco visible en todo elemento interactivo (D-10): anillo de 3 px con 2 px de separación. */
 :focus-visible {
-  outline: var(--borde-componente) solid var(--color-foco);
-  outline-offset: var(--borde-componente);
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: var(--separacion-foco);
 }
 
 a {

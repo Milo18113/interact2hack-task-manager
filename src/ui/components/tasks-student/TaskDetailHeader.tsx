@@ -1,0 +1,51 @@
+import { Link } from 'react-router-dom';
+import { computeStatus, formatTime, isDueSoon, minutesUntilDue, relativeDay } from '../../../domain';
+import type { Task } from '../../../domain';
+import { TASK_DETAIL } from '../../copy/execution';
+import { NO_ASSIGNEES, assigneesLabel, relativeDayLabel } from '../../copy/tasks';
+import { PageHeading } from '../PageHeading/PageHeading';
+import { Icon } from '../Icon/Icon';
+import { TaskBadges } from '../StatusBadge/StatusBadge';
+
+interface TaskDetailHeaderProps {
+  task: Task;
+  now: Date;
+  timeZone: string;
+  /** El estudiante vuelve a «Mis tareas»; el administrador, al «Tablero» (spec 01 §4.3 y §5.2). */
+  back: { to: string; label: string };
+}
+
+/**
+ * Encabezado del detalle (DESIGN.md §7.6): insignias, título y, debajo, lugar, fecha en palabras con
+ * la hora («Hoy · 10:00») y responsables. El estado se calcula con la hora del Clock (R9).
+ */
+export function TaskDetailHeader({ task, now, timeZone, back }: TaskDetailHeaderProps) {
+  const status = computeStatus(task, now);
+  const dueSoonMinutes = isDueSoon(task, now) ? minutesUntilDue(task, now) : null;
+  const day = relativeDayLabel(relativeDay(task.dueAt, now, timeZone, status));
+  const names = task.assignees.map((assignee) => assignee.name);
+
+  return (
+    <header className="detail-header">
+      <Link className="detail-header__back" to={back.to}>
+        {back.label}
+      </Link>
+      <TaskBadges status={status} dueSoonMinutes={dueSoonMinutes} />
+      <PageHeading title={task.title} />
+      <ul className="detail-header__meta">
+        <li>
+          <Icon name="pin" size={16} />
+          {task.place}
+        </li>
+        <li>
+          <Icon name="clock" size={16} />
+          {`${day} · ${formatTime(task.dueAt, timeZone)}`}
+        </li>
+        <li>
+          <Icon name="people" size={16} />
+          {names.length > 0 ? `${TASK_DETAIL.assignees} ${assigneesLabel(names)}` : NO_ASSIGNEES}
+        </li>
+      </ul>
+    </header>
+  );
+}

@@ -1,0 +1,63 @@
+/* DESIGN.md §7.11 y §6. Solo tokens (D-01 a D-03). */
+.board-indicator {
+  list-style: none;
+  margin: 0 0 var(--espacio-6);
+  padding: 0;
+  display: grid;
+  gap: var(--espacio-3);
+  /* Celular: 2 columnas. minmax(0, 1fr) para que el contenido no ensanche la columna (H-10). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.board-indicator__cell {
+  display: grid;
+  align-content: space-between;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-4);
+  border: var(--borde-componente) solid var(--color-borde);
+}
+
+/* Cinco celdas en dos columnas dejarían la última sola y a medias: ocupa la fila entera. */
+.board-indicator__cell:last-child {
+  grid-column: 1 / -1;
+}
+
+.board-indicator__count {
+  font: var(--texto-cifra);
+}
+
+.board-indicator__label {
+  font: var(--texto-insignia);
+  letter-spacing: var(--tracking-insignia);
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+/* Vencidas con 1 o más: relleno rojo con tinta; el borde sigue el relleno. */
+.board-indicator__cell--alert {
+  background: var(--color-vencida);
+  border-color: var(--color-vencida);
+  color: var(--color-sobre-accion);
+}
+
+.board-indicator__cell--alert .board-indicator__label {
+  color: var(--color-sobre-accion);
+}
+
+@media (min-width: 641px) {
+  .board-indicator {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .board-indicator__cell:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1025px) {
+  .board-indicator {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

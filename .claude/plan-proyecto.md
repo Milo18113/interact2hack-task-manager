@@ -83,7 +83,7 @@ Documentos que hay que actualizar:
 - [ ] Auth:
   - Site URL = `http://localhost:5173`.
   - Apagar «Allow new users to sign up».
-- [ ] Poner `SUPABASE_SECRET_KEY` en `.env` (solo para el seed y la Edge Function, nunca en el frontend).
+- [ ] `SUPABASE_SECRET_KEY`: a revisar. Juanda dice que no hace falta (las Edge Functions reciben la service key automáticamente; el seed puede ir por SQL).
 - [ ] Cambiar en la spec 00 el nombre de variable `VITE_SUPABASE_ANON_KEY` por `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ### 2.3 Scaffold · Milo · front
@@ -105,6 +105,7 @@ Documentos que hay que actualizar:
 - [ ] Adapters de `src/infrastructure/supabase/` que implementan los ports.
 
 ### 2.6 UI de los Must · Milo · front
+- [x] **Oleada 1 hecha (1 dic):** adapters en memoria (`VITE_DATA_SOURCE=memory`), composition root, guards por perfil, marco `AppShell`, todas las rutas con su página placeholder y los componentes compartidos (`/__componentes`). Mapa de archivos por agente en `src/ui/pages/README.md`.
 - [ ] E1: login, guard por perfil, cambio y recuperación de contraseña, gestión de estudiantes.
 - [ ] E2: formulario de tarea (Editor de pasos y Selector de responsables), editar, reagendar y archivar.
 - [ ] E3: «Mis tareas» con Franjas y el detalle con checklist, observaciones, guardar y confirmar.

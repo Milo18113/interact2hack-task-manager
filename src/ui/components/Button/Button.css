@@ -1,0 +1,81 @@
+/* DESIGN.md §7.1. Solo tokens (D-01 a D-03). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--alto-boton);
+  padding: 0 var(--espacio-5);
+  border: var(--borde-componente) solid transparent;
+  border-radius: var(--radio);
+  font: var(--texto-boton);
+  letter-spacing: var(--tracking-boton);
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duracion-ui) var(--curva),
+    color var(--duracion-ui) var(--curva),
+    border-color var(--duracion-ui) var(--curva);
+}
+
+.btn--full {
+  display: flex;
+  width: 100%;
+}
+
+/* Primario: morado, y el hover pasa a lima («Lima = ahora»). */
+.btn--primary {
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+}
+
+.btn--primary:hover {
+  background: var(--color-ahora);
+}
+
+.btn--secondary {
+  background: transparent;
+  border-color: var(--color-accion);
+  color: var(--color-accion);
+}
+
+.btn--secondary:hover {
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+}
+
+/* Sobre morado: tinta con texto blanco; el foco va en tinta, no en lima (H-09). */
+.btn--on-accent {
+  background: var(--color-sobre-accion);
+  color: var(--color-texto);
+}
+
+.btn--on-accent:hover {
+  color: var(--color-ahora);
+}
+
+.btn--on-accent:focus-visible {
+  outline-color: var(--color-foco-sobre-accion);
+}
+
+.btn--danger {
+  background: transparent;
+  border-color: var(--color-vencida);
+  color: var(--color-vencida);
+}
+
+.btn--danger:hover {
+  background: var(--color-vencida);
+  color: var(--color-sobre-accion);
+}
+
+/* Deshabilitado: punteado y apagado. Sigue enfocable (aria-disabled) y no cambia con el hover. */
+.btn--disabled,
+.btn--disabled:hover {
+  background: transparent;
+  border: var(--borde-componente) dotted var(--color-borde-control);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}

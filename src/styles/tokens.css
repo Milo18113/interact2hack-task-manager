@@ -116,6 +116,11 @@
   --alto-boton: 52px;
   --sombra-flotante: 0 18px 60px rgba(0, 0, 0, 0.6);
 
+  /* Foco visible: «anillo de 3 px con 2 px de separación» (DESIGN.md §8). DESIGN.md §5.4 no le da
+     token; se agregan aquí para no escribir 3px y 2px sueltos en cada componente. */
+  --grosor-foco: 3px;
+  --separacion-foco: 2px;
+
   /* 6. Layout */
   --ancho-contenedor: 1200px;
 

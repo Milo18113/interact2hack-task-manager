@@ -19,7 +19,8 @@ export interface NoticeData {
   dueAt?: Date;
   actorName?: string;
   pendingSteps?: number;
-  changedField?: 'time' | 'place';
+  /** `both` cuando el admin cambió la hora y el lugar a la vez (texto «Cambió la hora y el lugar»). */
+  changedField?: 'time' | 'place' | 'both';
 }
 
 export interface Notice {

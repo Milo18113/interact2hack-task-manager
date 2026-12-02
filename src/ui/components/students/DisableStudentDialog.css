@@ -1,0 +1,8 @@
+/* Solo tokens (D-01 a D-03). */
+.disable-dialog__text {
+  margin: 0;
+}
+
+.disable-dialog__error {
+  margin-top: var(--espacio-3);
+}

@@ -7,6 +7,11 @@ import { taskColumns, toTask, type ConfirmerRow, type TaskRow } from './taskRows
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+interface WriteResult {
+  tarea: TaskRow;
+  confirmante: ConfirmerRow | null;
+}
+
 export function createSupabaseTaskRepository(client: SupabaseClient): TaskRepository {
   async function mapRows(rows: TaskRow[]): Promise<Task[]> {
     const confirmedIds = rows.filter((row) => row.confirmada_por !== null).map((row) => row.id);
@@ -34,10 +39,15 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
     return task ?? null;
   }
 
-  async function getUpdatedTask(id: string): Promise<Task> {
-    const task = await getById(id);
-    if (!task) throw new AppError('no_encontrada');
-    return task;
+  async function executeWrite(
+    rpc: 'guardar_avance_staff' | 'confirmar_tarea_staff',
+    args: { tarea_id: string; cambios?: { paso_id: string; marcado: boolean }[]; observaciones?: string | null },
+  ): Promise<Task> {
+    const { data, error, status } = await client.rpc(rpc, args);
+    if (error) throw postgrestError(error, status);
+    const result: WriteResult | null = data;
+    if (!result?.tarea) throw new AppError('desconocido');
+    return toTask(result.tarea, result.confirmante ?? undefined);
   }
 
   async function saveTask(input: TaskInput, id?: string): Promise<string> {
@@ -83,19 +93,15 @@ export function createSupabaseTaskRepository(client: SupabaseClient): TaskReposi
       const { error, status } = await client.rpc('archivar_tarea', { id });
       if (error) throw postgrestError(error, status);
     },
-    async saveProgress(id, changes, notes) {
-      const { error, status } = await client.rpc('guardar_avance', {
+    saveProgress(id, changes, notes) {
+      return executeWrite('guardar_avance_staff', {
         tarea_id: id,
         cambios: changes.map((change) => ({ paso_id: change.stepId, marcado: change.checked })),
         observaciones: notes,
       });
-      if (error) throw postgrestError(error, status);
-      return getUpdatedTask(id);
     },
-    async confirm(id) {
-      const { error, status } = await client.rpc('confirmar_tarea', { tarea_id: id });
-      if (error) throw postgrestError(error, status);
-      return getUpdatedTask(id);
+    confirm(id) {
+      return executeWrite('confirmar_tarea_staff', { tarea_id: id });
     },
   };
 }

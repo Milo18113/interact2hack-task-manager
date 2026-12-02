@@ -207,10 +207,11 @@ describe('ejecución de tareas', () => {
     await services.auth.signOut();
 
     await login(LUIS);
-    // Luis marca el 4.º sin saber del 3.º: no debe desmarcarlo.
-    const saved = await services.tasks.saveProgress('t-mentorias', [{ stepId: 't-mentorias-p4', checked: true }], 'Falta agua');
+    // Luis cambia solo el cuarto paso, sin tocar el tercero ni la nota de Ana.
+    const saved = await services.tasks.saveProgress('t-mentorias', [{ stepId: 't-mentorias-p4', checked: true }], null);
     expect(saved.steps.map((step) => step.checked)).toEqual([true, true, true, true]);
     expect(saved.notes).toBe('Falta agua'); // R13.2: observaciones compartidas
+    expect((await services.tasks.saveProgress('t-mentorias', [], '')).notes).toBe('');
   });
 
   it('guardar avance no está permitido a un administrador ni a un ajeno (R12.3, AC-E3-18/19)', async () => {

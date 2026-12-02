@@ -24,13 +24,19 @@ export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => vo
 
   useEffect(() => {
     let active = true;
+    let pending = false;
     const load = async (silent: boolean): Promise<void> => {
+      // Una lectura lenta no debe competir con el siguiente refresco.
+      if (pending) return;
+      pending = true;
       try {
         const tasks = await repository.listMine();
         if (active) setState({ status: 'ready', tasks });
       } catch (error) {
         // Un refresco en segundo plano que falla no debe tapar la lista que ya se ve.
         if (active && !silent) setState({ status: 'error', code: toAppErrorCode(error) });
+      } finally {
+        pending = false;
       }
     };
     void load(false);

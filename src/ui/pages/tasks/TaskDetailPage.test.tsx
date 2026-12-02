@@ -18,7 +18,7 @@ const STAND_STEPS = [
   'Paso 2: Colocar los banners',
   'Paso 3: Probar las tomas de corriente',
   'Paso 4: Dejar los folletos',
-];
+] as const;
 
 async function openTask(taskId: string, email = ANA) {
   const harness = createHarness();
@@ -174,6 +174,31 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Avance guardado')).toBeTruthy();
     expect(screen.getByText('1 de 4 pasos · 09:35')).toBeTruthy();
+  });
+
+  it('bloquea la edición durante el guardado y manda solo el cambio del paso', async () => {
+    const { harness } = await openTask('t-stand');
+    const repository = harness.services.tasks;
+    const saveProgress = repository.saveProgress.bind(repository);
+    let finish = () => {};
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    const write = vi.spyOn(repository, 'saveProgress').mockImplementationOnce(async (...args) => {
+      await pending;
+      return saveProgress(...args);
+    });
+
+    check(STAND_STEPS[0]);
+    save();
+    const notes = screen.getByRole<HTMLTextAreaElement>('textbox', { name: /Observaciones/ });
+    const step = screen.getByRole<HTMLInputElement>('checkbox', { name: STAND_STEPS[1] });
+    expect(notes.readOnly).toBe(true);
+    expect(step.disabled).toBe(true);
+    expect(write.mock.calls[0]?.[2]).toBeNull();
+
+    finish();
+    await screen.findByText('Avance guardado');
+    expect(notes.readOnly).toBe(false);
+    expect(step.disabled).toBe(false);
   });
 
   it('si otro responsable desmarcó un paso, avisa y recarga el checklist (AC-E3-26, R11.1)', async () => {

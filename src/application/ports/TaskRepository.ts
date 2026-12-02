@@ -34,8 +34,8 @@ export interface TaskRepository {
   update(id: string, input: TaskInput): Promise<void>;
   /** Archiva la tarea; es irreversible (R17.1). */
   archive(id: string): Promise<void>;
-  /** Guarda solo los pasos que cambiaron y las observaciones (`guardar_avance`, R10, R12.1). Devuelve la tarea guardada. */
-  saveProgress(id: string, changes: StepChange[], notes: string): Promise<Task>;
+  /** Guarda solo los cambios (R10, R12.1). null conserva las observaciones; '' las borra. */
+  saveProgress(id: string, changes: StepChange[], notes: string | null): Promise<Task>;
   /** Confirma la ejecución (`confirmar_tarea`, R11). Lanza `pasos_incompletos` o `ya_confirmada`. */
   confirm(id: string): Promise<Task>;
 }

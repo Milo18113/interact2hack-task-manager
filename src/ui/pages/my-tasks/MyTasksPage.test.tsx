@@ -105,6 +105,26 @@ describe('«Mis tareas» (E3, spec 01 §4.1)', () => {
       screen.getByRole('button', { name: '¡Sigamos! 2 tareas vencidas, 1 tarea vence en 19 minutos y 1 tarea nueva. Abrir avisos' }),
     ).toBeTruthy();
   });
+
+  it('evita lecturas simultáneas si el primer refresco tarda más de 30 segundos', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const harness = createHarness();
+    const tasks = harness.services.tasks;
+    let finish = () => {};
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    const listMine = tasks.listMine.bind(tasks);
+    const read = vi.spyOn(tasks, 'listMine').mockImplementationOnce(async () => {
+      await pending;
+      return listMine();
+    });
+    await renderAs(harness, ANA, '/mis-tareas');
+    await act(async () => { await vi.advanceTimersByTimeAsync(31_000); });
+    expect(read).toHaveBeenCalledTimes(1);
+    finish();
+    await screen.findByRole('link', { name: 'Check-in de participantes' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(31_000); });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('Señal de urgencia en «Mis tareas» (E5, R27)', () => {

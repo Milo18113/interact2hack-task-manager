@@ -5,7 +5,7 @@
 | Criterios | Evidencia automatizada | Pendiente en Supabase |
 | --- | --- | --- |
 | AC-E3-01–11 | Rutas reales con datos de demo, pruebas de lista y dominio, y consultas del adapter con respuestas simuladas. Se cubren visibilidad, orden, responsables, vencimiento, vacío y enlaces. | Verificar con cuentas reales que RLS oculte tareas ajenas y archivadas. Abrir una tarea con Tab y Enter en navegador. |
-| AC-E3-12–17 | Detalle y repositorio de demo cubren guardado parcial, cambios sin guardar, avance compartido, cambios simultáneos, observaciones y confirmación sin observaciones. El adapter prueba el envío de cambios parciales y la relectura. | Abrir la misma tarea en dos sesiones, guardar pasos distintos y comprobar que ambos cambios y las observaciones persisten. |
+| AC-E3-12–17 | Detalle y repositorio de demo cubren guardado parcial, cambios sin guardar, avance compartido, cambios simultáneos, observaciones y confirmación sin observaciones. El adapter prueba el envío de cambios parciales y la respuesta de la misma escritura. | Abrir la misma tarea en dos sesiones, guardar pasos distintos y comprobar que ambos cambios y las observaciones persisten. |
 | AC-E3-18–20 | Casillas de administrador en solo lectura, permisos en memoria, traducción de errores del adapter y conservación del borrador ante fallo de guardado en la UI. | Invocar ambas RPC como administrador y como estudiante ajeno. Simular una interrupción de red al guardar. |
 | AC-E3-21–30 | Pruebas de diálogo, guardado sin confirmar, validación de pasos, confirmación concurrente, atribución y tareas vencidas. Los errores del adapter se prueban con respuestas simuladas. | Verificar resultados de las RPC con ambas sesiones, incluida la tarea archivada durante una edición y la atribución de un confirmante retirado. |
 
@@ -19,6 +19,9 @@
 - D-16 a D-18 corresponden a avisos y Señal de urgencia. Se mantienen en el demo y se verificarán
   contra Supabase cuando se integre E5.
 
-La migración `001_staff_task_execution.sql` queda preparada para aplicar en el SQL Editor.
+Las migraciones `001_staff_task_execution.sql` y `002_staff_write_results.sql` quedan preparadas
+para aplicar en ese orden en el SQL Editor. Las pruebas de regresión cubren las notas intactas
+al guardar solo pasos, el bloqueo de edición durante el guardado, las respuestas de escritura
+sin relectura y el refresco sin solicitudes simultáneas.
 La verificación remota requiere una base de pruebas con la migración aplicada, un administrador
 y dos estudiantes activos con una tarea compartida.

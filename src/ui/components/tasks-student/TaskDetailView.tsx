@@ -34,6 +34,7 @@ interface TaskDetailViewProps {
 export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActions, disabledAccountIds }: TaskDetailViewProps) {
   const completed = computeStatus(task, now) === 'completed';
   const readOnly = isAdmin || completed || detail.locked;
+  const saving = detail.busy !== null;
   const back = isAdmin
     ? { to: '/tablero', label: TASK_DETAIL.backToBoard }
     : { to: '/mis-tareas', label: TASK_DETAIL.backToMyTasks };
@@ -62,8 +63,8 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
       {adminActions ? <div className="task-detail__admin-actions">{adminActions}</div> : null}
       {detail.feedback ? <FeedbackNotice feedback={detail.feedback} onRetry={detail.retry} /> : null}
       {isAdmin && confirmedText !== null ? <p className="detail-confirmation">{confirmedText}</p> : null}
-      <ChecklistSection steps={detail.steps} progress={detail.progress} readOnly={readOnly} onToggle={detail.toggleStep} />
-      <NotesSection value={detail.notes} onChange={detail.setNotes} readOnly={readOnly} />
+      <ChecklistSection steps={detail.steps} progress={detail.progress} readOnly={readOnly || saving} onToggle={detail.toggleStep} />
+      <NotesSection value={detail.notes} onChange={detail.setNotes} readOnly={readOnly} saving={saving} />
       {!isAdmin && !readOnly ? (
         <>
           <ConfirmRow

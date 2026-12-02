@@ -157,7 +157,7 @@ export class MemoryTaskRepository implements TaskRepository {
     });
   }
 
-  async saveProgress(id: string, changes: StepChange[], notes: string): Promise<Task> {
+  async saveProgress(id: string, changes: StepChange[], notes: string | null): Promise<Task> {
     const now = this.clock.now();
     return this.store.write((state) => {
       const me = requireUser(state);
@@ -177,7 +177,7 @@ export class MemoryTaskRepository implements TaskRepository {
         step.checkedBy = change.checked ? me.id : null;
         step.checkedAt = change.checked ? now.toISOString() : null;
       }
-      task.notes = notes; // R13.2: un solo campo, compartido
+      if (notes !== null) task.notes = notes; // R13.2: un solo campo, compartido
       return toTask(state, task);
     });
   }

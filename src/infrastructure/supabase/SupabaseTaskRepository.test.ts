@@ -54,14 +54,28 @@ describe('SupabaseTaskRepository', () => {
     expect(requestUrl.searchParams.get('select')).toContain('mi_asignacion:responsables!inner');
   });
 
-  it('manda solo los cambios de avance y vuelve a leer la fila guardada', async () => {
-    const { repository, fetcher } = setup([new Response(null, { status: 204 }), Response.json([row])]);
-    const saved = await repository.saveProgress(taskId, [{ stepId: 'paso-1', checked: true }], '');
+  it('envía cambios parciales y conserva las observaciones en una sola petición', async () => {
+    const { repository, fetcher } = setup([
+      Response.json({ tarea: { ...row, observaciones: 'Nota de Luis' }, confirmante: null }),
+    ]);
+    const saved = await repository.saveProgress(taskId, [{ stepId: 'paso-1', checked: true }], null);
     expect(saved.steps[0]?.checked).toBe(true);
-    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_avance');
+    expect(saved.notes).toBe('Nota de Luis');
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_avance_staff');
     expect(fetcher.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({
-      tarea_id: taskId, cambios: [{ paso_id: 'paso-1', marcado: true }], observaciones: '',
+      tarea_id: taskId, cambios: [{ paso_id: 'paso-1', marcado: true }], observaciones: null,
     }));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('devuelve la confirmación sin una relectura posterior', async () => {
+    const { repository, fetcher } = setup([Response.json({
+      tarea: { ...row, confirmada_por: confirmerId, confirmada_en: timestamp },
+      confirmante: { tarea_id: taskId, confirmada_por: confirmerId, nombre: 'Luis Mena' },
+    })]);
+    expect((await repository.confirm(taskId)).confirmation?.by.name).toBe('Luis Mena');
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/confirmar_tarea_staff');
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('recupera el nombre de quien confirmó aunque ya no esté asignado', async () => {

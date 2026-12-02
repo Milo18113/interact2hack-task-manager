@@ -114,9 +114,10 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
   const notes = notesDraft ?? task?.notes ?? '';
   const edited = useMemo(() => (task ? { ...task, steps } : null), [task, steps]);
   const changes = useMemo(() => (task && edited ? diffSteps(task, edited) : []), [task, edited]);
-  const dirty = changes.length > 0 || notes !== (task?.notes ?? '');
+  const notesChange = notes !== (task?.notes ?? '') ? notes : null;
+  const dirty = changes.length > 0 || notesChange !== null;
   const progress = useMemo<Progress>(() => (edited ? computeProgress(edited) : { checked: 0, total: 0 }), [edited]);
-  const canConfirmNow = task !== null && !locked && !dirty && checkConfirmation(task).canConfirm;
+  const canConfirmNow = task !== null && busy === null && !locked && !dirty && checkConfirmation(task).canConfirm;
 
   const toggleStep = useCallback(
     (stepId: string, checked: boolean): void => setOverrides((previous) => ({ ...previous, [stepId]: checked })),
@@ -167,7 +168,7 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
     setFeedback(null);
     void (async () => {
       try {
-        const saved = await repository.saveProgress(task.id, changes, notes);
+        const saved = await repository.saveProgress(task.id, changes, notesChange);
         adopt(saved);
         const { checked, total } = computeProgress(saved);
         setFeedback({
@@ -183,7 +184,7 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
         setBusy(null);
       }
     })();
-  }, [task, busy, locked, repository, changes, notes, adopt, clock, timeZone, explain]);
+  }, [task, busy, locked, repository, changes, notesChange, adopt, clock, timeZone, explain]);
 
   const confirm = useCallback((): void => {
     if (task === null || busy !== null || locked) return;

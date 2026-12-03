@@ -1,6 +1,6 @@
 # Plan del proyecto · Organización del staff del Interact2Hack
 
-Plan maestro desde el Avance 2 hasta la presentación final. El detalle técnico del Avance 3 está en `docs/backlog/plan-avance-3.md`; las specs, en `docs/specs/`.
+Plan maestro desde el Avance 2 hasta la presentación final. El detalle técnico del Avance 3 está en `docs/backlog/historial/plan-avance-3.md` (el tablero vivo es `docs/backlog/README.md`); las specs, en `docs/specs/`.
 
 **Equipo y reparto**
 

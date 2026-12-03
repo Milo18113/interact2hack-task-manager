@@ -12,7 +12,7 @@ import { NotFoundPage } from '../NotFoundPage';
 
 /**
  * `/tareas/nueva` (crear) y `/tareas/:id/editar` (editar o reagendar) · spec 01 §5.3 ·
- * E2-gestion-de-tareas.md. Esta pantalla carga los datos y decide adónde ir al guardar; el
+ * 03-gestion-de-tareas.md. Esta pantalla carga los datos y decide adónde ir al guardar; el
  * formulario en sí vive en `components/tasks/TaskForm`.
  */
 export function TaskFormPage() {

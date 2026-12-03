@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/format.mjs\"",
+            "timeout": 60,
+            "statusMessage": "Autofixes de ESLint…"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/quality-gate.mjs\"",
+            "timeout": 300,
+            "statusMessage": "Puerta de calidad antes de publicar…"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/review-gate.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Puerta de revisión adversarial…"
+          }
+        ]
+      }
+    ]
+  }
+}

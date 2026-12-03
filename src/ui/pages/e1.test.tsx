@@ -19,7 +19,7 @@ import { StudentFormPage } from './students/StudentFormPage';
 import { StudentsPage } from './students/StudentsPage';
 
 /**
- * Flujos de E1 (docs/specs/E1-acceso-y-usuarios.md) con las pantallas reales y el adapter en
+ * Flujos de E1 (docs/specs/02-acceso-y-usuarios.md) con las pantallas reales y el adapter en
  * memoria. El árbol de rutas copia los guards de src/ui/routes.tsx, pero sin AppShell: este archivo
  * prueba las pantallas de E1, no el marco (eso lo cubre src/app/app.test.tsx).
  */

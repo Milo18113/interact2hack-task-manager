@@ -1,16 +1,13 @@
-# Spec E5 · Avisos, Señal de urgencia e historial
+# Spec 06 · Avisos, Señal de urgencia e historial
 
-**Prioridad:** Should (se construye después de E1–E4, solo si hay tiempo para el Avance 3) · **Versión:** 1.1 · **Fecha:** 1 de diciembre de 2026 (la 1.1 reemplaza Novedades por avisos de cambios y la Señal de urgencia)
-**Sub-reglas:** R23.1–R23.5, R25.1–R25.5, R26.1–R26.4, R27.1–R27.7
+**Épica:** E5 · **Prioridad:** Should · **Estado:** Hecha en el adapter en memoria · **Bloqueada por back** en Supabase (no hay tabla `avisos`; `createSupabaseServices` devuelve `notices: null`)
+**Versión:** 1.2 · **Fecha:** 2 de diciembre de 2026 (la 1.1 del 1 dic, `E5-avisos.md`, reemplazó Novedades por avisos de cambios y la Señal de urgencia)
 **Pantallas y textos:** spec 01 §4.4–4.6 · **Datos:** spec 00 §3.1 (`avisos`), §3.2, §3.3, §4 (`sincronizar_avisos`, `marcar_avisos_leidos`)
 **Componentes:** Aviso, Señal de urgencia, Campana y contador, Panel de avisos (DESIGN.md)
+**Backlog:** [E5 · Avisos](../backlog/E5-avisos.md)
 
-## Alcance
-
-Avisos dentro de la app para el estudiante: asignación, próxima a vencer y vencida (R23); completada por otro responsable, cambio de hora o lugar, retiro y archivo (R25). Panel de avisos con todos los avisos del evento y el contador de no leídos (R26). Señal de urgencia en «Mis tareas» que cuenta vencidas, próximas a vencer y nuevas, y abre el Panel (R27). Nada de esto existe para administradores.
-
-Si E5 no entra completo en el Avance 3, la Señal de urgencia puede salir solo con V y P, que salen del domain sin necesidad de la tabla `avisos`; N y el Panel quedan para después.
-
+**Alcance.** Avisos dentro de la app para el estudiante: asignación, próxima a vencer y vencida (R23); completada por otro responsable, cambio de hora o lugar, retiro y archivo (R25). Panel de avisos con todos los avisos del evento y el contador de no leídos (R26). Señal de urgencia en «Mis tareas» que cuenta vencidas, próximas a vencer y nuevas, y abre el Panel (R27). Nada de esto existe para administradores.
+Con Supabase, mientras no exista la tabla `avisos`, la app oculta la Campana, el Panel y la Señal (el marco solo los monta si `notices` existe).
 **Fuera:** correo, push o mensajería (PRD §5), avisos para administradores (R23.5), un resumen de novedades aparte (R25.5).
 
 ## Historias
@@ -20,7 +17,21 @@ Si E5 no entra completo en el Avance 3, la Señal de urgencia puede salir solo c
 - **H-E5-3.** Como estudiante, quiero ver de un vistazo al abrir la app si algo exige atención ya, para saber por dónde empezar.
 - **H-E5-4.** Como estudiante, quiero volver a leer avisos anteriores, para no perder uno que no vi a tiempo.
 
-## Criterios de aceptación
+## Reglas del PRD que cubre
+
+[PRD §6](../prd/PRD.md#6-reglas-de-negocio): R23.1–R23.5, R25.1–R25.5, R26.1–R26.4, R27.1–R27.7. Supuestos: S-15, S-20, S-21, S-22.
+
+## Pantallas
+
+Wireframes en [`06-avisos-y-senal/wireframes/`](06-avisos-y-senal/wireframes/) · capturas en [`06-avisos-y-senal/capturas/`](06-avisos-y-senal/capturas/).
+
+| Pantalla | Ruta | Perfil | Qué hace |
+| --- | --- | --- | --- |
+| Señal de urgencia | arriba de `/mis-tareas` | Estudiante | Frase (¡Sin pánico!, ¡Sigamos!, ¡Vamos!, ¡Pilas!, ¡Nueva(s)!) y detalle; al tocarla abre el Panel. |
+| Campana y contador | encabezado, arriba a la derecha | Estudiante | Ícono con contador lima de no leídos («9+»). |
+| Panel de avisos | sobre cualquier pantalla del estudiante | Estudiante | Lateral de 400 px en escritorio, pantalla completa en celular; avisos del más reciente al más antiguo. |
+
+## Criterios DADO / CUANDO / ENTONCES
 
 ### Avisos de asignación y vencimiento (R23)
 
@@ -81,10 +92,62 @@ V = vencidas, P = próximas a vencer, N = nuevas sin leer (spec 00 §3.2). Texto
 | AC-E5-36 | el Panel abierto desde la Campana | Ana pulsa Esc | el Panel se cierra y el foco vuelve a la Campana (si lo abrió la Señal, vuelve a la Señal). | DESIGN.md §7.10 |
 | AC-E5-37 | Ana y Luis | Ana lee sus avisos | los avisos de Luis siguen sin leer (cada aviso es de un estudiante). | R26.4 |
 
-## Casos borde
+### Casos borde
 
 - **Aviso de una tarea que luego se archiva:** el aviso viejo sigue en el Panel con su texto original (instantánea en `avisos.datos`); al tocarlo no navega, porque la tarea ya no existe para el estudiante.
 - **Asignar y retirar antes de que Ana abra la app:** recibe los dos avisos («Nueva tarea para ti» y «Ya no es tuya»); es lo que pasó. La tarea retirada no cuenta en N porque ya no está a su cargo.
 - **Una tarea asignada que ya está vencida:** genera «Nueva tarea para ti» y, en la siguiente sincronización, «Tarea vencida». En la Señal cuenta solo como vencida (R27.7).
 - **Reagendar una tarea completada (R14.3):** genera «Cambió la hora» para sus responsables; la tarea sigue Completada y no entra en la Señal.
 - **Sin `pg_cron`:** si nadie abre la app, los avisos de próxima y vencida se crean en la siguiente apertura, con la hora de creación de ese momento. La Señal no depende de eso: V y P salen del estado de la tarea. Es aceptable para el demo; queda anotado para el cliente.
+
+## Tabla de archivos
+
+| Archivo | Capa | Qué hace |
+| --- | --- | --- |
+| `src/domain/notice/Notice.ts` | domain | Tipos de aviso y su instantánea de datos. |
+| `src/domain/notice/urgencySignal.ts` | domain | `countUrgency`, `pickUrgencyPhrase`, `computeUrgencySignal` (R27.2–R27.7). |
+| `src/application/ports/NoticeRepository.ts` | application | `listMine`, `countUnread`, `markAllRead`, `syncTimeNotices`. |
+| `src/infrastructure/memory/MemoryNoticeRepository.ts`, `notices.ts` | infrastructure | Genera y guarda los avisos de R23 y R25 en el adapter de demo. |
+| `src/infrastructure/supabase/createSupabaseServices.ts` | infrastructure (Juanda) | Hoy devuelve `notices: null`: sin avisos en Supabase. |
+| `src/ui/layout/StudentNoticesProvider.tsx`, `studentNoticesContext.ts` | ui | Estado único de avisos: sincroniza al abrir y cada 30–60 s; abre y cierra el Panel con foco de retorno. |
+| `src/ui/layout/BellSlot.tsx` (+ `.css`) | ui | Campana y contador (§7.9). |
+| `src/ui/components/notices/UrgencySignal.tsx`, `NoticesPanel.tsx`, `noticeView.ts` (+ `.css`) | ui | Señal (§7.8), Panel (§7.10) y vista de cada tipo de aviso. |
+| `src/ui/components/Notice/` | ui | Aviso con ícono del color del borde (§7.7, D-16). |
+| `src/ui/copy/notices.ts`, `urgencySignal.ts` | ui | Textos (spec 01 §4.4–4.6). |
+| `src/domain/notice/urgencySignal.test.ts`, `src/ui/components/notices/notices.test.tsx`, `src/ui/copy/notices.test.ts` | tests | Señal por caso, Campana, Panel y textos. |
+
+## Verificación
+
+1. `npx vitest run src/domain/notice src/ui/components/notices src/ui/copy/notices.test.ts`.
+2. Recorrido manual con el adapter en memoria como `ana.torres@ejemplo.edu` (`?reset-demo`): la Señal dice «¡SIGAMOS!» con «1 vencida · 1 en 25 min · 1 nueva» y la Campana «3»; tocar la Señal abre el Panel; al cerrarlo la Señal pasa a «¡SIGAMOS!» sin la nueva o a «¡VAMOS!», según los datos.
+3. Con Supabase: **bloqueado** hasta que exista la tabla `avisos` y sus RPC.
+4. D-08, D-10, D-16, D-17, D-18 y, a 360 px, que «¡SIN PÁNICO!» quepa en una línea (D-07, D-09).
+
+## Resultados
+
+**Tests (2 dic, todos en verde):** `urgencySignal.test.ts` 12 · `notices.test.tsx` 20 · `copy/notices.test.ts` 8 → **40**, más la generación de avisos dentro de `memory.test.ts`.
+
+| Criterios | Evidencia automatizada | Pendiente en Supabase |
+| --- | --- | --- |
+| AC-E5-01–06, 09–16 | Generados por el adapter en memoria (`memory.test.ts`). | **Bloqueado:** tabla `avisos`, `sincronizar_avisos` y triggers de asignación, cambio, retiro, archivo y confirmación. |
+| AC-E5-07, 08 | Sin Campana ni Señal para el admin (`app.test.tsx`, `notices.test.tsx`); ícono del color del borde. | — |
+| AC-E5-17–30 | Un test por frase, aparición y desaparición, apertura del Panel, recálculo de N y conteo único. «¡SIN PÁNICO!» cabe a 360 px (captura de trabajo del 1 dic). | — |
+| AC-E5-31–37 | Contador, «9+», orden, vacío, Esc y foco de retorno. | Avisos por estudiante (AC-E5-37) con RLS. |
+
+**Diseño:** D-16 a D-18 cubiertos por tests; D-08 comprobado en «Mis tareas» (un solo bloque morado). D-10 dentro de la Señal (anillo tinta por dentro) revisado en las capturas de trabajo.
+
+**Capturas:**
+
+| Pantalla | Ancho | Wireframe | Captura | ¿Coincide? |
+| --- | --- | --- | --- | --- |
+| Señal «¡SIGAMOS!» en Mis tareas | 390 | [wireframe](06-avisos-y-senal/wireframes/senal-390.png) | [captura](06-avisos-y-senal/capturas/senal-390.png) | Parcial: misma estructura; los datos de demo dan «¡SIGAMOS!» (1 vencida · 1 en 25 min · 1 nueva) y el wireframe dibuja «¡PILAS!». |
+| Señal «¡SIN PÁNICO!» | 360 | [wireframe](06-avisos-y-senal/wireframes/senal-sin-panico-360.png) | [captura](06-avisos-y-senal/capturas/senal-sin-panico-360.png) | Sí: «¡SIN PÁNICO!» cabe en una línea a 360 px. Para lograr 3 vencidas se vencieron dos tareas más de Ana en el estado de demo. |
+| Panel de avisos | 390 | [wireframe](06-avisos-y-senal/wireframes/panel-avisos-390.png) | [captura](06-avisos-y-senal/capturas/panel-avisos-390.png) | Parcial: el aviso vencido se titula «Tarea vencida» (wireframe: «Venció»); los datos de demo no incluyen «Ya no es tuya». |
+| Panel de avisos | 1280 | [wireframe](06-avisos-y-senal/wireframes/panel-avisos-1280.png) | [captura](06-avisos-y-senal/capturas/panel-avisos-1280.png) | Sí |
+
+## Pendientes
+
+- **Juanda · back (bloqueante para E5 en Supabase):** tabla `avisos` con RLS por estudiante, RPC `sincronizar_avisos` y `marcar_avisos_leidos`, triggers o lógica en `guardar_tarea`, `archivar_tarea`, `confirmar_tarea` y la baja; luego un `SupabaseNoticeRepository` y quitar `notices: null`.
+- **Juanda · back:** avisos de próxima y vencida por tiempo (hoy se crean al abrir la app; `pg_cron` es opcional).
+- `[DECISIÓN DE SPEC]` sin revisar: una tarea completada no cuenta como nueva aunque su aviso siga sin leer (spec 00 §3.2); los minutos de «Próxima a vencer» se cuentan desde que se creó el aviso.
+- Supuestos S-15, S-21 y S-22 sin objeción en el demo; confirmarlos por escrito con el cliente.

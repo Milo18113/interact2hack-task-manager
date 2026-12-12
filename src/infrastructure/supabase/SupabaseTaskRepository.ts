@@ -57,11 +57,12 @@ export function createSupabaseTaskRepository(
   }
 
   async function saveTask(input: TaskInput, identity: { solicitud_id: string } | { id: string; original: object }): Promise<string> {
-    const { data, error, status } = await client.rpc('guardar_tarea_admin', {
+    const { data, error, status } = await client.rpc('guardar_tarea_con_descripcion', {
       ...identity,
       titulo: input.title,
       vence_en: input.dueAt.toISOString(),
       lugar: input.place,
+      ...(input.description !== undefined ? { descripcion: input.description } : {}),
       pasos: input.steps.map((step) => ({ ...(step.id ? { id: step.id } : {}), texto: step.text })),
       responsables: input.assigneeIds,
     });
@@ -108,6 +109,7 @@ export function createSupabaseTaskRepository(
         titulo: original.title,
         vence_ms: original.dueAt.getTime(),
         lugar: original.place,
+        descripcion: original.description,
         pasos: original.steps.map((step) => ({ id: step.id, texto: step.text })),
         responsables: original.assignees.map((assignee) => assignee.id).sort(),
       } });

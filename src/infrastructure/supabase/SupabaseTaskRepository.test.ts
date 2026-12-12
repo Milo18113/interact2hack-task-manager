@@ -54,15 +54,15 @@ describe('SupabaseTaskRepository', () => {
   it('conserva el ID de la solicitud de alta al reintentar', async () => {
     const { repository, fetcher } = setup([Response.json(taskId), Response.json(taskId)]);
     const input = {
-      title: 'Check-in', dueAt: new Date(timestamp), place: 'Hall',
+      title: 'Check-in', dueAt: new Date(timestamp), place: 'Hall', description: 'Pedir las llaves.',
       steps: [{ text: 'Abrir' }], assigneeIds: [studentId],
     };
     expect(await repository.create(input, taskId)).toBe(taskId);
     expect(await repository.create(input, taskId)).toBe(taskId);
-    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_tarea_admin');
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/guardar_tarea_con_descripcion');
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
       titulo: 'Check-in', vence_en: new Date(timestamp).toISOString(), lugar: 'Hall',
-      pasos: [{ texto: 'Abrir' }], responsables: [studentId], solicitud_id: taskId,
+      pasos: [{ texto: 'Abrir' }], responsables: [studentId], solicitud_id: taskId, descripcion: 'Pedir las llaves.',
     });
     expect(fetcher.mock.calls[1]?.[1]?.body).toBe(fetcher.mock.calls[0]?.[1]?.body);
   });
@@ -78,7 +78,7 @@ describe('SupabaseTaskRepository', () => {
       steps: original.steps, assigneeIds: [],
     }, original)).rejects.toMatchObject({ code: 'tarea_editada' });
     expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).original).toEqual({
-      titulo: row.titulo, lugar: row.lugar, vence_ms: new Date(timestamp).getTime(),
+      titulo: row.titulo, lugar: row.lugar, descripcion: '', vence_ms: new Date(timestamp).getTime(),
       pasos: [{ id: 'paso-1', texto: 'Abrir' }, { id: 'paso-2', texto: 'Listo' }],
       responsables: [studentId],
     });
@@ -123,11 +123,12 @@ describe('SupabaseTaskRepository', () => {
 
   it('recupera el nombre de quien confirmó aunque ya no esté asignado', async () => {
     const { repository, fetcher } = setup([
-      Response.json([{ ...row, confirmada_por: confirmerId, confirmada_en: timestamp }]),
+      Response.json([{ ...row, descripcion: 'Pedir las llaves.', confirmada_por: confirmerId, confirmada_en: timestamp }]),
       Response.json([{ tarea_id: taskId, confirmada_por: confirmerId, nombre: 'Luis Mena' }]),
     ]);
-    expect((await repository.getById(taskId))?.confirmation).toEqual({
-      by: { id: confirmerId, name: 'Luis Mena' }, at: new Date(timestamp),
+    expect(await repository.getById(taskId)).toMatchObject({
+      description: 'Pedir las llaves.',
+      confirmation: { by: { id: confirmerId, name: 'Luis Mena' }, at: new Date(timestamp) },
     });
     expect(String(fetcher.mock.calls[1]?.[0])).toContain('/rpc/confirmantes_de_tareas');
   });

@@ -63,3 +63,9 @@ La app usa `guardar_tarea_admin` para añadir el ID de solicitud en altas y los 
 Las RPC `guardar_avance_staff` y `confirmar_tarea_staff` devuelven la tarea actualizada.
 En `guardar_avance_staff`, `observaciones: null` conserva el valor actual y `""` lo borra.
 El tablero deriva sus estados y totales en el dominio, a partir de las tareas visibles.
+
+## Descripción de tarea
+
+Aplica `migrations/008_descripcion_tarea.sql` después de `007_avisos.sql` antes de publicar el
+frontend de la spec 10. La app guarda mediante `guardar_tarea_con_descripcion`. Una descripción
+ausente conserva la existente al editar y una cadena vacía la elimina.

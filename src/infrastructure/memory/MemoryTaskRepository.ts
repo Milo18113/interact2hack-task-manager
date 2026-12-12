@@ -1,6 +1,7 @@
 import { AppError } from '../../application/errors';
 import type { Clock, TaskInput, TaskRepository } from '../../application/ports';
 import type { StepChange, Task } from '../../domain';
+import { MAX_TASK_DESCRIPTION_LENGTH, taskDescriptionLength } from '../../domain/task/description';
 import { newId, requireRole, requireUser } from './access';
 import { toTask } from './mappers';
 import { addNotice } from './notices';
@@ -30,7 +31,10 @@ function validateInput(state: DemoState, input: TaskInput, validateSteps: boolea
       throw new AppError('no_autorizado', 'Solo estudiantes activos pueden ser responsables.');
     }
   }
-  return { title, place, dueAt: input.dueAt, assigneeIds };
+  if (input.description !== undefined && taskDescriptionLength(input.description) > MAX_TASK_DESCRIPTION_LENGTH) {
+    throw new AppError('descripcion_larga');
+  }
+  return { title, place, description: input.description?.trim(), dueAt: input.dueAt, assigneeIds };
 }
 
 function newStep(order: number, text: string): StoredStep {
@@ -79,6 +83,7 @@ export class MemoryTaskRepository implements TaskRepository {
         title: clean.title,
         dueAt: clean.dueAt.toISOString(),
         place: clean.place,
+        description: clean.description ?? '',
         notes: '',
         steps: input.steps.map((step, index) => newStep(index + 1, step.text)),
         assigneeIds: clean.assigneeIds,
@@ -121,6 +126,7 @@ export class MemoryTaskRepository implements TaskRepository {
         });
       }
       task.title = clean.title;
+      if (clean.description !== undefined) task.description = clean.description;
       task.dueAt = clean.dueAt.toISOString();
       task.place = clean.place;
       task.assigneeIds = clean.assigneeIds;

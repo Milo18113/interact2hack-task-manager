@@ -228,6 +228,7 @@ Es el renglón de una lista: la lista del estudiante y el tablero del administra
 Pantalla del estudiante al abrir una franja.
 
 - **Encabezado:** insignias, título en `--texto-pantalla`, y debajo lugar, fecha en palabras con la hora («Hoy · 10:00») y responsables.
+- **Descripción:** si existe, aparece después de los responsables y antes del checklist. Usa un rótulo de sección, texto `--texto-base` y ajuste de línea para texto largo.
 - **Cuerpo:** Ítems de checklist y el campo de Observaciones.
 - **Barra de acción fija** (no es la barra de navegación, que en esta pantalla se oculta hasta 1024 px, §7.16; desde 1025 px empieza donde acaba el sidebar): botón a ancho completo con su ayuda arriba. Mientras falten pasos, el primario es «Guardar avance», con el ícono `save` a la izquierda, y la ayuda dice «Con los 5 pasos marcados podrás confirmar la ejecución».
 - **Regreso:** enlace «‹ Mis tareas» (estudiante) o «‹ Tablero» (administrador) arriba del encabezado de la tarea, en todos los anchos.

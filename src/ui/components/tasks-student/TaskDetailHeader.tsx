@@ -46,6 +46,12 @@ export function TaskDetailHeader({ task, now, timeZone, back }: TaskDetailHeader
           {names.length > 0 ? `${TASK_DETAIL.assignees} ${assigneesLabel(names)}` : NO_ASSIGNEES}
         </li>
       </ul>
+      {task.description.trim() ? (
+        <div className="detail-header__description">
+          <h2 className="detail-section__title">{TASK_DETAIL.description}</h2>
+          <p>{task.description}</p>
+        </div>
+      ) : null}
     </header>
   );
 }

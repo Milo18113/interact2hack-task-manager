@@ -32,6 +32,8 @@ export interface StoredStep {
 }
 
 export interface StoredTask {
+  /** Datos de demo guardados antes de la spec 10 pueden omitir este campo. */
+  description?: string;
   id: string;
   title: string;
   dueAt: string;

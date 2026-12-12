@@ -8,6 +8,7 @@ export type AppErrorCode =
   | 'ya_confirmada'
   | 'tarea_archivada'
   | 'tarea_editada'
+  | 'descripcion_larga'
   | 'sin_pasos'
   | 'correo_repetido'
   | 'correo_no_reconocido'

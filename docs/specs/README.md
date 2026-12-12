@@ -18,7 +18,7 @@ Las historias y el estado de cada una están en el tablero: [`docs/backlog/READM
 | [07-navegacion.md](07-navegacion.md) | Barra inferior de íconos, sidebar, Campana arriba, «Salir», logo. | Must (transversal) | Hecha | [wireframes](07-navegacion/wireframes/) · [capturas](07-navegacion/capturas/) |
 | [08-guardar-y-confirmar.md](08-guardar-y-confirmar.md) | Un solo botón «Guardar cambios» que pasa a «Confirmar ejecución» (demo 2 dic). | Must (final) | Pendiente | [wireframes](08-guardar-y-confirmar/wireframes/) |
 | [09-lugares.md](09-lugares.md) | Lugar como combobox con lista administrable (demo 2 dic). | Should (final) | Pendiente · necesita back | [wireframes](09-lugares/wireframes/) |
-| [10-descripcion-de-tarea.md](10-descripcion-de-tarea.md) | Campo «Descripción» del administrador (demo 2 dic). | Should (final) | Pendiente · necesita back | [wireframes](10-descripcion-de-tarea/wireframes/) |
+| [10-descripcion-de-tarea.md](10-descripcion-de-tarea.md) | Campo «Descripción» del administrador (demo 2 dic). | Should (final) | En PR · Supabase alojado por verificar | [wireframes](10-descripcion-de-tarea/wireframes/) |
 | [11-edicion-en-ejecucion-y-reabrir.md](11-edicion-en-ejecucion-y-reabrir.md) | No editar tareas en ejecución y reabrir completadas (demo 2 dic). | Should (final) | Pendiente · bloqueada por preguntas al cliente | [wireframes](11-edicion-en-ejecucion-y-reabrir/wireframes/) |
 
 Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-tareas.md` → `03`, `E3-ejecucion.md` → `04`, `E4-tablero.md` → `05`, `E5-avisos.md` → `06`. Los ids de criterios (`AC-E1-01`…) no cambiaron, para no romper las referencias de los tests.

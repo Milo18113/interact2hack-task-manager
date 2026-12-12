@@ -20,6 +20,10 @@
   min-width: 0;
 }
 
+.task-form__description .field--error .field__help {
+  color: var(--color-vencida);
+}
+
 .task-form__actions {
   display: flex;
   flex-wrap: wrap;

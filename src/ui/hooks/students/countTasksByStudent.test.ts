@@ -8,6 +8,7 @@ function task(id: string, assigneeIds: string[], archivedAt: Date | null = null)
     title: id,
     dueAt: new Date('2026-12-01T10:00:00-05:00'),
     place: 'Hall',
+    description: '',
     notes: '',
     steps: [],
     assignees: assigneeIds.map((assigneeId) => ({ id: assigneeId, name: assigneeId })),

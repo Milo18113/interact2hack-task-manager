@@ -104,6 +104,7 @@ erDiagram
 | `vence_en` | `timestamptz` not null | R6.2 |
 | `lugar` | `text` not null, `check (length(trim(lugar)) > 0)` | R6.2 |
 | `observaciones` | `text` not null default `''` | R13.1, R13.2 |
+| `descripcion` | `text` not null default `''`, máximo 500 caracteres | Spec 10. El administrador la modifica mediante `guardar_tarea_con_descripcion`. |
 | `confirmada_por` | `uuid` null → `perfiles.id` | R11.4. **No** se borra al dar de baja (R24.4). |
 | `confirmada_en` | `timestamptz` null | R11.4 |
 | `archivada_en` | `timestamptz` null | R17.1 |
@@ -187,6 +188,7 @@ Todas validan `auth.uid()`, que el perfil esté `activo` y el perfil que corresp
 | --- | --- | --- | --- |
 | `guardar_tarea(id?, titulo, vence_en, lugar, pasos jsonb, responsables uuid[])` | Admin | Crea o edita la tarea, sus pasos y sus responsables en una transacción. Rechaza sin pasos. Responsables solo estudiantes activos. Si la tarea está Completada, no permite cambiar los pasos (sí título, fecha, lugar y responsables). | R6.2, R6.3, R6.5, R7.1–R7.3, R14.1–R14.3 |
 | `archivar_tarea(id)` | Admin | `archivada_en = now()`. Irreversible. | R17.1–R17.3 |
+| `guardar_tarea_con_descripcion(..., descripcion, original)` | Admin | Guarda la descripción en la misma transacción que la tarea, respetando el ID de solicitud y la comparación con el borrador original. | Spec 10 |
 | `guardar_avance(tarea_id, cambios jsonb, observaciones text)` | Responsable | Aplica **solo los pasos que el usuario cambió** (`[{paso_id, marcado}]`) y las observaciones. Rechaza si la tarea está archivada o completada. | R10, R12.1, R12.3, R13.1 |
 | `confirmar_tarea(tarea_id)` | Responsable | Rechaza si algún paso no está marcado, si ya está confirmada o si está archivada. Escribe `confirmada_por`, `confirmada_en` e inserta `completada_por_otro` para los demás responsables. | R11.1–R11.4, R15.2 |
 | `sincronizar_avisos()` | Estudiante (y `pg_cron`) | §3.3 | R23.2, R23.3 |

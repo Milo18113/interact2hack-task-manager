@@ -5,6 +5,7 @@ export interface TaskRow {
   titulo: string;
   vence_en: string;
   lugar: string;
+  descripcion?: string;
   observaciones: string;
   confirmada_por: string | null;
   confirmada_en: string | null;
@@ -27,7 +28,7 @@ export interface ConfirmerRow {
 }
 
 export const taskColumns = [
-  'id,titulo,vence_en,lugar,observaciones,confirmada_por,confirmada_en,archivada_en',
+  'id,titulo,vence_en,lugar,descripcion,observaciones,confirmada_por,confirmada_en,archivada_en',
   'pasos(id,orden,texto,marcado,marcado_por,marcado_en)',
   'responsables(estudiante:perfiles!responsables_estudiante_id_fkey(id,nombre))',
 ].join(',');
@@ -38,6 +39,7 @@ export function toTask(row: TaskRow, confirmer?: ConfirmerRow): Task {
     title: row.titulo,
     dueAt: new Date(row.vence_en),
     place: row.lugar,
+    description: row.descripcion ?? '',
     notes: row.observaciones,
     archivedAt: row.archivada_en ? new Date(row.archivada_en) : null,
     confirmation: confirmer && row.confirmada_en

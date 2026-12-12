@@ -1,5 +1,6 @@
 import type { TaskInput } from '../../../application/ports';
 import type { Task, TaskStatus } from '../../../domain';
+import { MAX_TASK_DESCRIPTION_LENGTH, taskDescriptionLength } from '../../../domain/task/description';
 import { STEPS_EDITOR, TASK_FORM } from '../../copy/taskForm';
 import { createStepDraft } from './stepDraft';
 import type { StepDraft } from './stepDraft';
@@ -15,6 +16,7 @@ export interface TaskFormValues {
   /** Fecha y hora locales separadas por T, en la zona del evento. */
   dueLocal: string;
   place: string;
+  description: string;
   steps: StepDraft[];
   assigneeIds: string[];
 }
@@ -23,6 +25,7 @@ export interface TaskFormErrors {
   title?: string;
   due?: string;
   place?: string;
+  description?: string;
   /** Error de la lista entera: no hay pasos (D-22). */
   steps?: string;
   /** Error de cada paso con texto vacío, por `key`. */
@@ -31,7 +34,7 @@ export interface TaskFormErrors {
 
 /** Formulario vacío: un paso en blanco, para que el Editor muestre un campo desde el inicio. */
 export function emptyTaskForm(): TaskFormValues {
-  return { title: '', dueLocal: '', place: '', steps: [createStepDraft()], assigneeIds: [] };
+  return { title: '', dueLocal: '', place: '', description: '', steps: [createStepDraft()], assigneeIds: [] };
 }
 
 export function valuesFromTask(task: Task, timeZone: string): TaskFormValues {
@@ -39,6 +42,7 @@ export function valuesFromTask(task: Task, timeZone: string): TaskFormValues {
     title: task.title,
     dueLocal: dateToZonedLocal(task.dueAt, timeZone),
     place: task.place,
+    description: task.description,
     steps: [...task.steps]
       .sort((a, b) => a.order - b.order)
       .map((step) => createStepDraft(step.text, step.id)),
@@ -52,6 +56,9 @@ export function validateTaskForm(values: TaskFormValues, timeZone: string, steps
   if (values.title.trim() === '') errors.title = TASK_FORM.errors.title;
   if (zonedLocalToDate(values.dueLocal, timeZone) === null) errors.due = TASK_FORM.errors.due;
   if (values.place.trim() === '') errors.place = TASK_FORM.errors.place;
+  if (taskDescriptionLength(values.description) > MAX_TASK_DESCRIPTION_LENGTH) {
+    errors.description = TASK_FORM.description.tooLong;
+  }
 
   // Una tarea completada no cambia sus pasos (R14.2): no hay nada que validar ahí.
   if (!stepsLocked) {
@@ -68,6 +75,7 @@ export function hasErrors(errors: TaskFormErrors): boolean {
     errors.title !== undefined ||
     errors.due !== undefined ||
     errors.place !== undefined ||
+    errors.description !== undefined ||
     errors.steps !== undefined ||
     Object.keys(errors.stepTexts).length > 0
   );
@@ -83,11 +91,16 @@ export function toTaskInput(values: TaskFormValues, timeZone: string, original: 
   const unchangedDue = original !== null && values.dueLocal === dateToZonedLocal(original.dueAt, timeZone);
   const dueAt = unchangedDue ? original.dueAt : zonedLocalToDate(values.dueLocal, timeZone);
   if (dueAt === null) throw new Error('toTaskInput se llamó con una fecha inválida; valida primero.');
+  const originalSteps = new Map(original?.steps.map((step) => [step.id, step.text]));
   return {
-    title: values.title.trim(),
+    title: values.title === original?.title ? original.title : values.title.trim(),
     dueAt,
-    place: values.place.trim(),
-    steps: values.steps.map((step) => ({ id: step.id, text: step.text.trim() })),
+    place: values.place === original?.place ? original.place : values.place.trim(),
+    description: values.description.trim(),
+    steps: values.steps.map((step) => ({
+      id: step.id,
+      text: step.id !== undefined && originalSteps.get(step.id) === step.text ? step.text : step.text.trim(),
+    })),
     assigneeIds: values.assigneeIds,
   };
 }
@@ -115,7 +128,7 @@ export function willNotifyTimeOrPlaceChange(
   timeZone: string,
 ): boolean {
   const dueChanged = values.dueLocal !== dateToZonedLocal(original.dueAt, timeZone);
-  const placeChanged = values.place.trim() !== original.place;
+  const placeChanged = values.place !== original.place && values.place.trim() !== original.place;
   if (!dueChanged && !placeChanged) return false;
   return original.assignees.some((assignee) => values.assigneeIds.includes(assignee.id));
 }

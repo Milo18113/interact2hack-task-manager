@@ -105,6 +105,27 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     expect((await harness.services.tasks.getById('t-stand'))?.notes).toBe('Faltan 20 manillas');
   });
 
+  it('muestra la descripción entre los responsables y el checklist y la conserva al guardar observaciones (AC-10-04, 06)', async () => {
+    const { harness } = await openTask('t-checkin');
+    const title = screen.getByRole('heading', { name: 'Descripción' });
+    const checklist = screen.getByRole('heading', { name: '3 de 5 pasos' });
+    expect(screen.getByText('Responsables: Ana Torres, Valentina Cedeño')
+      .compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(title.compareDocumentPosition(checklist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const text = 'Pedir las llaves en recepción antes de las 7:00.';
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Descripción' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Observaciones · opcional'), { target: { value: 'Ya abrimos.' } });
+    save();
+    await screen.findByText('Avance guardado');
+    expect(await harness.services.tasks.getById('t-checkin')).toMatchObject({ description: text, notes: 'Ya abrimos.' });
+  });
+
+  it('omite el bloque de descripción para tareas anteriores sin ese campo (AC-10-05)', async () => {
+    await openTask('t-stand');
+    expect(screen.queryByRole('heading', { name: 'Descripción' })).toBeNull();
+  });
+
   it('guardar con todos los pasos marcados abre el diálogo con los nombres de los responsables (AC-E3-22, D-15)', async () => {
     await openTask('t-mentorias');
     check(STEP_3);

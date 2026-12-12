@@ -167,6 +167,8 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 
 **Encabezado:** insignias, título «{titulo}», y debajo «{lugar}», «{fecha en palabras} · {hh:mm}» y «Responsables: {nombres}». Enlace de regreso: «‹ Mis tareas».
 
+Si la tarea tiene una descripción, se muestra como «Descripción» debajo de los responsables y antes del checklist, también en el detalle del administrador (§5.2).
+
 **Checklist:**
 
 | Clave | Texto |
@@ -331,6 +333,8 @@ Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitad
 | Campo de fecha (selector de calendario) | «Fecha de vencimiento» |
 | Campo de hora (selector de hora) | «Hora de vencimiento» |
 | Campo | «Lugar o aula» · ayuda «Escribe el lugar donde se hace la tarea.» |
+| Campo | «Descripción (opcional)» · contador «{n} de 500 caracteres» |
+| Error: descripción demasiado larga | «La descripción admite hasta 500 caracteres.» |
 | Editor de pasos (DESIGN.md §7.12) | Etiqueta «Pasos del checklist» · placeholder de cada paso «Describe el paso {n}» · botón «Agregar paso» · nombre accesible «Quitar paso {n}» · motivo deshabilitado «La tarea necesita al menos un paso» |
 | Selector de responsables (DESIGN.md §7.13) | Etiqueta «Responsables» · búsqueda «Busca por nombre» · ayuda «Sin responsables, la tarea queda No asignada.» · sin resultados «Ningún estudiante activo coincide con «{busqueda}».» · nombre accesible del chip «Quitar a {nombre}» |
 | Botón primario (crear) | «Crear tarea» |

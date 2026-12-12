@@ -1,6 +1,6 @@
 # Spec 06 · Avisos, Señal de urgencia e historial
 
-**Épica:** E5 · **Prioridad:** Should · **Estado:** Hecha en el adapter en memoria · **Bloqueada por back** en Supabase (no hay tabla `avisos`; `createSupabaseServices` devuelve `notices: null`)
+**Épica:** E5 · **Prioridad:** Should · **Estado:** En PR · pendiente de verificar en Supabase alojado
 **Versión:** 1.2 · **Fecha:** 2 de diciembre de 2026 (la 1.1 del 1 dic, `E5-avisos.md`, reemplazó Novedades por avisos de cambios y la Señal de urgencia)
 **Pantallas y textos:** spec 01 §4.4–4.6 · **Datos:** spec 00 §3.1 (`avisos`), §3.2, §3.3, §4 (`sincronizar_avisos`, `marcar_avisos_leidos`)
 **Componentes:** Aviso, Señal de urgencia, Campana y contador, Panel de avisos (DESIGN.md)
@@ -108,7 +108,8 @@ V = vencidas, P = próximas a vencer, N = nuevas sin leer (spec 00 §3.2). Texto
 | `src/domain/notice/urgencySignal.ts` | domain | `countUrgency`, `pickUrgencyPhrase`, `computeUrgencySignal` (R27.2–R27.7). |
 | `src/application/ports/NoticeRepository.ts` | application | `listMine`, `countUnread`, `markAllRead`, `syncTimeNotices`. |
 | `src/infrastructure/memory/MemoryNoticeRepository.ts`, `notices.ts` | infrastructure | Genera y guarda los avisos de R23 y R25 en el adapter de demo. |
-| `src/infrastructure/supabase/createSupabaseServices.ts` | infrastructure (Juanda) | Hoy devuelve `notices: null`: sin avisos en Supabase. |
+| `supabase/migrations/007_avisos.sql` | base | Historial, RLS, generación dentro de las transacciones de tareas y RPC de sincronización y lectura. |
+| `src/infrastructure/supabase/SupabaseNoticeRepository.ts`, `createSupabaseServices.ts` | infrastructure | Implementación y conexión del port en Supabase. |
 | `src/ui/layout/StudentNoticesProvider.tsx`, `studentNoticesContext.ts` | ui | Estado único de avisos: sincroniza al abrir y cada 30–60 s; abre y cierra el Panel con foco de retorno. |
 | `src/ui/layout/BellSlot.tsx` (+ `.css`) | ui | Campana y contador (§7.9). |
 | `src/ui/components/notices/UrgencySignal.tsx`, `NoticesPanel.tsx`, `noticeView.ts` (+ `.css`) | ui | Señal (§7.8), Panel (§7.10) y vista de cada tipo de aviso. |
@@ -120,21 +121,30 @@ V = vencidas, P = próximas a vencer, N = nuevas sin leer (spec 00 §3.2). Texto
 
 1. `npx vitest run src/domain/notice src/ui/components/notices src/ui/copy/notices.test.ts`.
 2. Recorrido manual con el adapter en memoria como `ana.torres@ejemplo.edu` (`?reset-demo`): la Señal dice «¡SIGAMOS!» con «1 vencida · 1 en 25 min · 1 nueva» y la Campana «3»; tocar la Señal abre el Panel; al cerrarlo la Señal pasa a «¡SIGAMOS!» sin la nueva o a «¡VAMOS!», según los datos.
-3. Con Supabase: **bloqueado** hasta que exista la tabla `avisos` y sus RPC.
+3. Aplicar `007_avisos.sql` después de `006` y probar con un administrador y dos estudiantes en el proyecto Supabase de pruebas.
 4. D-08, D-10, D-16, D-17, D-18 y, a 360 px, que «¡SIN PÁNICO!» quepa en una línea (D-07, D-09).
 
 ## Resultados
+
+Verificación de esta rama: typecheck, lint, diseño, build y 336 tests aprobados. Vite emitió
+el aviso de tamaño del bundle. [Revisión adversarial](06-avisos-y-senal/revision-adversarial.md).
 
 **Tests (2 dic, todos en verde):** `urgencySignal.test.ts` 12 · `notices.test.tsx` 20 · `copy/notices.test.ts` 8 → **40**, más la generación de avisos dentro de `memory.test.ts`.
 
 | Criterios | Evidencia automatizada | Pendiente en Supabase |
 | --- | --- | --- |
-| AC-E5-01–06, 09–16 | Generados por el adapter en memoria (`memory.test.ts`). | **Bloqueado:** tabla `avisos`, `sincronizar_avisos` y triggers de asignación, cambio, retiro, archivo y confirmación. |
+| AC-E5-01–06, 09–16 | Adapter en memoria y prueba local de PostgreSQL con las migraciones `000`–`007`. Se comprobaron los siete tipos, eventos de tareas, reintentos, límites de 31 y 30 minutos, vencimiento exacto y ausencia de avisos de retiro por baja. | Repetir los escenarios en el proyecto alojado y probar sincronizaciones simultáneas desde sesiones independientes. |
 | AC-E5-07, 08 | Sin Campana ni Señal para el admin (`app.test.tsx`, `notices.test.tsx`); ícono del color del borde. | — |
 | AC-E5-17–30 | Un test por frase, aparición y desaparición, apertura del Panel, recálculo de N y conteo único. «¡SIN PÁNICO!» cabe a 360 px (captura de trabajo del 1 dic). | — |
-| AC-E5-31–37 | Contador, «9+», orden, vacío, Esc y foco de retorno. | Avisos por estudiante (AC-E5-37) con RLS. |
+| AC-E5-31–37 | Pruebas del adapter y de la UI. En PostgreSQL local se verificaron RLS y aislamiento del marcado (AC-E5-37). | Confirmar persistencia tras recarga con dos sesiones del proyecto alojado. |
 
 **Diseño:** D-16 a D-18 cubiertos por tests; D-08 comprobado en «Mis tareas» (un solo bloque morado). D-10 dentro de la Señal (anillo tinta por dentro) revisado en las capturas de trabajo.
+
+La verificación en Chromium en modo memoria comprobó el panel, el contador, la Señal, Esc y el
+retorno del foco a [1280](06-avisos-y-senal/capturas/verificacion-panel-1280.png),
+[390](06-avisos-y-senal/capturas/verificacion-panel-390.png) y
+[360 px](06-avisos-y-senal/capturas/verificacion-panel-360.png). La captura de 390 conserva la
+estructura del wireframe con el tema oscuro y la lista real de demo.
 
 **Capturas:**
 
@@ -147,7 +157,7 @@ V = vencidas, P = próximas a vencer, N = nuevas sin leer (spec 00 §3.2). Texto
 
 ## Pendientes
 
-- **Juanda · back (bloqueante para E5 en Supabase):** tabla `avisos` con RLS por estudiante, RPC `sincronizar_avisos` y `marcar_avisos_leidos`, triggers o lógica en `guardar_tarea`, `archivar_tarea`, `confirmar_tarea` y la baja; luego un `SupabaseNoticeRepository` y quitar `notices: null`.
-- **Juanda · back:** avisos de próxima y vencida por tiempo (hoy se crean al abrir la app; `pg_cron` es opcional).
+- **Juanda · back:** aplicar `007_avisos.sql` y verificar Auth, PostgREST y las sesiones concurrentes en Supabase alojado.
+- Los avisos por tiempo se crean al abrir la app y durante su sincronización periódica. `pg_cron` sigue siendo opcional.
 - `[DECISIÓN DE SPEC]` sin revisar: una tarea completada no cuenta como nueva aunque su aviso siga sin leer (spec 00 §3.2); los minutos de «Próxima a vencer» se cuentan desde que se creó el aviso.
 - Supuestos S-15, S-21 y S-22 sin objeción en el demo; confirmarlos por escrito con el cliente.

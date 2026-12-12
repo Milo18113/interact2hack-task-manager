@@ -31,4 +31,4 @@ npm run build
 
 ## Supabase
 
-Las migraciones `000` a `006` se aplican en orden desde el SQL Editor (`supabase/README.md`). La verificación remota necesita una base de pruebas con las migraciones aplicadas, un administrador y dos estudiantes activos con una tarea compartida. Los avisos (spec 06) no existen todavía en Supabase.
+Las migraciones `000` a `007` se aplican en orden desde el SQL Editor (`supabase/README.md`). La verificación remota necesita una base de pruebas con las migraciones aplicadas, un administrador y dos estudiantes activos con una tarea compartida. La spec 06 incluye evidencia local de PostgreSQL y deja pendiente la prueba en Supabase alojado.

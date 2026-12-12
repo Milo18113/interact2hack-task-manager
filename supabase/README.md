@@ -13,6 +13,12 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 7. `migrations/005_admin_account_consistency.sql` para guardar Auth y perfiles en la misma transacción.
 
 8. `migrations/006_password_recovery_profile.sql` para comprobar el correo contra perfiles activos antes de solicitar el enlace de recuperación.
+9. `migrations/007_avisos.sql` para instalar los avisos y sus RPC. Aplícala antes de publicar
+   el frontend que conecta el Panel de avisos con Supabase.
+
+Los avisos por hora se sincronizan mientras el estudiante tiene la aplicación abierta.
+Las asignaciones hechas antes de la migración conservan sus tareas y pueden generar avisos de
+vencimiento, sin crear avisos retroactivos de asignación.
 
 Aplica cada archivo una sola vez. Las siguientes migraciones siguen el orden numérico.
 Copia `.env.example` a `.env`, configura `VITE_DATA_SOURCE=supabase` y completa la URL y la clave pública del proyecto.

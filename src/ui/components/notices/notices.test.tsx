@@ -116,11 +116,30 @@ describe('Campana y contador (AC-E5-31, AC-E5-32, D-17)', () => {
 });
 
 describe('Panel de avisos (R26, spec 01 §4.5 y §4.6)', () => {
+  it.each(['loading', 'error'] as const)('el estado %s no se anuncia como un historial vacío', (status) => {
+    const harness = createHarness();
+    const retry = vi.fn();
+    render(
+      <ServicesProvider services={harness.services}>
+        <NoticesPanel open notices={[]} status={status} onRetry={retry}
+          onClose={() => undefined} triggerRef={createRef<HTMLElement>()} />
+      </ServicesProvider>,
+    );
+    const panel = within(screen.getByRole('dialog', { name: 'Avisos' }));
+    expect(panel.queryByText('Todavía no tienes avisos.')).toBeNull();
+    if (status === 'loading') expect(panel.getByRole('status', { name: 'Cargando' })).toBeTruthy();
+    else {
+      fireEvent.click(panel.getByRole('button', { name: 'Reintentar' }));
+      expect(retry).toHaveBeenCalledOnce();
+    }
+  });
+
   it('sin avisos dice «Todavía no tienes avisos.» (AC-E5-35)', () => {
     const harness = createHarness();
     render(
       <ServicesProvider services={harness.services}>
-        <NoticesPanel open notices={[]} onClose={() => undefined} triggerRef={createRef<HTMLElement>()} />
+        <NoticesPanel open notices={[]} status="ready" onRetry={() => undefined}
+          onClose={() => undefined} triggerRef={createRef<HTMLElement>()} />
       </ServicesProvider>,
     );
     expect(within(screen.getByRole('dialog', { name: 'Avisos' })).getByText('Todavía no tienes avisos.')).toBeTruthy();

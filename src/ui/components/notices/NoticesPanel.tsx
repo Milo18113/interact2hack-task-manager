@@ -2,16 +2,20 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useServices } from '../../../app/servicesContext';
 import type { Notice as NoticeEntity } from '../../../domain';
+import { genericErrorMessage } from '../../copy/common';
 import { NOTICES_PANEL, noticeText, noticeTimeLabel, noticeTitle } from '../../copy/notices';
 import { useNow } from '../../hooks/execution/useNow';
 import { Icon } from '../Icon/Icon';
 import { Notice } from '../Notice/Notice';
+import { ScreenState } from '../ScreenState/ScreenState';
 import { noticeLook } from './noticeView';
 import './NoticesPanel.css';
 
 interface NoticesPanelProps {
   open: boolean;
   notices: readonly NoticeEntity[];
+  status: 'loading' | 'ready' | 'error';
+  onRetry: () => void;
   onClose: () => void;
   /** Control que abrió el Panel (la Campana o la Señal): el foco vuelve a él al cerrar. */
   triggerRef: RefObject<HTMLElement | null>;
@@ -22,7 +26,7 @@ interface NoticesPanelProps {
  * sin paginar (R26.2). Es un `<dialog>` modal: el navegador atrapa el foco, cierra con Esc y deja
  * el resto de la página inerte. En celular ocupa toda la pantalla; en escritorio, 400 px a la derecha.
  */
-export function NoticesPanel({ open, notices, onClose, triggerRef }: NoticesPanelProps) {
+export function NoticesPanel({ open, notices, status, onRetry, onClose, triggerRef }: NoticesPanelProps) {
   const { timeZone } = useServices();
   const now = useNow();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -75,7 +79,11 @@ export function NoticesPanel({ open, notices, onClose, triggerRef }: NoticesPane
           <Icon name="close" size={24} />
         </button>
       </div>
-      {notices.length === 0 ? (
+      {status === 'loading' ? (
+        <ScreenState kind="loading" count={1} />
+      ) : status === 'error' ? (
+        <ScreenState kind="error" message={genericErrorMessage('desconocido')} onRetry={onRetry} />
+      ) : notices.length === 0 ? (
         <p className="notices-panel__empty">{NOTICES_PANEL.empty}</p>
       ) : (
         <ul className="notices-panel__list">

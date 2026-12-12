@@ -10,6 +10,7 @@ cuando `VITE_DATA_SOURCE=supabase`. El cliente usa la URL y la clave pública de
   textos de la spec. Guardar avance transmite solo los pasos modificados.
 - La gestión de estudiantes usa la Edge Function `admin-usuarios` y la RPC de baja de la
   migración `003_admin_student_disable.sql`.
-- Los avisos siguen disponibles en el demo en memoria. En Supabase se habilitarán con E5.
+- `SupabaseNoticeRepository` lee el historial protegido por RLS y llama las RPC de la
+  migración `007_avisos.sql`. Conserva la instantánea de los avisos de tareas retiradas o archivadas.
 
 El [orden de aplicación en el SQL Editor](../../../supabase/README.md) está documentado junto a las migraciones.

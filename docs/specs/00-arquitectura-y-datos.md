@@ -150,12 +150,12 @@ Al menos un paso por tarea (R6.2): lo garantiza la RPC `guardar_tarea` (§4), qu
 
 | `tipo` | Origen | Regla | Cuenta en la Señal (R27.2) |
 | --- | --- | --- | --- |
-| `asignada` | Trigger al insertar en `responsables` | R23.1 | Sí, como **nueva** (N) mientras `leido_en is null` |
+| `asignada` | RPC `guardar_tarea`, para responsables nuevos de una tarea sin confirmar | R23.1 | Sí, como **nueva** (N) mientras `leido_en is null` |
 | `proxima` | RPC `sincronizar_avisos` | R23.2 | No: P sale del estado de la tarea (R27.6) |
 | `vencida` | RPC `sincronizar_avisos` | R23.3 | No: V sale del estado de la tarea (R27.6) |
-| `completada_por_otro` | RPC `confirmar_tarea`, para los demás responsables | R25.1 | No |
-| `cambio_hora_lugar` | Trigger al cambiar `vence_en` o `lugar`; `datos.campos` dice cuál cambió (`hora`, `lugar` o ambos) | R25.2 | No |
-| `retirado` | Trigger al borrar de `responsables` por edición del admin | R25.3 | No |
+| `completada_por_otro` | Trigger al pasar de sin confirmar a confirmada, para los demás responsables | R25.1 | No |
+| `cambio_hora_lugar` | RPC `guardar_tarea`, para quienes siguen asignados; `datos.campos` indica `hora`, `lugar` o `ambos` | R25.2 | No |
+| `retirado` | RPC `guardar_tarea`, para responsables que el administrador retiró de la tarea | R25.3 | No |
 | `archivada` | Trigger al poner `archivada_en` | R25.4 | No |
 
 El Panel de avisos (DESIGN.md §7.10) lista todos los tipos; el contador de la Campana cuenta los no leídos de todos los tipos.

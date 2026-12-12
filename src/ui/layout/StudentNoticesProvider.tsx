@@ -32,10 +32,10 @@ export function StudentNoticesProvider(
   // Si dos lecturas se cruzan (el reloj y «marcar leídos»), solo la última escribe el estado.
   const latest = useRef(0);
 
-  const refresh = useCallback(async (): Promise<void> => {
+  const refresh = useCallback(async (sync = true): Promise<void> => {
     const ticket = ++latest.current;
     try {
-      const list = await readNotices(repository);
+      const list = sync ? await readNotices(repository) : await repository.listMine();
       if (ticket !== latest.current) return;
       setNotices(list);
       setStatus('ready');
@@ -68,18 +68,24 @@ export function StudentNoticesProvider(
     };
   }, [repository]);
 
-  const openPanel = useCallback(
-    (trigger: HTMLElement | null): void => {
-      triggerRef.current = trigger;
-      setOpen(true);
-      // R26.4: al consultar los avisos quedan leídos. Si falla, el contador sigue y se reintenta al reabrir.
-      void repository
-        .markAllRead()
-        .then(refresh)
-        .catch(() => undefined);
-    },
-    [repository, refresh],
-  );
+  const readPanel = useCallback(async (): Promise<void> => {
+    try {
+      // Si se abre antes de que termine la carga inicial, también se leen los avisos recién generados.
+      await repository.syncTimeNotices();
+      await repository.markAllRead();
+      await refresh(false);
+    } catch {
+      // El contador conserva lo que falta leer y el próximo intento vuelve a sincronizar.
+      setStatus((previous) => previous === 'ready' ? previous : 'error');
+    }
+  }, [repository, refresh]);
+
+  const openPanel = useCallback((trigger: HTMLElement | null): void => {
+    triggerRef.current = trigger;
+    setOpen(true);
+    // R26.4: al consultar los avisos quedan leídos. Si falla, el contador sigue y se reintenta al reabrir.
+    void readPanel();
+  }, [readPanel]);
 
   const closePanel = useCallback((): void => setOpen(false), []);
 
@@ -99,7 +105,8 @@ export function StudentNoticesProvider(
   return (
     <StudentNoticesContext.Provider value={value}>
       {children}
-      <NoticesPanel open={isOpen} notices={notices} onClose={closePanel} triggerRef={triggerRef} />
+      <NoticesPanel open={isOpen} notices={notices} status={status} onRetry={() => void readPanel()}
+        onClose={closePanel} triggerRef={triggerRef} />
     </StudentNoticesContext.Provider>
   );
 }

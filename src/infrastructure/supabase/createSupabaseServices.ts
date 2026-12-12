@@ -2,6 +2,7 @@ import { getSupabase } from '../../lib/supabase';
 import { AppError, isAppError } from '../../application/errors';
 import { closeDisabledSession, supabaseAuthService } from './SupabaseAuthService';
 import { createSupabaseTaskRepository } from './SupabaseTaskRepository';
+import { createSupabaseNoticeRepository } from './SupabaseNoticeRepository';
 import { createSupabaseUserRepository } from './SupabaseUserRepository';
 
 export function createSupabaseServices() {
@@ -20,6 +21,6 @@ export function createSupabaseServices() {
         throw error;
       }
     }),
-    notices: null,
+    notices: createSupabaseNoticeRepository(client),
   };
 }

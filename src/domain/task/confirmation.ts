@@ -30,6 +30,11 @@ export function shouldAskToConfirmAfterSave(savedTask: Task): boolean {
   return checkConfirmation(savedTask).canConfirm;
 }
 
+/** La confirmación necesita una lista completa ya guardada, incluidas las observaciones. */
+export function taskDetailAction(savedTask: Task, hasDraft: boolean): 'save' | 'confirm' {
+  return !hasDraft && checkConfirmation(savedTask).canConfirm ? 'confirm' : 'save';
+}
+
 export interface StepChange {
   stepId: string;
   checked: boolean;

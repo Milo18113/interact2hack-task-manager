@@ -168,8 +168,8 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 | Peligro | transparente | `--color-vencida` | 2 px `--color-vencida` | Fondo `--color-vencida`, texto tinta |
 | Deshabilitado | transparente | `--color-texto-suave` | 2 px punteado `--color-borde-control` | — |
 
-- Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar avance», «Asignar», «Reintentar»).
-- Puede llevar un ícono de §7.17 a la izquierda del texto, decorativo (`aria-hidden`): «Guardar avance» usa `save`, «Salir» usa `sign-out`, «Crear tarea» usa `plus`.
+- Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar cambios», «Asignar», «Reintentar»).
+- Puede llevar un ícono de §7.17 a la izquierda del texto, decorativo (`aria-hidden`): «Guardar cambios» usa `save`, «Salir» usa `sign-out`, «Crear tarea» usa `plus`.
 - Un solo botón primario por pantalla, y cuenta como el bloque morado de esa pantalla (principio 2).
 - Deshabilitado: usa `aria-disabled="true"`, sigue siendo enfocable y muestra el motivo en texto cerca, asociado con `aria-describedby` («Faltan 3 pasos por marcar», R11.1; H-12).
 
@@ -229,7 +229,7 @@ Pantalla del estudiante al abrir una franja.
 
 - **Encabezado:** insignias, título en `--texto-pantalla`, y debajo lugar, fecha en palabras con la hora («Hoy · 10:00») y responsables.
 - **Cuerpo:** Ítems de checklist y el campo de Observaciones.
-- **Barra de acción fija** (no es la barra de navegación, que en esta pantalla se oculta hasta 1024 px, §7.16; desde 1025 px empieza donde acaba el sidebar): botón a ancho completo con su ayuda arriba. Mientras falten pasos, el primario es «Guardar avance», con el ícono `save` a la izquierda, y la ayuda dice «Con los 5 pasos marcados podrás confirmar la ejecución».
+- **Barra de acción fija** (la navegación se oculta hasta 1024 px, §7.16, y desde 1025 px la barra empieza donde acaba el sidebar): una acción a ancho completo con su ayuda arriba. Mientras falten pasos o haya cambios sin guardar, muestra «Guardar cambios» con `save`. Con todo marcado y guardado muestra «Confirmar ejecución» con `check`. Los textos de ayuda están en la spec 01 §4.3.
 - **Regreso:** enlace «‹ Mis tareas» (estudiante) o «‹ Tablero» (administrador) arriba del encabezado de la tarea, en todos los anchos.
 - **Confirmar (R11, R12):** al guardar con todos los pasos marcados aparece un diálogo (radio 0, borde superior 2 px `--color-accion`, `--sombra-flotante` en escritorio): «¿Confirmar la ejecución? Se marcará como completada para Ana Torres y Luis Mena. Quedará registrada a tu nombre.» Botones: «Confirmar ejecución» (primario) y «Aún no» (secundario). El foco entra al diálogo y `Esc` lo cierra (H-01).
 - **Éxito:** Aviso de tipo «hecho» con quién confirmó y a qué hora («Completaste «Check-in de participantes» · 14:02»; S-05).
@@ -395,7 +395,7 @@ Los íconos salen todos del componente `Icon` (`src/ui/components/Icon/`), con e
 | `list` | Destino «Mis tareas» de la navegación |
 | `person` | Destino «Mi cuenta» de la navegación |
 | `sign-out` | Botón «Salir» |
-| `save` | Botón «Guardar avance» |
+| `save` | Botón «Guardar cambios» |
 
 ## 8. Accesibilidad
 
@@ -497,8 +497,8 @@ Además:
 | D-11 | Las áreas táctiles miden al menos 44 px. | En las herramientas del navegador, botones, Campana, cerrar del panel, pasos y franjas miden 44 px o más de alto. |
 | D-12 | No hay pares de texto con contraste insuficiente. | `impeccable detect` sobre las pantallas no devuelve `low-contrast`. |
 | D-13 | Las franjas son enlaces reales. | Cada Franja es un `<a>` con `href`; con Enter abre el detalle; su nombre accesible es el título de la tarea. |
-| D-14 | El botón deshabilitado explica por qué. | El botón «Confirmar ejecución» con pasos sin marcar tiene `aria-describedby` apuntando al texto «Faltan n pasos por marcar». |
-| D-15 | Confirmar pide confirmación y muestra el resultado. | Al guardar con todos los pasos marcados aparece el diálogo con los nombres de los responsables; al confirmar aparece el Aviso «Completaste… · hh:mm». |
+| D-14 | Con pasos pendientes solo se ofrece guardar. | La barra muestra «Guardar cambios» y la ayuda del checklist o el mensaje de vencimiento. El detalle carece de un botón «Confirmar ejecución» deshabilitado. |
+| D-15 | Confirmar pide confirmación y muestra el resultado. | Al guardar con todos los pasos marcados aparece el diálogo con los responsables. «Aún no» y Esc devuelven el foco a la barra, cuya acción pasa a «Confirmar ejecución». Al confirmar aparece el Aviso «Completaste… · hh:mm». |
 | D-16 | El icono de cada aviso coincide con su borde. | En cada Aviso, el color calculado del icono es igual al `border-left-color`. |
 | D-17 | El contador de la Campana refleja los no leídos. | Con 3 avisos nuevos el contador dice «3» y la Campana se anuncia «Avisos, 3 sin leer»; al abrir el panel el contador desaparece. |
 | D-18 | La Señal de urgencia aparece solo con urgencia y con la frase correcta. | Con datos de prueba: sin vencidas, próximas ni nuevas, «Mis tareas» no muestra la Señal. Con solo 1 próxima a 25 min dice «¡PILAS!» y «1 en 25 min»; con solo 1 vencida, «¡VAMOS!»; con 3 vencidas, «¡SIN PÁNICO!»; con 1 vencida y 2 nuevas, «¡SIGAMOS!» y «1 vencida · 2 nuevas»; con solo 1 nueva, «¡NUEVA!». Al tocarla se abre el Panel de avisos; al cerrarlo, las nuevas ya no cuentan y, si solo había nuevas, la Señal desaparece. Un administrador nunca la ve. |

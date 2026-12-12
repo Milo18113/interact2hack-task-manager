@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { computeStatus, formatTime, relativeDay } from '../../../domain';
 import type { Task } from '../../../domain';
@@ -7,7 +8,6 @@ import { Button } from '../Button/Button';
 import { FlashNotice } from '../FlashNotice/FlashNotice';
 import { ChecklistSection } from './ChecklistSection';
 import { ConfirmDialog } from './ConfirmDialog';
-import { ConfirmRow } from './ConfirmRow';
 import { DetailActionBar } from './DetailActionBar';
 import { FeedbackNotice } from './FeedbackNotice';
 import { NotesSection } from './NotesSection';
@@ -29,12 +29,22 @@ interface TaskDetailViewProps {
 
 /**
  * Detalle de tarea para los dos perfiles (spec 01 §4.3 y §5.2): encabezado, checklist compartido,
- * observaciones y, para el estudiante, la barra inferior con «Guardar avance» y el diálogo de confirmación.
+ * observaciones y, para el estudiante, la barra con la acción de la spec 08 y su diálogo.
  */
 export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActions, disabledAccountIds }: TaskDetailViewProps) {
   const completed = computeStatus(task, now) === 'completed';
   const readOnly = isAdmin || completed || detail.locked;
   const saving = detail.busy !== null;
+  const confirming = detail.primaryAction === 'confirm';
+  const actionTrigger = useRef<HTMLButtonElement | null>(null);
+  const dialogWasOpen = useRef(false);
+
+  useEffect(() => {
+    if (dialogWasOpen.current && !detail.confirmOpen && actionTrigger.current?.isConnected) {
+      actionTrigger.current.focus();
+    }
+    dialogWasOpen.current = detail.confirmOpen;
+  }, [detail.confirmOpen]);
   const back = isAdmin
     ? { to: '/tablero', label: TASK_DETAIL.backToBoard }
     : { to: '/mis-tareas', label: TASK_DETAIL.backToMyTasks };
@@ -53,6 +63,7 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
   if (detail.locked) barHelp = TASK_DETAIL.bar.archived;
   else if (confirmedText !== null) barHelp = confirmedText;
   else if (computeStatus(task, now) === 'overdue') barHelp = TASK_DETAIL.bar.overdue(formatTime(task.dueAt, timeZone));
+  else if (confirming) barHelp = TASK_DETAIL.bar.readyToConfirm;
   else if (detail.progress.checked === detail.progress.total) barHelp = TASK_DETAIL.bar.allMarked;
   else barHelp = TASK_DETAIL.bar.missing(detail.progress.total);
 
@@ -67,22 +78,20 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
       <NotesSection value={detail.notes} onChange={detail.setNotes} readOnly={readOnly} saving={saving} />
       {!isAdmin && !readOnly ? (
         <>
-          <ConfirmRow
-            progress={detail.progress}
-            dirty={detail.dirty}
-            canConfirmNow={detail.canConfirmNow}
-            onConfirm={detail.openConfirm}
-          />
           <DetailActionBar help={barHelp}>
             {/* Con el diálogo abierto el primario pasa a contorno: solo un bloque morado a la vez (D-08). */}
             <Button
               variant={detail.confirmOpen ? 'secondary' : 'primary'}
+              icon={confirming ? 'check' : 'save'}
               fullWidth
-              icon="save"
               disabled={detail.busy !== null}
-              onClick={detail.save}
+              onClick={(event) => {
+                actionTrigger.current = event.currentTarget;
+                if (confirming) detail.openConfirm();
+                else detail.save();
+              }}
             >
-              {TASK_DETAIL.buttons.save}
+              {TASK_DETAIL.buttons[detail.primaryAction]}
             </Button>
           </DetailActionBar>
           <ConfirmDialog

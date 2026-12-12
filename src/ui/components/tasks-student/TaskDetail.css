@@ -90,18 +90,6 @@
   color: var(--color-texto-suave);
 }
 
-.confirm-row {
-  display: grid;
-  justify-items: start;
-  gap: var(--espacio-2);
-}
-
-.confirm-row__reason {
-  margin: 0;
-  font: var(--texto-meta);
-  color: var(--color-texto-suave);
-}
-
 /* Barra inferior FIJA (H-19). No es `sticky` a propósito: base.css pone `overflow-x: hidden` en html y
    body, y eso convierte al body en el contenedor de scroll del sticky, que entonces nunca se pega. */
 .action-bar {

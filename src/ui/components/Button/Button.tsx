@@ -35,7 +35,7 @@ type ButtonProps = StyleProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'd
  *
  * `disabled` NO usa el atributo nativo: pone `aria-disabled="true"`, sigue siendo enfocable y
  * ignora el clic (§7.1, H-12). Así el lector de pantalla lo encuentra y puede leer el motivo,
- * que va cerca en texto y se enlaza con `aria-describedby` («Faltan 3 pasos por marcar», D-14).
+ * que va cerca en texto y se enlaza con `aria-describedby` («La tarea necesita al menos un paso», D-22).
  */
 export function Button({
   variant,

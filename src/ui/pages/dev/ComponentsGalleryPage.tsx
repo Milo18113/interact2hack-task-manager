@@ -52,7 +52,7 @@ export function ComponentsGalleryPage() {
 
       <Section title="Botones">
         <div className="gallery__row">
-          <Button>Guardar avance</Button>
+          <Button>Guardar cambios</Button>
           <Button variant="secondary">Cancelar</Button>
           <Button variant="danger">Dar de baja</Button>
           <Button icon="plus">Crear tarea</Button>

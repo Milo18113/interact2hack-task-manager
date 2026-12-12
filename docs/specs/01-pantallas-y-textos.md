@@ -177,14 +177,15 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 
 **Observaciones (R13):** etiqueta «Observaciones · opcional», ayuda «Las ven todos los responsables de la tarea.», placeholder «Escribe algo que deba saber el resto del staff».
 
-**Barra de acción fija (DESIGN.md §7.6).** No es la barra de navegación: en esta pantalla la de navegación está oculta hasta 1024 px (§2). El botón «Guardar avance» lleva el ícono `save` a la izquierda, decorativo.
+**Barra de acción fija (DESIGN.md §7.6).** La navegación está oculta hasta 1024 px (§2). La barra tiene una acción principal con ícono decorativo.
 
 | Situación | Ayuda | Botón |
 | --- | --- | --- |
-| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar avance» (ícono `save`) |
-| Todos los pasos marcados | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar avance» (ícono `save`) |
+| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
+| Todos los pasos marcados, con cambios sin guardar | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
+| Todos los pasos guardados y sin cambios | «Todos los pasos están marcados.» | Primario «Confirmar ejecución» (ícono `check`) |
 | Completada (solo lectura) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» | Sin botón |
-| Vencida con pasos pendientes (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | Primario «Guardar avance» (ícono `save`) |
+| Vencida (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | La acción corresponde al avance y al borrador, igual que en las filas anteriores. |
 
 **Diálogo de confirmación (R12.2, R11, D-15):**
 
@@ -196,7 +197,7 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 | Botón primario | «Confirmar ejecución» |
 | Botón secundario | «Aún no» |
 
-«Aún no» guarda el avance sin confirmar (ya se guardó al tocar «Guardar avance») y cierra el diálogo. Lista de nombres: «A», «A y B», «A, B y C».
+«Aún no» y Esc cierran el diálogo y conservan el avance guardado. La acción queda como «Confirmar ejecución» mientras todos los pasos sigan guardados y no haya cambios sin guardar. Lista de nombres: «A», «A y B», «A, B y C».
 
 **Resultados:**
 
@@ -208,7 +209,6 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 | Error: pasos incompletos (RPC `pasos_incompletos`) | «Faltan {n} pasos por marcar. Alguien pudo desmarcar uno; revisa la lista.» (con 1: «Falta 1 paso por marcar. Alguien pudo desmarcarlo; revisa la lista.») |
 | Error: ya confirmada (`ya_confirmada`) | «{nombre} ya confirmó esta tarea a las {hh:mm}.» |
 | Error: archivada (`tarea_archivada`) | «Esta tarea se archivó y ya no se puede modificar.» |
-| Botón deshabilitado: motivo (D-14) | «Faltan {n} pasos por marcar» (con 1: «Falta 1 paso por marcar») |
 
 ### 4.4 Señal de urgencia (R27, DESIGN.md §7.8)
 

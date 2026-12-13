@@ -31,7 +31,7 @@ const check = (name: string): void => {
   fireEvent.click(screen.getByRole('checkbox', { name }));
 };
 const save = (): void => {
-  fireEvent.click(screen.getByRole('button', { name: 'Guardar avance' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 };
 
 /** Marca todos los pasos de «Armar el stand» y guarda: abre el diálogo de confirmación. */
@@ -55,21 +55,17 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     expect(screen.getByText('Venció a las 08:30. Todavía puedes completarla.')).toBeTruthy();
   });
 
-  it('con pasos sin marcar, «Confirmar ejecución» está deshabilitado y dice por qué (AC-E3-21, D-14)', async () => {
+  it('con pasos sin marcar solo ofrece guardar (AC-08-01, D-14)', async () => {
     await openTask('t-mentorias');
-    const confirm = screen.getByRole('button', { name: 'Confirmar ejecución' });
-    expect(confirm.getAttribute('aria-disabled')).toBe('true');
-    const reasonId = confirm.getAttribute('aria-describedby') ?? '';
-    expect(document.getElementById(reasonId)?.textContent).toBe('Faltan 2 pasos por marcar');
-    fireEvent.click(confirm);
+    expect(screen.getByRole('button', { name: 'Guardar cambios' }).className).toContain('btn--full');
+    expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
     expect(screen.queryByRole('dialog', { name: '¿Confirmar la ejecución?' })).toBeNull();
   });
 
-  it('con un solo paso por marcar el motivo va en singular', async () => {
+  it('con un solo paso por marcar mantiene la acción de guardar', async () => {
     await openTask('t-mentorias');
     check(STEP_3);
-    const confirm = screen.getByRole('button', { name: 'Confirmar ejecución' });
-    expect(document.getElementById(confirm.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Falta 1 paso por marcar');
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
     expect(screen.getByText('3 de 4 pasos')).toBeTruthy();
   });
 
@@ -132,7 +128,7 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     expect(screen.getByText('Completaste «Preparar la sala de mentorías del Reto 02» · 09:35')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Completada')).toBeTruthy());
     expect(screen.getByText('Confirmó Ana Torres hoy a las 09:35.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Guardar avance' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull();
     for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLInputElement).disabled).toBe(true);
 
     const saved = await harness.services.tasks.getById('t-mentorias');
@@ -156,9 +152,45 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
   it('con el diálogo abierto no hay dos bloques morados: el primario de la barra pasa a contorno (D-08)', async () => {
     await openTask('t-stand');
     await completeStandSteps();
-    const bar = screen.getByRole('button', { name: 'Guardar avance' });
-    expect(bar.className).toContain('btn--secondary');
-    expect(bar.className).not.toContain('btn--primary');
+    const action = document.querySelector('.action-bar button');
+    expect(action?.className).toContain('btn--secondary');
+    expect(action?.className).not.toContain('btn--primary');
+  });
+
+  it('Esc deja confirmar y un cambio de observaciones vuelve a guardar (AC-08-05, AC-08-08)', async () => {
+    await openTask('t-stand');
+    const dialog = await completeStandSteps() as HTMLDialogElement;
+    dialog.close();
+    expect(await screen.findByText('Todos los pasos están marcados.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirmar ejecución' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Observaciones · opcional'), { target: { value: 'Todo listo' } });
+    expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
+    save();
+    expect(await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' })).toBeTruthy();
+  });
+
+  it('al volver con todos los pasos guardados ofrece confirmar y al desmarcar vuelve a guardar (AC-08-07, AC-08-09)', async () => {
+    const { router } = await openTask('t-stand');
+    await completeStandSteps();
+    await router.navigate('/mis-tareas');
+    await router.navigate('/tareas/t-stand');
+    expect(await screen.findByRole('button', { name: 'Confirmar ejecución' })).toBeTruthy();
+    check(STAND_STEPS[0]);
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
+  });
+
+  it('un reintento de confirmación no puede descartar un borrador nuevo', async () => {
+    const { harness } = await openTask('t-stand');
+    const confirm = vi.spyOn(harness.services.tasks, 'confirm').mockRejectedValueOnce(new AppError('red'));
+    const dialog = await completeStandSteps();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar ejecución' }));
+    await screen.findByRole('button', { name: 'Reintentar' });
+    const notes = screen.getByLabelText('Observaciones · opcional');
+    fireEvent.change(notes, { target: { value: 'Un cambio sin guardar' } });
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it('el error de red al guardar conserva los pasos y ofrece «Reintentar» (AC-E3-20)', async () => {
@@ -215,6 +247,7 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     expect(await screen.findByText('Falta 1 paso por marcar. Alguien pudo desmarcarlo; revisa la lista.')).toBeTruthy();
     expect(screen.getByText('3 de 4 pasos')).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: STAND_STEPS[3] }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeTruthy();
   });
 
   it('si otra persona ya confirmó, dice quién y a qué hora (AC-E3-27, R11.3)', async () => {
@@ -249,7 +282,7 @@ describe('Detalle de tarea del administrador: solo lectura (R12.3, R19.4)', () =
     await openTask('t-mentorias', DANIELA);
     expect(screen.getByRole('link', { name: '‹ Tablero' }).getAttribute('href')).toBe('/tablero');
     for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLInputElement).disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Guardar avance' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
     // Las observaciones se leen como texto, no como campo.
     expect(screen.getByText('Sin observaciones.')).toBeTruthy();

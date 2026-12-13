@@ -3,7 +3,8 @@ import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { AppErrorCode } from '../../../application/errors';
 import { confirmTask } from '../../../application/use-cases/confirmTask';
-import { checkConfirmation, computeProgress, diffSteps, formatTime, shouldAskToConfirmAfterSave } from '../../../domain';
+import { computeProgress, diffSteps, formatTime, shouldAskToConfirmAfterSave } from '../../../domain';
+import { taskDetailAction } from '../../../domain/task/confirmation';
 import type { Progress, Task } from '../../../domain';
 import { genericErrorMessage } from '../../copy/common';
 import { TASK_DETAIL } from '../../copy/execution';
@@ -33,10 +34,8 @@ export interface TaskDetail {
   notes: string;
   /** Avance con lo marcado en pantalla («2 de 5 pasos»). */
   progress: Progress;
-  /** Hay pasos marcados u observaciones sin guardar. */
-  dirty: boolean;
-  /** Todo lo guardado ya permite confirmar (R11.1) y no hay nada sin guardar. */
-  canConfirmNow: boolean;
+  /** Acción del detalle editable según el avance guardado y el borrador (spec 08). */
+  primaryAction: 'save' | 'confirm';
   /** Archivada mientras estaba abierta: ya no se puede modificar. */
   locked: boolean;
   feedback: DetailFeedback | null;
@@ -117,7 +116,7 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
   const notesChange = notes !== (task?.notes ?? '') ? notes : null;
   const dirty = changes.length > 0 || notesChange !== null;
   const progress = useMemo<Progress>(() => (edited ? computeProgress(edited) : { checked: 0, total: 0 }), [edited]);
-  const canConfirmNow = task !== null && busy === null && !locked && !dirty && checkConfirmation(task).canConfirm;
+  const primaryAction = task ? taskDetailAction(task, dirty) : 'save';
 
   const toggleStep = useCallback(
     (stepId: string, checked: boolean): void => setOverrides((previous) => ({ ...previous, [stepId]: checked })),
@@ -187,7 +186,7 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
   }, [task, busy, locked, repository, changes, notesChange, adopt, clock, timeZone, explain]);
 
   const confirm = useCallback((): void => {
-    if (task === null || busy !== null || locked) return;
+    if (task === null || busy !== null || locked || dirty) return;
     setBusy('confirming');
     setFeedback(null);
     void (async () => {
@@ -208,7 +207,7 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
         setBusy(null);
       }
     })();
-  }, [task, busy, locked, repository, adopt, clock, timeZone, explain]);
+  }, [task, busy, locked, dirty, repository, adopt, clock, timeZone, explain]);
 
   const retry = useCallback(
     (action: 'save' | 'confirm'): void => (action === 'save' ? save() : confirm()),
@@ -223,10 +222,9 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
     steps,
     notes,
     progress,
-    dirty,
-    canConfirmNow,
+    primaryAction,
     locked,
-    feedback,
+    feedback: dirty && feedback?.retry === 'confirm' ? { ...feedback, retry: undefined } : feedback,
     busy,
     confirmOpen,
     toggleStep,

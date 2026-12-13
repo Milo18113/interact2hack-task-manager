@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { checkConfirmation, diffSteps, shouldAskToConfirmAfterSave } from './confirmation';
+import { checkConfirmation, diffSteps, shouldAskToConfirmAfterSave, taskDetailAction } from './confirmation';
 import { computeProgress } from './progress';
 import { ANA, NOW, makeSteps, makeTask, minutesFrom } from '../__fixtures__/task';
+
+describe('taskDetailAction (spec 08)', () => {
+  it('ofrece confirmar solo si el checklist guardado está completo y no hay borrador', () => {
+    const complete = makeTask({ steps: makeSteps(2, 2) });
+    expect(taskDetailAction(complete, false)).toBe('confirm');
+    expect(taskDetailAction(complete, true)).toBe('save');
+    expect(taskDetailAction(makeTask({ steps: makeSteps(2, 1) }), false)).toBe('save');
+  });
+});
 
 describe('checkConfirmation (R11.1)', () => {
   it('no deja confirmar con pasos sin marcar y dice cuántos faltan (AC-E3-21)', () => {

@@ -20,10 +20,6 @@ export function joinNames(names: readonly string[]): string {
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
-function missingStepsText(missing: number): string {
-  return missing === 1 ? 'Falta 1 paso por marcar' : `Faltan ${missing} pasos por marcar`;
-}
-
 export const TASK_DETAIL = {
   backToMyTasks: '‹ Mis tareas',
   backToBoard: '‹ Tablero',
@@ -34,11 +30,12 @@ export const TASK_DETAIL = {
     placeholder: 'Escribe algo que deba saber el resto del staff',
     empty: 'Sin observaciones.',
   },
-  buttons: { save: 'Guardar avance', confirm: 'Confirmar ejecución', retry: 'Reintentar' },
+  buttons: { save: 'Guardar cambios', confirm: 'Confirmar ejecución', retry: 'Reintentar' },
   /** Ayuda de la barra inferior (spec 01 §4.3). */
   bar: {
     missing: (total: number): string => `Con los ${total} pasos marcados podrás confirmar la ejecución.`,
     allMarked: 'Están todos los pasos. Guarda para confirmar la ejecución.',
+    readyToConfirm: 'Todos los pasos están marcados.',
     overdue: (time: string): string => `Venció a las ${time}. Todavía puedes completarla.`,
     archived: 'Esta tarea se archivó y ya no se puede modificar.',
   },
@@ -48,13 +45,6 @@ export const TASK_DETAIL = {
    */
   confirmedBy: (name: string, day: RelativeDay, time: string, disabledAccount = false): string =>
     `Confirmó ${name}${disabledAccount ? ' (cuenta deshabilitada)' : ''} ${lowerFirst(relativeDayLabel(day))} a las ${time}.`,
-  /** Motivo del botón «Confirmar ejecución» deshabilitado (D-14). */
-  reason: {
-    missing: missingStepsText,
-    // [DECISIÓN DE SPEC] la spec no cubre «todos marcados pero sin guardar»: el botón sigue
-    // deshabilitado y este texto dice por qué.
-    saveFirst: 'Guarda tu avance para confirmar la ejecución.',
-  },
   dialog: {
     title: '¿Confirmar la ejecución?',
     text: (names: readonly string[]): string =>

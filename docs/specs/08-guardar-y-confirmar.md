@@ -1,6 +1,6 @@
 # Spec 08 · Un solo botón: guardar cambios y confirmar
 
-**Épica:** E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Must para la presentación final · **Estado:** Pendiente (no implementado)
+**Épica:** E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Must para la presentación final · **Estado:** En PR · revisión humana pendiente
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 1](../cliente/demo-2-dic.md) (profesor y cliente) y decisión de Milo sobre cómo se comporta el botón
 **Reemplaza:** el comportamiento de botones de la [spec 04](04-ejecucion-de-tareas.md) (AC-E3-21 a AC-E3-24) y el criterio D-14 de DESIGN.md
 **Backlog:** [Cambios del demo, H-CD-1](../backlog/E-cambios-demo-2-dic.md)
@@ -61,23 +61,15 @@ Wireframes en [`08-guardar-y-confirmar/wireframes/`](08-guardar-y-confirmar/wire
 
 ## Tabla de archivos
 
-Archivos que cambiarán (todos existen hoy):
-
 | Archivo | Capa | Cambio |
 | --- | --- | --- |
-| `src/domain/task/confirmation.ts` (+ test) | domain | Función pura que decide el botón principal (`save` o `confirm`) a partir de pasos marcados, cambios sin guardar y si el estudiante respondió «Aún no». |
-| `src/ui/hooks/execution/useTaskDetail.ts` | ui | Guarda el estado «respondió Aún no» y lo limpia al desmarcar o cambiar algo. |
-| `src/ui/components/tasks-student/TaskDetailView.tsx`, `DetailActionBar.tsx` | ui | Un solo botón principal que cambia de texto e ícono. |
+| `src/domain/task/confirmation.ts` (+ test) | domain | Deriva la acción del avance guardado y el borrador. |
+| `src/ui/hooks/execution/useTaskDetail.ts` | ui | Usa la acción derivada y protege los borradores después de un error de confirmación. |
+| `src/ui/components/tasks-student/TaskDetailView.tsx`, `TaskDetail.css` | ui | Una acción en la barra fija, con retorno del foco al cerrar el diálogo. Retira los estilos del control anterior. |
 | `src/ui/components/tasks-student/ConfirmRow.tsx` | ui | Se elimina (era el «Confirmar ejecución» dentro de la página). |
-| `src/ui/components/tasks-student/ConfirmDialog.tsx` | ui | Sin cambios de comportamiento; «Aún no» avisa al hook. |
 | `src/ui/copy/execution.ts` | ui | «Guardar avance» → «Guardar cambios»; ayuda «Todos los pasos están marcados.». |
 | `src/ui/pages/tasks/TaskDetailPage.test.tsx` | tests | AC-08-01 a AC-08-11. |
-
-**Cambios en documentos que hay que hacer al implementar** (no se editan en esta spec):
-- DESIGN.md §7.6: un solo botón principal con dos textos; quitar la mención del botón deshabilitado.
-- DESIGN.md D-14: pasa a «No existe un «Confirmar ejecución» deshabilitado; la ayuda dice cuántos pasos faltan». D-15: agregar «al responder «Aún no», el botón pasa a «Confirmar ejecución»».
-- Spec 01 §4.3: textos «Guardar cambios» y la ayuda nueva.
-- PRD: agregar RP-08.1 a RP-08.4 como sub-reglas de R12 y actualizar S-04.
+| `DESIGN.md`, spec 01 y brand board | docs | Actualizan el comportamiento del botón, el texto y los criterios D-14 y D-15. |
 
 ## Verificación
 
@@ -87,17 +79,36 @@ Archivos que cambiarán (todos existen hoy):
 
 ## Resultados
 
-No implementado. Wireframes y capturas:
+Pasaron `typecheck`, `lint`, `test` (335 tests), `check:design` y `build`. Vite emitió el aviso de tamaño del bundle. [Revisión adversarial](08-guardar-y-confirmar/revision-adversarial.md).
 
-| Pantalla | Ancho | Wireframe | Captura | ¿Coincide? |
-| --- | --- | --- | --- | --- |
-| Detalle con pasos pendientes | 390 | `wireframes/guardar-cambios-390.png` | — (no implementado) | — |
-| Diálogo de confirmación | 390 | `wireframes/confirmar-dialogo-390.png` | — | — |
-| Botón «Confirmar ejecución» tras «Aún no» | 390 | `wireframes/boton-confirmar-390.png` | — | — |
+| Criterio | Resultado automatizado |
+| --- | --- |
+| AC-08-01 | ✅ Una acción de guardado con pasos pendientes. |
+| AC-08-02 | ✅ Guardar un avance parcial no abre el diálogo. |
+| AC-08-03 | ✅ Guardar todos los pasos abre el diálogo con los responsables. |
+| AC-08-04 | ✅ La confirmación completa la tarea y muestra su atribución. |
+| AC-08-05 | ✅ «Aún no» y el evento de cierre conservan el avance y cambian la acción. Esc y retorno del foco verificados en Chromium. |
+| AC-08-06 | ✅ La acción vuelve a abrir el diálogo. |
+| AC-08-07 | ✅ Desmarcar un paso vuelve a mostrar «Guardar cambios». |
+| AC-08-08 | ✅ Editar observaciones vuelve a mostrar «Guardar cambios». |
+| AC-08-09 | ✅ Al volver a una tarea con todo guardado aparece «Confirmar ejecución». |
+| AC-08-10 | ✅ La respuesta `pasos_incompletos` recarga el checklist y muestra el error. |
+| AC-08-11 | ✅ Clase de ancho completo y una sola acción primaria en el DOM. Medido en Chromium a 1280, 390 y 360 px, sin desbordamiento horizontal y con alto táctil de al menos 44 px. |
+
+Wireframes y capturas:
+
+Las capturas de 390 px muestran las transiciones del wireframe con el tema y la navegación reales.
+La ayuda está dentro de la barra según DESIGN.md §7.6. Durante el diálogo, la barra de fondo
+muestra la acción guardada en contorno para que el diálogo tenga la única acción primaria.
+
+| Pantalla | Capturas |
+| --- | --- |
+| Guardar cambios | [1280](08-guardar-y-confirmar/capturas/guardar-cambios-1280.png) · [390](08-guardar-y-confirmar/capturas/guardar-cambios-390.png) · [360](08-guardar-y-confirmar/capturas/guardar-cambios-360.png) |
+| Diálogo de confirmación | [1280](08-guardar-y-confirmar/capturas/confirmar-dialogo-1280.png) · [390](08-guardar-y-confirmar/capturas/confirmar-dialogo-390.png) · [360](08-guardar-y-confirmar/capturas/confirmar-dialogo-360.png) |
+| Confirmar ejecución | [1280](08-guardar-y-confirmar/capturas/boton-confirmar-1280.png) · [390](08-guardar-y-confirmar/capturas/boton-confirmar-390.png) · [360](08-guardar-y-confirmar/capturas/boton-confirmar-360.png) |
 
 ## Pendientes
 
-- **Milo · front:** implementar en una rama `spec/08-guardar-y-confirmar` con su PR y revisión adversarial.
-- **Juanda · back:** nada; la RPC no cambia.
-- **Ambos · docs:** aprobar RP-08.1 a RP-08.4 y llevarlas al PRD; actualizar DESIGN.md y la spec 01 como se indica arriba.
+- **Equipo:** revisar el diff y las capturas antes del merge.
+- **Equipo:** aprobar RP-08.1 a RP-08.4 antes de llevarlas al PRD.
 - `[DECISIÓN DE SPEC]` a revisar: AC-08-08 (editar observaciones devuelve «Guardar cambios») y AC-08-09 (abrir una tarea con todo marcado muestra «Confirmar ejecución» directamente).

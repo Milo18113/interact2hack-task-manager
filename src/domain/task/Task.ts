@@ -29,6 +29,13 @@ export interface Confirmation {
   at: Date;
 }
 
+export interface Reopening {
+  id: string;
+  confirmation: Confirmation;
+  reopenedBy: Assignee;
+  reopenedAt: Date;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -39,5 +46,6 @@ export interface Task {
   steps: Step[];
   assignees: Assignee[];
   confirmation: Confirmation | null;
+  reopenings?: Reopening[];
   archivedAt: Date | null;
 }

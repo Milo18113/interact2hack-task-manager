@@ -1,6 +1,6 @@
 import { AppError } from '../../application/errors';
 import type { Clock, TaskInput, TaskRepository } from '../../application/ports';
-import type { StepChange, Task } from '../../domain';
+import { computeStatus, type StepChange, type Task } from '../../domain';
 import { newId, requireRole, requireUser } from './access';
 import { toTask } from './mappers';
 import { addNotice } from './notices';
@@ -104,15 +104,22 @@ export class MemoryTaskRepository implements TaskRepository {
       const task = state.tasks.find((candidate) => candidate.id === id);
       if (!task || !isVisible(task)) throw new AppError('no_encontrada');
 
-      const completed = task.confirmedAt !== null;
+      const status = computeStatus(toTask(state, task), now);
+      const completed = status === 'completed';
+      const inProgress = status === 'in_progress';
+      if (inProgress && (input.title !== task.title || input.steps.length !== task.steps.length
+        || task.steps.some((step, index) =>
+          step.id !== input.steps[index]?.id || step.text !== input.steps[index]?.text))) {
+        throw new AppError('tarea_en_ejecucion');
+      }
       // Una tarea completada no cambia sus pasos (spec 00 §4, R14.2): ni se validan ni se tocan.
-      const clean = validateInput(state, input, !completed);
+      const clean = validateInput(state, input, !completed && !inProgress);
 
       const previousAssignees = new Set(task.assigneeIds);
       const timeChanged = new Date(task.dueAt).getTime() !== clean.dueAt.getTime();
       const placeChanged = task.place !== clean.place;
 
-      if (!completed) {
+      if (!completed && !inProgress) {
         const existing = new Map(task.steps.map((step) => [step.id, step]));
         // El avance se conserva por id (R14.2); un paso sin id es nuevo y nace sin marcar.
         task.steps = input.steps.map((step, index) => {
@@ -120,7 +127,7 @@ export class MemoryTaskRepository implements TaskRepository {
           return kept ? { ...kept, order: index + 1, text: step.text.trim() } : newStep(index + 1, step.text);
         });
       }
-      task.title = clean.title;
+      if (!inProgress) task.title = clean.title;
       task.dueAt = clean.dueAt.toISOString();
       task.place = clean.place;
       task.assigneeIds = clean.assigneeIds;
@@ -139,6 +146,36 @@ export class MemoryTaskRepository implements TaskRepository {
       for (const studentId of previousAssignees) {
         if (!clean.assigneeIds.includes(studentId)) {
           addNotice(state, now, studentId, id, 'removed', { title: clean.title }); // R25.3
+        }
+      }
+    });
+  }
+
+  async reopen(id: string, confirmedAt: Date): Promise<void> {
+    const now = this.clock.now();
+    this.store.write((state) => {
+      const admin = requireRole(state, 'admin');
+      const task = state.tasks.find((candidate) => candidate.id === id);
+      if (!task || !isVisible(task)) throw new AppError('no_encontrada');
+
+      const confirmation = toTask(state, task).confirmation;
+      if (!confirmation || confirmation.at.getTime() !== confirmedAt.getTime()) {
+        throw new AppError('confirmacion_cambio');
+      }
+
+      task.reopenings ??= [];
+      task.reopenings.unshift({
+        id: newId('reopening'),
+        confirmedBy: confirmation.by,
+        confirmedAt: confirmation.at.toISOString(),
+        reopenedBy: { id: admin.id, name: admin.name },
+        reopenedAt: now.toISOString(),
+      });
+      task.confirmedBy = null;
+      task.confirmedAt = null;
+      for (const studentId of task.assigneeIds) {
+        if (state.users.some((user) => user.id === studentId && user.active)) {
+          addNotice(state, now, studentId, id, 'reopened', { title: task.title });
         }
       }
     });

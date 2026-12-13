@@ -5,10 +5,12 @@ import { isAppError } from '../../../application/errors';
 import type { Task } from '../../../domain';
 import { Button, ButtonLink, Dialog, flashState } from '../../components';
 import { ARCHIVE_TASK, TASK_FORM_FLASH, saveErrorMessage } from '../../copy/taskForm';
+import { ReopenTaskAction } from './ReopenTaskAction';
 import './AdminTaskActions.css';
 
 interface AdminTaskActionsProps {
   task: Task;
+  onReopened: () => void;
 }
 
 /**
@@ -17,7 +19,7 @@ interface AdminTaskActionsProps {
  * SOLO cuando el perfil es administrador y le pasa la tarea ya cargada: la firma `{ task }` es el
  * contrato entre E2 y E3.
  */
-export function AdminTaskActions({ task }: AdminTaskActionsProps) {
+export function AdminTaskActions({ task, onReopened }: AdminTaskActionsProps) {
   const { tasks } = useServices();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
@@ -50,6 +52,9 @@ export function AdminTaskActions({ task }: AdminTaskActionsProps) {
         <ButtonLink variant="secondary" to={`/tareas/${task.id}/editar`}>
           {ARCHIVE_TASK.edit}
         </ButtonLink>
+        {task.confirmation ? (
+          <ReopenTaskAction id={task.id} confirmedAt={task.confirmation.at} onReopened={onReopened} />
+        ) : null}
         <Button variant="danger" icon="archive" onClick={() => setConfirming(true)}>
           {ARCHIVE_TASK.archive}
         </Button>

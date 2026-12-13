@@ -381,3 +381,13 @@ Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en
 | Error: contraseña corta | «La contraseña necesita al menos 8 caracteres.» |
 | Error: servicio de estudiantes inaccesible al guardar | «No pudimos comunicarnos con el servicio de estudiantes. Inténtalo de nuevo.» |
 | Éxito | Vuelve a `/estudiantes` con Aviso «hecho»: «Creaste a {nombre}.» · «Guardaste los cambios de {nombre}.» |
+
+## Textos de la spec 11 · Detalle de tarea, formulario y avisos
+
+- Título y pasos bloqueados en ejecución: «No se puede cambiar mientras está en ejecución.»
+- Error por inicio de ejecución durante la edición: «La tarea está en ejecución. Vuelve al detalle y abre el formulario de nuevo.»
+- Acción: «Reabrir». Diálogo: «¿Reabrir la tarea?». Acción alternativa: «Cancelar».
+- Texto del diálogo: «La tarea volverá a estar pendiente de confirmar. Se conserva quién la había confirmado.»
+- Error al reabrir: «No pudimos reabrir la tarea.» Si cambió la confirmación: «La confirmación cambió. Vuelve a cargar la tarea.»
+- Historial: «Historial de reaperturas». Entrada: «Confirmó {nombre} · {fecha} {hh:mm} · Reabierta por {nombre} · {fecha} {hh:mm}».
+- Aviso: «Tarea reabierta». Texto: «Se reabrió «{titulo}»».

@@ -156,6 +156,7 @@ Al menos un paso por tarea (R6.2): lo garantiza la RPC `guardar_tarea` (§4), qu
 | `completada_por_otro` | Trigger al pasar de sin confirmar a confirmada, para los demás responsables | R25.1 | No |
 | `cambio_hora_lugar` | RPC `guardar_tarea`, para quienes siguen asignados; `datos.campos` indica `hora`, `lugar` o `ambos` | R25.2 | No |
 | `retirado` | RPC `guardar_tarea`, para responsables que el administrador retiró de la tarea | R25.3 | No |
+| `reabierta` | RPC `reabrir_tarea` para los responsables activos | R14.5 | No |
 | `archivada` | Trigger al poner `archivada_en` | R25.4 | No |
 
 El Panel de avisos (DESIGN.md §7.10) lista todos los tipos; el contador de la Campana cuenta los no leídos de todos los tipos.
@@ -188,6 +189,7 @@ Todas validan `auth.uid()`, que el perfil esté `activo` y el perfil que corresp
 | `guardar_tarea(id?, titulo, vence_en, lugar, pasos jsonb, responsables uuid[])` | Admin | Crea o edita la tarea, sus pasos y sus responsables en una transacción. Rechaza sin pasos. Responsables solo estudiantes activos. Si la tarea está Completada, no permite cambiar los pasos (sí título, fecha, lugar y responsables). | R6.2, R6.3, R6.5, R7.1–R7.3, R14.1–R14.3 |
 | `archivar_tarea(id)` | Admin | `archivada_en = now()`. Irreversible. | R17.1–R17.3 |
 | `guardar_avance(tarea_id, cambios jsonb, observaciones text)` | Responsable | Aplica **solo los pasos que el usuario cambió** (`[{paso_id, marcado}]`) y las observaciones. Rechaza si la tarea está archivada o completada. | R10, R12.1, R12.3, R13.1 |
+| `reabrir_tarea(tarea_id, confirmada_ms)` | Admin | Bloquea la fila y verifica la confirmación vigente. Guarda ambas autorías y fechas en `reaperturas_tarea` (lectura exclusiva del administrador por RLS), limpia la confirmación y crea avisos, en una transacción. | R14.5 |
 | `confirmar_tarea(tarea_id)` | Responsable | Rechaza si algún paso no está marcado, si ya está confirmada o si está archivada. Escribe `confirmada_por`, `confirmada_en` e inserta `completada_por_otro` para los demás responsables. | R11.1–R11.4, R15.2 |
 | `sincronizar_avisos()` | Estudiante (y `pg_cron`) | §3.3 | R23.2, R23.3 |
 | `marcar_avisos_leidos()` | Estudiante | `leido_en = now()` en sus avisos no leídos. | R26.4 |

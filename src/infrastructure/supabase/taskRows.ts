@@ -9,6 +9,15 @@ export interface TaskRow {
   confirmada_por: string | null;
   confirmada_en: string | null;
   archivada_en: string | null;
+  reaperturas_tarea?: {
+    id: string;
+    confirmada_por: string;
+    confirmante_nombre: string;
+    confirmada_en: string;
+    reabierta_por: string;
+    reapertor_nombre: string;
+    reabierta_en: string;
+  }[];
   pasos: {
     id: string;
     orden: number;
@@ -43,6 +52,15 @@ export function toTask(row: TaskRow, confirmer?: ConfirmerRow): Task {
     confirmation: confirmer && row.confirmada_en
       ? { by: { id: confirmer.confirmada_por, name: confirmer.nombre }, at: new Date(row.confirmada_en) }
       : null,
+    reopenings: row.reaperturas_tarea?.map((entry) => ({
+      id: entry.id,
+      confirmation: {
+        by: { id: entry.confirmada_por, name: entry.confirmante_nombre },
+        at: new Date(entry.confirmada_en),
+      },
+      reopenedBy: { id: entry.reabierta_por, name: entry.reapertor_nombre },
+      reopenedAt: new Date(entry.reabierta_en),
+    })).sort((a, b) => b.reopenedAt.getTime() - a.reopenedAt.getTime()),
     assignees: row.responsables.map(({ estudiante }) => ({ id: estudiante.id, name: estudiante.nombre }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
     steps: row.pasos.map((step) => ({

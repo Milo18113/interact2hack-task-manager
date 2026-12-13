@@ -14,6 +14,8 @@ import { NotesSection } from './NotesSection';
 import { TaskDetailHeader } from './TaskDetailHeader';
 import './TaskDetail.css';
 
+import { ReopeningHistory } from './ReopeningHistory';
+
 interface TaskDetailViewProps {
   detail: TaskDetail;
   task: Task;
@@ -62,6 +64,7 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
       <TaskDetailHeader task={task} now={now} timeZone={timeZone} back={back} />
       {adminActions ? <div className="task-detail__admin-actions">{adminActions}</div> : null}
       {detail.feedback ? <FeedbackNotice feedback={detail.feedback} onRetry={detail.retry} /> : null}
+      {isAdmin && task.reopenings?.length ? <ReopeningHistory entries={task.reopenings} timeZone={timeZone} /> : null}
       {isAdmin && confirmedText !== null ? <p className="detail-confirmation">{confirmedText}</p> : null}
       <ChecklistSection steps={detail.steps} progress={detail.progress} readOnly={readOnly || saving} onToggle={detail.toggleStep} />
       <NotesSection value={detail.notes} onChange={detail.setNotes} readOnly={readOnly} saving={saving} />

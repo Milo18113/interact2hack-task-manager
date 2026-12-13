@@ -36,7 +36,8 @@ export function createSupabaseTaskRepository(
   async function getById(id: string): Promise<Task | null> {
     await requireActiveProfile();
     if (!uuid.test(id)) return null;
-    const { data, error, status } = await client.from('tareas').select(taskColumns)
+    const { data, error, status } = await client.from('tareas')
+      .select(`${taskColumns},reaperturas_tarea(id,confirmada_por,confirmante_nombre,confirmada_en,reabierta_por,reapertor_nombre,reabierta_en)`)
       .eq('id', id).maybeSingle().overrideTypes<TaskRow | null, { merge: false }>();
     if (error) throw postgrestError(error, status);
     if (!data) return null;
@@ -111,6 +112,13 @@ export function createSupabaseTaskRepository(
         pasos: original.steps.map((step) => ({ id: step.id, texto: step.text })),
         responsables: original.assignees.map((assignee) => assignee.id).sort(),
       } });
+    },
+    async reopen(id, confirmedAt) {
+      const { error, status } = await client.rpc('reabrir_tarea', {
+        tarea_id: id,
+        confirmada_ms: confirmedAt.getTime(),
+      });
+      if (error) throw postgrestError(error, status);
     },
     async archive(id) {
       const { error, status } = await client.rpc('archivar_tarea', { id });

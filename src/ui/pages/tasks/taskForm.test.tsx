@@ -46,7 +46,7 @@ function DetailStub() {
     <div>
       <FlashNotice />
       <p>pantalla detalle</p>
-      {task ? <AdminTaskActions task={task} /> : null}
+      {task ? <AdminTaskActions task={task} onReopened={() => {}} /> : null}
     </div>
   );
 }
@@ -287,8 +287,8 @@ describe('Editar y reagendar (AC-E2-12, 13, 15)', () => {
   });
 
   it('cambiar solo el título no avisa a los responsables, ni mueve la hora (AC-E2-12)', async () => {
-    const { services, router } = await setup('/');
-    const checkIn = await boardTask(services, 'Check-in de participantes');
+    const { services, router } = await setup('/tablero');
+    const checkIn = await boardTask(services, 'Preparar el desayuno del sábado');
     await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
     const noticesBefore = (await services.notices.listMine()).length;
     await services.auth.signIn(ADMIN, DEMO_PASSWORD);
@@ -297,11 +297,11 @@ describe('Editar y reagendar (AC-E2-12, 13, 15)', () => {
     await screen.findByLabelText('Título');
     // Cambiar solo el título no anuncia nada a los responsables.
     expect(screen.queryByText('Sus responsables verán que cambió la hora o el lugar.')).toBeNull();
-    fill('Título', 'Check-in de participantes (día 1)');
+    fill('Título', 'Preparar el desayuno del sábado (día 1)');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tareas/${checkIn.id}`));
 
-    const saved = await boardTask(services, 'Check-in de participantes (día 1)');
+    const saved = await boardTask(services, 'Preparar el desayuno del sábado (día 1)');
     expect(saved.dueAt.getTime()).toBe(checkIn.dueAt.getTime());
     await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
     expect((await services.notices.listMine()).length).toBe(noticesBefore);
@@ -377,5 +377,38 @@ describe('Archivar (AC-E2-16)', () => {
     await router.navigate(`/tareas/${checkIn.id}`);
     fireEvent.click(await screen.findByRole('link', { name: 'Editar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/tareas/${checkIn.id}/editar`));
+  });
+});
+
+describe('Spec 11', () => {
+  it('bloquea título y pasos y permite reasignar (AC-11-01/10)', async () => {
+    const { services, router } = await setup('/tareas/t-audio/editar');
+    const title = await screen.findByLabelText<HTMLInputElement>('Título');
+    expect(title.readOnly).toBe(true);
+    expect(screen.getByLabelText<HTMLInputElement>('Describe el paso 1').readOnly).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Agregar paso' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ana Torres/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tareas/t-audio'));
+    expect((await services.tasks.getById('t-audio'))?.assignees.map(({ name }) => name)).toContain('Ana Torres');
+  });
+
+  it('solo ofrece Reabrir para tareas completadas y conserva el diálogo si falla el guardado (AC-11-05/09)', async () => {
+    const { router, services } = await setup('/tareas/t-audio');
+    await screen.findByRole('button', { name: 'Archivar' });
+    expect(screen.queryByRole('button', { name: 'Reabrir' })).toBeNull();
+    await router.navigate('/tareas/t-kits');
+    const reopen = vi.spyOn(services.tasks, 'reopen')
+      .mockImplementationOnce(async () => { throw new AppError('red'); });
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    const dialog = await screen.findByRole('dialog', { name: '¿Reabrir la tarea?' });
+    const accept = within(dialog).getByRole('button', { name: 'Reabrir' });
+    fireEvent.click(accept);
+    expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(false);
+    expect((await within(dialog).findByRole('alert')).textContent).toBe('No pudimos reabrir la tarea.');
+    fireEvent.click(accept);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect((await services.tasks.getById('t-kits'))?.confirmation).toBeNull();
+    expect(reopen).toHaveBeenCalledTimes(2);
   });
 });

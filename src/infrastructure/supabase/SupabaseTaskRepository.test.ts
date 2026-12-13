@@ -111,6 +111,39 @@ describe('SupabaseTaskRepository', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('reabre la confirmación que vio el administrador y traduce un conflicto', async () => {
+    const { repository, fetcher } = setup([
+      new Response(null, { status: 204 }),
+      Response.json({ code: 'P0001', message: 'confirmacion_cambio' }, { status: 400 }),
+    ]);
+    const confirmedAt = new Date(timestamp);
+    await repository.reopen(taskId, confirmedAt);
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rpc/reabrir_tarea');
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+      tarea_id: taskId, confirmada_ms: confirmedAt.getTime(),
+    });
+    await expect(repository.reopen(taskId, confirmedAt)).rejects.toMatchObject({ code: 'confirmacion_cambio' });
+  });
+
+  it('devuelve el historial de reaperturas en el detalle', async () => {
+    const { repository } = setup([Response.json([{
+      ...row,
+      reaperturas_tarea: [{
+        id: 'historial-1',
+        confirmada_por: confirmerId, confirmante_nombre: 'Luis Mena', confirmada_en: timestamp,
+        reabierta_por: taskId, reapertor_nombre: 'Daniela Cruz', reabierta_en: '2026-12-01T14:01:00Z',
+      }],
+    }])]);
+    const task = await repository.getById(taskId);
+    expect(task?.confirmation).toBeNull();
+    expect(task?.reopenings).toEqual([{
+      id: 'historial-1',
+      confirmation: { by: { id: confirmerId, name: 'Luis Mena' }, at: new Date(timestamp) },
+      reopenedBy: { id: taskId, name: 'Daniela Cruz' },
+      reopenedAt: new Date('2026-12-01T14:01:00Z'),
+    }]);
+  });
+
   it('devuelve la confirmación sin una relectura posterior', async () => {
     const { repository, fetcher } = setup([Response.json({
       tarea: { ...row, confirmada_por: confirmerId, confirmada_en: timestamp },

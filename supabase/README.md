@@ -69,3 +69,7 @@ La app usa `guardar_tarea_admin` para añadir el ID de solicitud en altas y los 
 Las RPC `guardar_avance_staff` y `confirmar_tarea_staff` devuelven la tarea actualizada.
 En `guardar_avance_staff`, `observaciones: null` conserva el valor actual y `""` lo borra.
 El tablero deriva sus estados y totales en el dominio, a partir de las tareas visibles.
+
+## Edición en ejecución y reapertura
+
+Aplica `010_reabrir_y_bloqueo.sql` después de `007_avisos.sql`. La migración mantiene los avisos de asignación, retiro y cambio de horario o lugar. `reabrir_tarea` recibe el ID de tarea y el instante de la confirmación vista por el administrador en milisegundos Unix.

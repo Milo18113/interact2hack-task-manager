@@ -42,6 +42,14 @@ export function toTask(state: DemoState, task: StoredTask): Task {
     assignees: task.assigneeIds.map((id) => toAssignee(state, id)),
     // El nombre de quien confirmó se resuelve contra TODOS los usuarios, también los dados de
     // baja: R24.4 pide conservar el registro de confirmación.
+    reopenings: state.users.some((user) => user.id === state.sessionUserId && user.role === 'admin')
+      ? task.reopenings?.map((entry) => ({
+          id: entry.id,
+          confirmation: { by: entry.confirmedBy, at: new Date(entry.confirmedAt) },
+          reopenedBy: entry.reopenedBy,
+          reopenedAt: new Date(entry.reopenedAt),
+        }))
+      : undefined,
     confirmation:
       task.confirmedBy !== null && task.confirmedAt !== null
         ? { by: toAssignee(state, task.confirmedBy), at: new Date(task.confirmedAt) }

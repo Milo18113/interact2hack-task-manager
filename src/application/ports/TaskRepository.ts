@@ -33,6 +33,7 @@ export interface TaskRepository {
   /** Edita o reagenda (R14); en una Completada no cambia los pasos. */
   update(id: string, input: TaskInput, original?: Task): Promise<void>;
   /** Archiva la tarea; es irreversible (R17.1). */
+  reopen(id: string, confirmedAt: Date): Promise<void>;
   archive(id: string): Promise<void>;
   /** Guarda solo los cambios (R10, R12.1). null conserva las observaciones; '' las borra. */
   saveProgress(id: string, changes: StepChange[], notes: string | null): Promise<Task>;

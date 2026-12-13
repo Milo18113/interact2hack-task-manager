@@ -6,7 +6,7 @@ import type { Clock, TaskInput } from '../../../application/ports';
 import type { Task, UserProfile } from '../../../domain';
 import { computeStatus } from '../../../domain';
 import { COMMON } from '../../copy/common';
-import { TASK_FORM, saveErrorMessage } from '../../copy/taskForm';
+import { IN_PROGRESS_LOCK, TASK_FORM, saveErrorMessage } from '../../copy/taskForm';
 import { Button, ButtonLink } from '../Button/Button';
 import { Field } from '../Field/Field';
 import { Notice } from '../Notice/Notice';
@@ -66,7 +66,8 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   const now = clock.now();
   const originalStatus = original === null ? null : computeStatus(original, now);
   // Una tarea completada no cambia sus pasos, solo se reagenda (R14.2).
-  const stepsLocked = original !== null && original.confirmation !== null;
+  const inProgress = originalStatus === 'in_progress';
+  const stepsLocked = inProgress || originalStatus === 'completed';
 
   const errors: TaskFormErrors = submitted
     ? validateTaskForm(values, timeZone, stepsLocked)
@@ -92,7 +93,10 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
     setSaving(true);
     setSaveErrorCode(null);
     try {
-      await onSubmit(toTaskInput(values, timeZone, original));
+      const input = toTaskInput(values, timeZone, original);
+      if (original && inProgress) input.title = original.title;
+      if (original && stepsLocked) input.steps = original.steps.map(({ id, text }) => ({ id, text }));
+      await onSubmit(input);
     } catch (error) {
       const code = isAppError(error) ? error.code : 'desconocido';
       // La base también rechaza una tarea sin pasos (AC-E2-04): se muestra como el error de la lista.
@@ -133,7 +137,9 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
           <Field
             label={TASK_FORM.title.label}
             placeholder={TASK_FORM.title.placeholder}
-            value={values.title}
+            value={inProgress && original ? original.title : values.title}
+            readOnly={inProgress}
+            help={inProgress ? IN_PROGRESS_LOCK : undefined}
             error={errors.title}
             autoComplete="off"
             onChange={(event) => patch({ title: event.target.value })}
@@ -175,6 +181,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
             stepErrors={errors.stepTexts}
             error={errors.steps}
             locked={stepsLocked}
+            lockedHelp={inProgress ? IN_PROGRESS_LOCK : undefined}
           />
         </div>
       </div>
@@ -191,7 +198,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
           icon="alert"
           role="alert"
           title={TASK_FORM.saveError.title}
-          action={saveErrorCode !== 'tarea_editada' ? (
+          action={saveErrorCode !== 'tarea_editada' && saveErrorCode !== 'tarea_en_ejecucion' ? (
             <Button variant="secondary" onClick={() => void save()} disabled={saving}>
               {COMMON.retry}
             </Button>

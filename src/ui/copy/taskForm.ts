@@ -10,6 +10,8 @@ import { TASK_DETAIL } from './execution';
  * Los que la spec no define van marcados `[DECISIÓN]`: hay que pasarlos a la spec 01.
  */
 
+export const IN_PROGRESS_LOCK = 'No se puede cambiar mientras está en ejecución.';
+
 export const TASK_FORM = {
   titleCreate: 'Crear tarea',
   titleEdit: 'Editar tarea',
@@ -88,6 +90,7 @@ export const ARCHIVE_TASK = {
 export function saveErrorMessage(code: AppErrorCode): string {
   if (code === 'sin_pasos') return TASK_FORM.errors.noSteps;
   if (code === 'tarea_archivada') return TASK_DETAIL.errors.archived;
+  if (code === 'tarea_en_ejecucion') return 'La tarea está en ejecución. Vuelve al detalle y abre el formulario de nuevo.';
   if (code === 'tarea_editada') return TASK_FORM.errors.stale;
   if (code === 'ya_confirmada') return STEPS_EDITOR.locked;
   return genericErrorMessage(code);

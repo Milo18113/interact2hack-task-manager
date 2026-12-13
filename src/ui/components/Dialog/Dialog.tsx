@@ -6,6 +6,7 @@ interface DialogProps {
   open: boolean;
   /** Se llama al pulsar Esc; los botones de `actions` cierran por su cuenta cambiando `open`. */
   onClose: () => void;
+  preventEscape?: boolean;
   title: string;
   /** Texto del diálogo; se enlaza como descripción accesible. */
   children?: ReactNode;
@@ -18,7 +19,7 @@ interface DialogProps {
  * el foco, inhabilita el resto de la página, cierra con Esc y devuelve el foco al control que
  * lo abrió. Es más fiable que reimplementarlo con un focus trap propio (H-01).
  */
-export function Dialog({ open, onClose, title, children, actions }: DialogProps) {
+export function Dialog({ open, onClose, preventEscape = false, title, children, actions }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const openRef = useRef(open);
   const titleId = useId();
@@ -40,6 +41,9 @@ export function Dialog({ open, onClose, title, children, actions }: DialogProps)
       aria-describedby={children ? textId : undefined}
       // Esc cierra el diálogo nativo y dispara `close`; avisamos al dueño solo si aún lo cree abierto
       // (si lo cerró él mismo con un botón, `open` ya es false y no hay nada que avisar).
+      onCancel={(event) => {
+        if (preventEscape) event.preventDefault();
+      }}
       onClose={() => {
         if (openRef.current) onClose();
       }}

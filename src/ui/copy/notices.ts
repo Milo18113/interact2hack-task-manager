@@ -34,6 +34,8 @@ export function noticeTimeLabel(createdAt: Date, now: Date, timeZone: string): s
 /** Título del aviso por tipo (spec 01 §4.6). */
 export function noticeTitle(notice: Notice): string {
   switch (notice.type) {
+    case 'reopened':
+      return 'Tarea reabierta';
     case 'assigned':
       return 'Nueva tarea para ti';
     case 'due_soon':
@@ -87,6 +89,8 @@ export function noticeText(notice: Notice, now: Date, timeZone: string): string 
       return `${data.actorName ?? 'Otra persona'} completó ${title} · ${formatTime(notice.createdAt, timeZone)}`;
     case 'removed':
       return `Te retiraron de ${title}`;
+    case 'reopened':
+      return `Se reabrió ${title}`;
     case 'archived':
       return `Se archivó ${title}. Ya no aparece en tu lista.`;
     case 'time_or_place_changed': {

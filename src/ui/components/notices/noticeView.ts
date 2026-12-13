@@ -12,6 +12,7 @@ export interface NoticeLook {
 
 export function noticeLook(notice: Notice): NoticeLook {
   switch (notice.type) {
+    case 'reopened':
     case 'assigned':
       return { tone: 'lime', icon: 'play', role: 'status' };
     case 'due_soon':

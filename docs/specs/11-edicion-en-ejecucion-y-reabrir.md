@@ -1,44 +1,33 @@
 # Spec 11 · Edición de tareas en ejecución y reabrir completadas
 
-**Épica:** E2 (cambios pedidos en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** Pendiente (no implementado) · **Bloqueada por preguntas al cliente** y necesita back
+**Épica:** E2 (cambios pedidos en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase por verificar
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambios 4 y 5](../cliente/demo-2-dic.md) (notas de Juanda; el profesor pidió confirmar el cambio 4)
 **Backlog:** [Cambios del demo, H-CD-7 y H-CD-8](../backlog/E-cambios-demo-2-dic.md)
 
-**Alcance.** Dos cambios en lo que el administrador puede hacer con una tarea:
-- **(a) No editar una tarea En ejecución.** Una vez que un responsable guardó al menos un paso, el administrador ya no puede cambiar la tarea. **A confirmar con el cliente**, porque choca con dos cosas que hoy existen: R25.2 avisa a los responsables cuando un administrador cambia la hora o el lugar de una tarea a su cargo (incluidas las En ejecución, AC-E2-12), y R14 permite reagendar.
-- **(b) Reabrir una tarea Completada.** El administrador puede deshacer la confirmación para que los responsables la vuelvan a trabajar. Choca con R14.3 y con el supuesto S-08 («la tarea no se reabre»), que el equipo decidió en el Avance 2 porque el cliente no había dicho nada.
+**Alcance.** En una tarea En ejecución, el administrador puede cambiar el vencimiento, el lugar y los responsables. El título y los pasos quedan bloqueados. Una tarea Completada se puede reabrir, lo que conserva el avance y guarda la confirmación anterior con la autoría y la fecha de reapertura.
+
 **Fuera:** historial completo de cambios de la tarea (E6, Could).
 
 ## Historias
 
-- **H-CD-7.** Como administrador, quiero que una tarea en ejecución no se pueda cambiar, para no mover el trabajo que el staff ya empezó.
-- **H-CD-8.** Como administrador, quiero reabrir una tarea que se confirmó por error o que hay que repetir, para que el staff la vuelva a hacer sin crear una tarea nueva.
+- **H-CD-7.** Como administrador, quiero conservar el título y el checklist cuando el staff ya empezó, y poder ajustar el vencimiento, el lugar y los responsables.
+- **H-CD-8.** Como administrador, quiero reabrir una tarea que se confirmó por error o que hay que repetir, para que el staff vuelva a confirmarla sin crear una tarea nueva.
 
 ## Reglas del PRD que cubre
 
-[PRD §6](../prd/PRD.md#6-reglas-de-negocio): R6.5, R9, R11.3, R11.4, R14.1–R14.4, R25.2. Supuestos: S-05, S-08.
+[PRD §6](../prd/PRD.md#6-reglas-de-negocio): R6.5, R9, R11.3, R11.4, R14.1–R14.6, R23.1, R25.2 y R25.3. Supuestos: S-05, S-08.
 
-### El choque de (a) con el PRD v1.2
+Reagendar conserva la confirmación vigente (R14.3). Reabrir crea una entrada de historial y limpia la confirmación vigente (R14.5).
 
-- **R25.2** existe justamente para que un estudiante se entere si cambian la hora o el lugar de una tarea a su cargo, en cualquier estado no completado. Si el administrador no puede editar una En ejecución, ese aviso solo aplica a Pendientes y Vencidas.
-- **R14.1** permite reagendar Completadas y Vencidas. No dice nada de En ejecución, pero hoy el formulario permite cambiar la fecha de cualquier tarea no archivada.
-- **Propuesta del equipo:** bloquear lo que afecta el trabajo hecho (título, pasos y responsables) y permitir hora y lugar, que son los que pueden cambiar por fuerza mayor durante el evento. Si el cliente quiere el bloqueo total, se quita también hora y lugar.
+**Reglas confirmadas** (R14.5 y R14.6):
 
-### El choque de (b) con el PRD v1.2
-
-- **S-08 y R14.3:** «una tarea completada que se reagenda sigue Completada» y «la tarea no se reabre». Reabrir es una acción distinta de reagendar, así que R14 puede quedarse; S-08 hay que reescribirlo.
-- **R11.4 y S-05:** se registra quién confirmó y cuándo. Al reabrir, ¿se pierde ese dato? La propuesta es conservar la confirmación anterior como historial y registrar quién reabrió y cuándo.
-- **Won't del PRD:** «Aprobación del administrador para cerrar una tarea» sigue fuera: reabrir no es aprobar, es deshacer.
-
-**Sub-reglas propuestas** (propuesta, no está en el PRD v1.2):
-
-| Id | Regla propuesta |
+| Id | Regla |
 | --- | --- |
-| RP-11.1 | Un administrador no puede cambiar el título, los pasos ni los responsables de una tarea **En ejecución**. `[a confirmar con el cliente]` |
-| RP-11.2 | Un administrador sí puede cambiar la fecha y hora y el lugar de una tarea En ejecución; sus responsables reciben el aviso de R25.2. `[a confirmar con el cliente: alternativa, bloqueo total]` |
+| RP-11.1 | Un administrador no puede cambiar el título ni los pasos de una tarea **En ejecución**. |
+| RP-11.2 | Un administrador sí puede cambiar la fecha y hora, el lugar y los responsables de una tarea En ejecución. Se conserva el avance guardado y se emiten los avisos correspondientes. |
 | RP-11.3 | Un administrador puede **reabrir** una tarea Completada. |
 | RP-11.4 | Al reabrir, se borra la confirmación vigente pero se conserva en el historial quién la había confirmado y cuándo; se registra quién la reabrió y cuándo. |
-| RP-11.5 | Al reabrir, los pasos se conservan marcados y el estado se recalcula por R9 (En ejecución, o Vencida si ya pasó su hora). `[a confirmar con el cliente: alternativa, desmarcar todos]` |
+| RP-11.5 | Al reabrir, los pasos se conservan marcados y el estado se recalcula por R9 (Vencida si ya pasó su hora; No asignada si está a tiempo y no tiene responsables; En ejecución en los demás casos). |
 | RP-11.6 | Los responsables reciben un aviso «Se reabrió «{titulo}»». |
 
 ## Pantallas
@@ -47,15 +36,15 @@ Wireframes en [`11-edicion-en-ejecucion-y-reabrir/wireframes/`](11-edicion-en-ej
 
 | Pantalla | Ruta | Qué cambia |
 | --- | --- | --- |
-| Detalle de tarea En ejecución (admin) | `/tareas/:id` | «Editar» cambia: abre el formulario con título, pasos y responsables bloqueados y su motivo, o (bloqueo total) se reemplaza por el texto «No se puede editar mientras está en ejecución». |
+| Detalle de tarea En ejecución (admin) | `/tareas/:id` | «Editar» cambia: abre el formulario con título y pasos bloqueados con su motivo, y el Selector de responsables habilitado. |
 | Detalle de tarea Completada (admin) | `/tareas/:id` | Botón secundario «Reabrir» junto a «Editar» y «Archivar». |
-| Diálogo «¿Reabrir la tarea?» | sobre `/tareas/:id` | «Volverá a aparecer como pendiente de confirmar para {responsables}. Se conserva quién la había confirmado.» con «Reabrir» y «Cancelar». |
+| Diálogo «¿Reabrir la tarea?» | sobre `/tareas/:id` | «La tarea volverá a estar pendiente de confirmar. Se conserva quién la había confirmado.» con «Reabrir» y «Cancelar». |
 
 ## Criterios DADO / CUANDO / ENTONCES
 
 | Id | DADO | CUANDO | ENTONCES | Reglas |
 | --- | --- | --- | --- | --- |
-| AC-11-01 | una tarea En ejecución con 2 de 5 pasos | el administrador abre «Editar» | el título, el Editor de pasos y el Selector de responsables están bloqueados con «No se puede cambiar mientras está en ejecución.»; la fecha y hora y el lugar sí se pueden cambiar. | RP-11.1, RP-11.2 |
+| AC-11-01 | una tarea En ejecución con 2 de 5 pasos | el administrador abre «Editar» | el título y el Editor de pasos están bloqueados con «No se puede cambiar mientras está en ejecución.»; la fecha y hora, el lugar y los responsables sí se pueden cambiar. | RP-11.1, RP-11.2 |
 | AC-11-02 | la misma tarea | el administrador cambia el lugar y guarda | cada responsable recibe «Cambió el lugar». | RP-11.2, R25.2 |
 | AC-11-03 | una llamada directa a `guardar_tarea` que cambia los pasos de una tarea En ejecución | se ejecuta | la base responde `tarea_en_ejecucion` y no cambia nada. | RP-11.1 |
 | AC-11-04 | una tarea Pendiente (sin pasos guardados) | el administrador la edita | puede cambiar todo, como hoy. | R6.5 |
@@ -64,40 +53,55 @@ Wireframes en [`11-edicion-en-ejecucion-y-reabrir/wireframes/`](11-edicion-en-ej
 | AC-11-07 | una tarea reabierta | sus responsables abren la app | reciben «Se reabrió «{titulo}»» y la tarea vuelve a su lista fuera de Completadas. | RP-11.6 |
 | AC-11-08 | un estudiante | llama a la RPC de reabrir | la base responde `no_autorizado`. | RP-11.3, R6.5 |
 | AC-11-09 | una tarea que no está Completada | se busca «Reabrir» | no aparece. | RP-11.3 |
+| AC-11-10 | una tarea En ejecución con pasos guardados | el administrador cambia los responsables | el avance se conserva, los estudiantes agregados reciben el aviso de asignación y los retirados pierden acceso y reciben el aviso de retiro. | RP-11.2, R23.1, R25.3 |
 
 ## Tabla de archivos
 
 | Archivo | Capa | Cambio |
 | --- | --- | --- |
-| `supabase/migrations/009_reabrir_y_bloqueo.sql` (nuevo) | base (Juanda) | `guardar_tarea` rechaza cambios de título, pasos y responsables en En ejecución; RPC `reabrir_tarea`; tabla o columnas de historial de confirmaciones (`reabierta_por`, `reabierta_en`). |
-| `src/domain/task/status.ts`, `Task.ts` | domain | Qué campos se pueden editar según el estado; historial de confirmación. |
-| `src/application/ports/TaskRepository.ts` | application | Método `reopen(id)`. |
-| `src/infrastructure/memory/MemoryTaskRepository.ts`, `notices.ts` | infrastructure | Bloqueo, reabrir y aviso nuevo en el adapter de demo. |
-| `src/infrastructure/supabase/SupabaseTaskRepository.ts` | infrastructure (Juanda) | `reopen` y error `tarea_en_ejecucion`. |
-| `src/ui/components/tasks/TaskForm.tsx`, `StepsEditor.tsx`, `AssigneePicker.tsx` | ui | Campos bloqueados con su motivo. |
-| `src/ui/pages/tasks/AdminTaskActions.tsx` | ui | Botón «Reabrir» y su diálogo. |
+| `supabase/migrations/010_reabrir_y_bloqueo.sql` (nuevo) | base (Juanda) | `guardar_tarea` rechaza cambios de título y pasos en En ejecución; RPC `reabrir_tarea`; tabla `reaperturas_tarea` y aviso `reabierta`. |
+| `src/domain/task/Task.ts`, `src/domain/notice/Notice.ts` | domain | Historial de confirmación y nuevo tipo de aviso. |
+| `src/application/ports/TaskRepository.ts` | application | Método `reopen(id, confirmedAt)`. |
+| `src/infrastructure/memory/MemoryTaskRepository.ts`, `mappers.ts`, `state.ts` | infrastructure | Bloqueo, reabrir y aviso nuevo en el adapter de demo. |
+| `src/infrastructure/supabase/SupabaseTaskRepository.ts`, `taskRows.ts`, `SupabaseNoticeRepository.ts` | infrastructure | RPC, lectura del historial y mapeo del aviso. |
+| `src/ui/components/tasks/TaskForm.tsx`, `StepsEditor.tsx` | ui | Campos bloqueados con su motivo. |
+| `src/ui/pages/tasks/AdminTaskActions.tsx`, `ReopenTaskAction.tsx`, `src/ui/components/tasks-student/ReopeningHistory.tsx` | ui | Acción, diálogo e historial. |
 | `src/ui/copy/taskForm.ts`, `notices.ts` | ui | Textos nuevos y el aviso «Se reabrió». |
 
-**Cambios en documentos:** PRD (RP-11.x, reescribir S-08, ajustar R25.2 si el bloqueo es total); DESIGN.md (estado bloqueado del formulario, aviso nuevo en §7.7); spec 01 §5.2 y §5.3; spec 00 (RPC y columnas).
+**Cambios en documentos:** PRD (R14.5, R14.6, S-08); DESIGN.md (§7.2 y §7.7); spec 01 (textos); spec 00 (RPC y datos).
 
 ## Verificación
 
-1. Tests del formulario bloqueado, del diálogo de reabrir y del adapter en memoria.
-2. Con Supabase: AC-11-03 y AC-11-08 llamando las RPC directamente.
-3. Recorrido manual como `daniela.cruz@ejemplo.edu` y luego como un responsable.
+- `npm run typecheck`, `npm run lint`, `npm run check:design` y `npm run build` pasaron.
+- `npm test`: 343 pruebas pasaron.
+- Chromium en modo memoria a 1280, 390 y 360 px. Se verificó que las pantallas no tienen desplazamiento horizontal, que se puede reasignar desde el formulario y que el diálogo funciona a los tres anchos. Se verificó el aviso con una estudiante a 360 px.
+- [Revisión adversarial](11-edicion-en-ejecucion-y-reabrir/revision-adversarial.md).
 
 ## Resultados
 
-No implementado. Depende de las respuestas del cliente.
+| Criterio | Resultado |
+| --- | --- |
+| AC-11-01 | Título y pasos en solo lectura con su motivo, fecha, hora, lugar y responsables editables. Chromium y pruebas UI. |
+| AC-11-02 | Cambiar lugar u hora notifica a quienes siguen asignados. Pruebas del adapter de memoria. |
+| AC-11-03 | El adapter de memoria rechaza los cambios. Falta el ensayo de RPC directa en Supabase. |
+| AC-11-04 | El formulario conserva la edición de tareas pendientes. Prueba UI. |
+| AC-11-05 | Historial y pasos marcados conservados al reabrir. Pruebas de memoria y Chromium. |
+| AC-11-06 | Reapertura tras el vencimiento vuelve a Vencida. Pruebas de memoria y Chromium. |
+| AC-11-07 | Aviso y tarea reabierta visibles para el staff. Pruebas de memoria y Chromium. |
+| AC-11-08 | El adapter de memoria rechaza al estudiante. Falta el ensayo de RPC directa en Supabase. |
+| AC-11-09 | «Reabrir» se muestra para Completadas. Prueba UI y Chromium. |
+| AC-11-10 | Reasignación conserva el checklist. Pruebas de memoria cubren los avisos y el retiro de acceso. |
 
-| Pantalla | Ancho | Wireframe | Captura | ¿Coincide? |
-| --- | --- | --- | --- | --- |
-| Editar tarea En ejecución (campos bloqueados) | 1280 | `wireframes/editar-en-ejecucion-1280.png` | — (no implementado) | — |
-| Detalle Completada con «Reabrir» | 1280 | `wireframes/detalle-completada-reabrir-1280.png` | — | — |
-| Diálogo «¿Reabrir la tarea?» | 1280 | `wireframes/reabrir-dialogo-1280.png` | — | — |
+| Pantalla | Capturas | Comparación con el wireframe de 1280 px |
+| --- | --- | --- |
+| Editar tarea | [1280](11-edicion-en-ejecucion-y-reabrir/capturas/editar-en-ejecucion-1280.png) · [390](11-edicion-en-ejecucion-y-reabrir/capturas/editar-en-ejecucion-390.png) · [360](11-edicion-en-ejecucion-y-reabrir/capturas/editar-en-ejecucion-360.png) | El wireframe original bloqueaba responsables. La pantalla mantiene el selector habilitado según la regla aprobada y usa las dos columnas del formulario de la app. |
+| Detalle completado | [1280](11-edicion-en-ejecucion-y-reabrir/capturas/detalle-completada-reabrir-1280.png) · [390](11-edicion-en-ejecucion-y-reabrir/capturas/detalle-completada-reabrir-390.png) · [360](11-edicion-en-ejecucion-y-reabrir/capturas/detalle-completada-reabrir-360.png) | La acción secundaria «Reabrir» acompaña a «Editar» y «Archivar» en el detalle de la app. |
+| Diálogo | [1280](11-edicion-en-ejecucion-y-reabrir/capturas/reabrir-dialogo-1280.png) · [390](11-edicion-en-ejecucion-y-reabrir/capturas/reabrir-dialogo-390.png) · [360](11-edicion-en-ejecucion-y-reabrir/capturas/reabrir-dialogo-360.png) | Usa el diálogo del sistema de diseño y el texto vigente de la spec 01. |
+| Historial | [1280](11-edicion-en-ejecucion-y-reabrir/capturas/historial-reapertura-1280.png) · [390](11-edicion-en-ejecucion-y-reabrir/capturas/historial-reapertura-390.png) · [360](11-edicion-en-ejecucion-y-reabrir/capturas/historial-reapertura-360.png) | La confirmación anterior aparece en el historial después de reabrir. |
+
+[Aviso de reapertura a 360 px](11-edicion-en-ejecucion-y-reabrir/capturas/aviso-reapertura-360.png).
 
 ## Pendientes
 
-- **Ambos:** confirmar con el cliente (por escrito) el alcance del bloqueo (RP-11.1, RP-11.2) y qué pasa con los pasos al reabrir (RP-11.5). Hasta entonces la spec queda **bloqueada**.
-- **Juanda · back:** migración `009`, RPC `reabrir_tarea`, validación en `guardar_tarea`, aviso «Se reabrió» cuando exista la tabla `avisos` (spec 06).
-- **Milo · front:** formulario bloqueado, «Reabrir» con diálogo, adapter en memoria.
+- Aplicar `010_reabrir_y_bloqueo.sql` en Supabase con `007_avisos.sql` ya aplicada. Verificar AC-11-03 y AC-11-08 con sesiones de administrador y de estudiante, y recorrer la reapertura y los avisos contra el remoto.
+- Revisar y consolidar las ramas de las specs previas al integrar en `master`. Esta rama incorpora el commit de la spec 06 por su dependencia de avisos.

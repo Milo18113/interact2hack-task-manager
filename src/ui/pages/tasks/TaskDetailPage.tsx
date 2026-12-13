@@ -41,7 +41,7 @@ function TaskDetailScreen({ id }: { id: string | undefined }) {
       now={now}
       timeZone={timeZone}
       isAdmin={isAdmin}
-      adminActions={isAdmin ? <AdminTaskActions task={detail.task} /> : undefined}
+      adminActions={isAdmin ? <AdminTaskActions task={detail.task} onReopened={detail.reload} /> : undefined}
       disabledAccountIds={disabledAccountIds}
     />
   );

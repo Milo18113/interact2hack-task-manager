@@ -16,6 +16,7 @@ function fakeTasks(list: Task[]): TaskRepository {
     update: async () => undefined,
     archive: async () => undefined,
     saveProgress: async (id) => list.find((task) => task.id === id) ?? list[0]!,
+    reopen: vi.fn(async () => {}),
     confirm: vi.fn(async (id: string) => {
       const task = list.find((item) => item.id === id)!;
       return { ...task, confirmation: { by: { id: 'ana', name: 'Ana Torres' }, at: NOW } };

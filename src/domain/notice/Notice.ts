@@ -10,7 +10,8 @@ export type NoticeType =
   | 'time_or_place_changed' // cambio_hora_lugar
   | 'removed' // retirado: ya no es tuya
   | 'archived' // archivada: ya no es tuya
-  | 'completed_by_other'; // completada_por_otro
+  | 'completed_by_other' // completada_por_otro
+  | 'reopened'; // reabierta
 
 /** Instantánea para redactar el aviso aunque la tarea cambie después (spec 00 §3.1). */
 export interface NoticeData {

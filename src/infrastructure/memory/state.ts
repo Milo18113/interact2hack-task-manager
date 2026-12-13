@@ -43,6 +43,13 @@ export interface StoredTask {
   /** Se conserva aunque el estudiante se dé de baja (R24.4). */
   confirmedBy: string | null;
   confirmedAt: string | null;
+  reopenings?: {
+    id: string;
+    confirmedBy: { id: string; name: string };
+    confirmedAt: string;
+    reopenedBy: { id: string; name: string };
+    reopenedAt: string;
+  }[];
   archivedAt: string | null;
 }
 

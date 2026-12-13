@@ -16,6 +16,7 @@ interface StepsEditorProps {
   error?: string;
   /** Tarea completada: los pasos no se pueden cambiar (R14.2) y se muestran como texto de solo lectura. */
   locked?: boolean;
+  lockedHelp?: string;
 }
 
 /** A qué control vuelve el foco después de una acción (el DOM se reordena o pierde el control). */
@@ -26,7 +27,7 @@ type FocusTarget = { key: string; control: 'input' | 'up' | 'down' } | { control
  * solo arrastrando. Con un solo paso «Quitar» queda deshabilitado con su motivo (R6.2, D-22) y
  * después de cada acción el foco se queda en un control útil, no se pierde con la fila.
  */
-export function StepsEditor({ steps, onChange, stepErrors = {}, error, locked = false }: StepsEditorProps) {
+export function StepsEditor({ steps, onChange, stepErrors = {}, error, locked = false, lockedHelp = STEPS_EDITOR.locked }: StepsEditorProps) {
   const rootRef = useRef<HTMLFieldSetElement>(null);
   const pendingFocus = useRef<FocusTarget | null>(null);
   const reasonId = useId();
@@ -168,7 +169,7 @@ export function StepsEditor({ steps, onChange, stepErrors = {}, error, locked = 
 
       {locked ? (
         <p className="steps__hint" id={lockedId}>
-          {STEPS_EDITOR.locked}
+          {lockedHelp}
         </p>
       ) : (
         <>

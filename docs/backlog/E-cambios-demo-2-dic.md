@@ -75,18 +75,18 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero que una tarea en ejecución no se pueda cambiar, para no mover el trabajo que el staff ya empezó.
 
-**Prioridad:** Should · **Spec:** 11 · **Estado:** Bloqueada (preguntas al cliente) · **Responsable:** Milo (front), Juanda (validación en `guardar_tarea`)
+**Prioridad:** Should · **Spec:** 11 · **Estado:** En PR · Supabase por verificar · **Responsable:** Milo (front), Juanda (validación en `guardar_tarea`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
-| AC-11-01 | una tarea En ejecución | el admin abre «Editar» | título, pasos y responsables están bloqueados con su motivo (propuesta; a confirmar). |
+| AC-11-01 | una tarea En ejecución | el admin abre «Editar» | título y pasos están bloqueados con su motivo. El vencimiento, el lugar y los responsables siguen habilitados. |
 | AC-11-03 | una llamada a `guardar_tarea` que cambia los pasos de una En ejecución | se ejecuta | la base responde `tarea_en_ejecucion`. |
 
 ## H-CD-8 · Reabrir una tarea completada
 
 > Como administrador, quiero reabrir una tarea que se confirmó por error o que hay que repetir, para que el staff la vuelva a hacer sin crear una tarea nueva.
 
-**Prioridad:** Should · **Spec:** 11 · **Estado:** Bloqueada (preguntas al cliente) · **Responsable:** Milo (front), Juanda (`reabrir_tarea`)
+**Prioridad:** Should · **Spec:** 11 · **Estado:** En PR · Supabase por verificar · **Responsable:** Milo (front), Juanda (`reabrir_tarea`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |

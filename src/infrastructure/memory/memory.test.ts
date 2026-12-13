@@ -329,7 +329,7 @@ describe('gestión de tareas', () => {
     expect(assigned?.readAt).toBeNull();
   });
 
-  it('cambiar hora o lugar avisa a los responsables; cambiar solo el título no (R25.2, AC-E2-12)', async () => {
+  it('bloquea título y pasos, pero cambiar hora o lugar sigue avisando (AC-11-02/03)', async () => {
     const { services, login, advance } = setup();
     await login(ADMIN);
     const task = (await services.tasks.listForBoard()).find((item) => item.id === 't-audio')!;
@@ -350,7 +350,10 @@ describe('gestión de tareas', () => {
       return notices;
     };
 
-    await services.tasks.update('t-audio', input({ title: 'Montar el audio del teatro principal' }));
+    await expect(services.tasks.update('t-audio', input({ title: 'Montar el audio del teatro principal' })))
+      .rejects.toMatchObject({ code: 'tarea_en_ejecucion' });
+    await expect(services.tasks.update('t-audio', input({ steps: [...task.steps].reverse() })))
+      .rejects.toMatchObject({ code: 'tarea_en_ejecucion' });
     expect(await luisNotices()).toHaveLength(0);
 
     await services.tasks.update('t-audio', input({ place: 'Teatro, ala B' }));
@@ -365,7 +368,7 @@ describe('gestión de tareas', () => {
     expect(latest?.data.changedField).toBe('both');
   });
 
-  it('quitar a un responsable avisa «ya no es tuya»; los demás no reciben nada (R25.3, AC-E2-11)', async () => {
+  it('reasigna en ejecución sin perder el avance y avisa al responsable retirado (AC-11-10)', async () => {
     const { services, login } = setup();
     await login(ADMIN);
     const task = (await services.tasks.listForBoard()).find((item) => item.id === 't-audio')!;
@@ -374,8 +377,14 @@ describe('gestión de tareas', () => {
       dueAt: task.dueAt,
       place: task.place,
       steps: task.steps.map((step) => ({ id: step.id, text: step.text })),
-      assigneeIds: task.assignees.filter((assignee) => assignee.id !== 'u-luis').map((assignee) => assignee.id),
+      assigneeIds: ['u-sofia', 'u-ana'],
     });
+    expect((await services.tasks.getById(task.id))?.steps).toEqual(task.steps);
+    await services.auth.signOut();
+
+    await login(ANA);
+    expect((await services.tasks.getById(task.id))?.steps).toEqual(task.steps);
+    expect((await services.notices.listMine()).some((n) => n.taskId === task.id && n.type === 'assigned')).toBe(true);
     await services.auth.signOut();
 
     await login(LUIS);
@@ -428,6 +437,58 @@ describe('gestión de tareas', () => {
     expect(computeStatus(after, START)).toBe('completed');
     expect(after.steps).toHaveLength(4); // R14.2 y spec 00 §4: una completada no cambia sus pasos
     expect(after.confirmation?.by.name).toBe('Sofía Ruiz');
+  });
+});
+
+describe('reapertura (AC-11-05–08)', () => {
+  it('aplica No asignada al reabrir una tarea a tiempo sin responsables', async () => {
+    const { services, login } = setup();
+    await login(ADMIN);
+    const completed = (await services.tasks.getById('t-kits'))!;
+    await services.tasks.update(completed.id, {
+      title: completed.title, place: completed.place, steps: completed.steps, assigneeIds: [],
+      dueAt: new Date(START.getTime() + 60 * MINUTE),
+    });
+    await services.tasks.reopen(completed.id, completed.confirmation!.at);
+    const reopened = (await services.tasks.getById(completed.id))!;
+    expect(computeStatus(reopened, START)).toBe('unassigned');
+    expect(reopened.steps).toEqual(completed.steps);
+  });
+
+  it.each([true, false])('conserva pasos e historial y notifica a los encargados (vencida: %s)', async (expired) => {
+    const { services, login, advance } = setup();
+    await login(ADMIN);
+    const completed = (await services.tasks.getById('t-kits'))!;
+    const confirmation = completed.confirmation!;
+    if (expired) {
+      advance(1 + Math.max(0, (completed.dueAt.getTime() - START.getTime()) / MINUTE));
+    } else {
+      await services.tasks.update(completed.id, {
+        title: completed.title,
+        place: completed.place,
+        dueAt: new Date(START.getTime() + 60 * MINUTE),
+        steps: completed.steps,
+        assigneeIds: completed.assignees.map(({ id }) => id),
+      });
+    }
+    await services.tasks.reopen(completed.id, confirmation.at);
+    await expect(services.tasks.reopen(completed.id, confirmation.at))
+      .rejects.toMatchObject({ code: 'confirmacion_cambio' });
+    const task = (await services.tasks.getById(completed.id))!;
+    expect(computeStatus(task, expired ? new Date(completed.dueAt.getTime() + MINUTE) : START))
+      .toBe(expired ? 'overdue' : 'in_progress');
+    expect(task.steps).toEqual(completed.steps);
+    expect(task.confirmation).toBeNull();
+    expect(task.reopenings).toEqual([expect.objectContaining({
+      confirmation,
+      reopenedBy: expect.objectContaining({ name: 'Daniela Cruz' }),
+    })]);
+    await services.auth.signOut();
+    await login(SOFIA);
+    await expect(services.tasks.reopen(completed.id, confirmation.at)).rejects.toMatchObject({ code: 'no_autorizado' });
+    expect((await services.tasks.listMine()).find(({ id }) => id === task.id)?.confirmation).toBeNull();
+    expect((await services.notices.listMine()).filter((n) => n.taskId === task.id && n.type === 'reopened'))
+      .toHaveLength(1);
   });
 });
 

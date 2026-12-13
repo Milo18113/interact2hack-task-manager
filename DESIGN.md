@@ -182,6 +182,7 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 - Error: borde y mensaje en `--color-vencida`, mensaje debajo del campo y enlazado con `aria-describedby`.
 - Foco: anillo de 3 px `--color-foco` con 2 px de separación.
 - El formulario del administrador para crear o editar una tarea usa estos mismos campos: título, fecha y hora, lugar o aula, más el Editor de pasos (§7.12) y el Selector de responsables (§7.13) (R6).
+- En una tarea En ejecución, el título y los pasos aparecen en solo lectura con el motivo debajo de cada control o grupo. La fecha, la hora, el lugar y el Selector de responsables siguen habilitados (R14.6).
 
 ### 7.3 Insignia de estado
 
@@ -248,6 +249,7 @@ Bloque con fondo `--color-superficie`, borde izquierdo de 6 px en el color del t
 | Cambio de lugar (R25.2) | «Cambió el lugar» | `--color-accion` (morado) | Ubicación | «Charla inaugural» ahora es en el Aula 101 |
 | Cambio de hora y lugar (R25.2) | «Cambió la hora y el lugar» | `--color-accion` (morado) | Reloj | «Charla inaugural» ahora vence hoy a las 11:00 en Aula 101 |
 | Te retiraron (R25.3) | «Ya no es tuya» | `--color-accion` (morado) | Persona tachada | Te retiraron de «Montar el audio del teatro» |
+| Tarea reabierta (R14.5) | «Tarea reabierta» | `--color-ejecucion` (lima) | Reproducir | Se reabrió «Repartir kits de bienvenida». |
 | Tarea archivada (R25.4) | «Ya no es tuya» | `--color-accion` (morado) | Caja de archivo | Se archivó «Montar el audio del teatro». Ya no aparece en tu lista. |
 | Hecho (confirmaste tú) | «Completaste la tarea» | `--color-ejecucion` (lima) | Marca de verificación | «Check-in de participantes» · confirmada por ti a las 09:52 |
 

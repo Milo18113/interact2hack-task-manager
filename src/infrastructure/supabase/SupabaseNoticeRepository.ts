@@ -12,6 +12,7 @@ const types = {
   cambio_hora_lugar: 'time_or_place_changed',
   retirado: 'removed',
   archivada: 'archived',
+  reabierta: 'reopened',
 } satisfies Record<string, NoticeType>;
 
 const fields = { hora: 'time', lugar: 'place', ambos: 'both' } as const;

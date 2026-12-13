@@ -26,6 +26,7 @@ function task(id: string, title: string, place: string, dueAt: Date, overrides: 
     id,
     title,
     place,
+    description: '',
     dueAt,
     notes: '',
     steps: steps(5, 0),

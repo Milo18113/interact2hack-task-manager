@@ -40,19 +40,8 @@ Actualizado: 2 de diciembre de 2026, después del demo al cliente.
 | [H-CD-2 · Confirmar tras «Aún no»](E-cambios-demo-2-dic.md#h-cd-2--confirmar-después-de-responder-aún-no) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | En PR · revisión humana pendiente | Milo |
 | [H-CD-3 · Lugar de una lista](E-cambios-demo-2-dic.md#h-cd-3--elegir-el-lugar-de-una-lista) | E2 | [09](../specs/09-lugares.md) | Should | Pendiente | Milo · Juanda |
 | [H-CD-4 · Administrar lugares](E-cambios-demo-2-dic.md#h-cd-4--administrar-la-lista-de-lugares) | E2 | [09](../specs/09-lugares.md) | Should | Pendiente | Milo · Juanda |
-| [H-CD-5 · Descripción de la tarea](E-cambios-demo-2-dic.md#h-cd-5--agregar-una-descripción-a-la-tarea) | E2 | [10](../specs/10-descripcion-de-tarea.md) | Should | Pendiente | Milo · Juanda |
-| [H-CD-6 · Leer la descripción](E-cambios-demo-2-dic.md#h-cd-6--leer-la-descripción-en-el-detalle) | E3 | [10](../specs/10-descripcion-de-tarea.md) | Should | Pendiente | Milo |
+| [H-CD-5 · Descripción de la tarea](E-cambios-demo-2-dic.md#h-cd-5--agregar-una-descripción-a-la-tarea) | E2 | [10](../specs/10-descripcion-de-tarea.md) | Should | En PR · Supabase alojado por verificar | Milo · Juanda |
+| [H-CD-6 · Leer la descripción](E-cambios-demo-2-dic.md#h-cd-6--leer-la-descripción-en-el-detalle) | E3 | [10](../specs/10-descripcion-de-tarea.md) | Should | En PR · Supabase alojado por verificar | Milo |
 | [H-CD-7 · No editar en ejecución](E-cambios-demo-2-dic.md#h-cd-7--no-editar-una-tarea-en-ejecución) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | En PR · Supabase por verificar | Milo · Juanda |
 | [H-CD-8 · Reabrir completadas](E-cambios-demo-2-dic.md#h-cd-8--reabrir-una-tarea-completada) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | En PR · Supabase por verificar | Milo · Juanda |
 | Avisos en Supabase (tabla `avisos`, RPC y adapter) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | En PR · Supabase alojado por verificar | Juanda |
-| Verificar 02–06 contra Supabase remoto | E1–E4 | 02–05 | Must | Pendiente | Juanda |
-
-**Orden recomendado para la final:** 08 (solo front) → avisos en Supabase → 10 → 09 → 11 cuando el cliente responda.
-
-## Fuera de alcance (Could y Won't del PRD)
-
-E6 · Historial de cambios y evidencias (Could). Categorías, aprobación del admin para cerrar, un checklist por responsable, notificaciones fuera de la app, usuarios con más de un perfil y usuario master (Won't).
-
-## Historial
-
-- [`historial/plan-avance-3.md`](historial/plan-avance-3.md): plan por fases con el que se construyó el Avance 3 (30 nov – 2 dic).

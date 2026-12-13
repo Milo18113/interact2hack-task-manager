@@ -5,10 +5,12 @@ import type { AppErrorCode } from '../../../application/errors';
 import type { Clock, TaskInput } from '../../../application/ports';
 import type { Task, UserProfile } from '../../../domain';
 import { computeStatus } from '../../../domain';
+import { MAX_TASK_DESCRIPTION_LENGTH, taskDescriptionLength } from '../../../domain/task/description';
 import { COMMON } from '../../copy/common';
 import { IN_PROGRESS_LOCK, TASK_FORM, saveErrorMessage } from '../../copy/taskForm';
 import { Button, ButtonLink } from '../Button/Button';
 import { Field } from '../Field/Field';
+import { FieldTextarea } from '../Field/FieldTextarea';
 import { Notice } from '../Notice/Notice';
 import { AssigneePicker } from './AssigneePicker';
 import { StepsEditor } from './StepsEditor';
@@ -74,6 +76,9 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
     : { stepTexts: {} };
   // La base rechazó la tarea por no tener pasos (AC-E2-04); el error se va en cuanto se tocan los pasos.
   if (serverStepsError) errors.steps = TASK_FORM.errors.noSteps;
+  const descriptionLength = taskDescriptionLength(values.description);
+  const descriptionError = descriptionLength > MAX_TASK_DESCRIPTION_LENGTH || saveErrorCode === 'descripcion_larga'
+    ? TASK_FORM.description.tooLong : undefined;
 
   const [dueDate, dueTime = ''] = values.dueLocal.split('T');
   const dueAt = zonedLocalToDate(values.dueLocal, timeZone);
@@ -106,6 +111,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
         setFocusRequest((current) => current + 1);
       } else {
         setSaveErrorCode(code);
+        if (code === 'descripcion_larga') setFocusRequest((current) => current + 1);
       }
     } finally {
       writePending.current = false;
@@ -127,6 +133,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
   const patch = (change: Partial<TaskFormValues>): void => {
     if (writePending.current) return;
     if (change.steps !== undefined) setServerStepsError(false);
+    if (change.description !== undefined && saveErrorCode === 'descripcion_larga') setSaveErrorCode(null);
     setValues((current) => ({ ...current, ...change }));
   };
 
@@ -167,6 +174,15 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
             autoComplete="off"
             onChange={(event) => patch({ place: event.target.value })}
           />
+          <div className="task-form__description">
+            <FieldTextarea
+              label={TASK_FORM.description.label}
+              value={values.description}
+              help={TASK_FORM.description.count(descriptionLength)}
+              error={descriptionError}
+              onChange={(event) => patch({ description: event.target.value })}
+            />
+          </div>
           <AssigneePicker
             students={students}
             selectedIds={values.assigneeIds}
@@ -192,7 +208,7 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
         </Notice>
       ) : null}
 
-      {saveErrorCode !== null ? (
+      {saveErrorCode !== null && saveErrorCode !== 'descripcion_larga' ? (
         <Notice
           tone="red"
           icon="alert"

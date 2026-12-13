@@ -41,6 +41,7 @@ export interface Task {
   title: string;
   dueAt: Date;
   place: string;
+  description: string;
   /** Un solo campo compartido por los responsables (R13.2). */
   notes: string;
   steps: Step[];

@@ -15,6 +15,8 @@ export interface TaskInput {
   title: string;
   dueAt: Date;
   place: string;
+  /** Ausente conserva la descripción en una edición; una cadena vacía la elimina. */
+  description?: string;
   /** Al menos uno (R6.2); la RPC `guardar_tarea` lo vuelve a validar (`sin_pasos`). */
   steps: TaskStepInput[];
   /** ids de estudiantes activos; puede ir vacío (R6.1, R7.1). */

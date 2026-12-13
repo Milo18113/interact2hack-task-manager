@@ -1,6 +1,6 @@
 # Spec 10 · Descripción de la tarea
 
-**Épica:** E2 y E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** Pendiente (no implementado) · Necesita back
+**Épica:** E2 y E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase alojado por verificar
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 3](../cliente/demo-2-dic.md) (profesor y cliente)
 **Backlog:** [Cambios del demo, H-CD-5 y H-CD-6](../backlog/E-cambios-demo-2-dic.md)
 
@@ -51,14 +51,14 @@ Wireframes en [`10-descripcion-de-tarea/wireframes/`](10-descripcion-de-tarea/wi
 
 | Archivo | Capa | Cambio |
 | --- | --- | --- |
-| `supabase/migrations/008_descripcion_tarea.sql` (nuevo) | base (Juanda) | `alter table tareas add column descripcion text not null default ''` con `check (length(descripcion) <= 500)`; `guardar_tarea` acepta el parámetro. |
+| `supabase/migrations/008_descripcion_tarea.sql` | base | Columna con valor vacío inicial y límite de 500 caracteres. RPC `guardar_tarea_con_descripcion` conserva permisos, reintentos y controles de edición obsoleta. |
 | `src/domain/task/Task.ts` | domain | Campo `description`. |
 | `src/infrastructure/memory/*`, `src/infrastructure/supabase/taskRows.ts`, `SupabaseTaskRepository.ts` | infrastructure | Leer y guardar la descripción. |
 | `src/ui/components/tasks/TaskForm.tsx`, `taskFormModel.ts` | ui | Campo y validación. |
 | `src/ui/components/tasks-student/TaskDetailHeader.tsx` | ui | Bloque «Descripción» bajo los metadatos. |
 | `src/ui/copy/taskForm.ts`, `execution.ts` | ui | Textos. |
 
-**Cambios en documentos:** DESIGN.md §7.6 (encabezado del detalle con descripción); spec 01 §4.3, §5.2 y §5.3; spec 00 (columna nueva); PRD (RP-10.x como sub-reglas de R6).
+**Documentos actualizados:** DESIGN.md §7.6 y specs 00 y 01. La incorporación de las reglas propuestas al PRD queda para el equipo.
 
 ## Verificación
 
@@ -68,15 +68,23 @@ Wireframes en [`10-descripcion-de-tarea/wireframes/`](10-descripcion-de-tarea/wi
 
 ## Resultados
 
-No implementado.
+| Criterio | Resultado |
+| --- | --- |
+| AC-10-01–03 | ✅ Alta con descripción, alta vacía y rechazo de 501 caracteres. PostgreSQL local aceptó 500 puntos de código Unicode. |
+| AC-10-04–06 | ✅ El encabezado muestra la descripción debajo de los responsables, omite el bloque vacío y conserva el texto durante el guardado de observaciones. |
+| AC-10-07 | ✅ PostgreSQL local rechazó la escritura directa del estudiante y la RPC de edición de administrador. La RPC de avance conservó la descripción. |
+| AC-10-08 | ✅ Los adapters de memoria y PostgreSQL local con 007 y 008 conservaron el historial sin crear avisos por editar solo la descripción. |
 
-| Pantalla | Ancho | Wireframe | Captura | ¿Coincide? |
-| --- | --- | --- | --- | --- |
-| Formulario con «Descripción» | 1280 | `wireframes/tarea-form-descripcion-1280.png` | — (no implementado) | — |
-| Detalle con descripción | 390 | `wireframes/detalle-descripcion-390.png` | — | — |
+| Pantalla | Wireframe | Capturas |
+| --- | --- | --- |
+| Formulario con «Descripción» | [1280](10-descripcion-de-tarea/wireframes/tarea-form-descripcion-1280.png) | [1280](10-descripcion-de-tarea/capturas/tarea-form-descripcion-1280.png) · [390](10-descripcion-de-tarea/capturas/tarea-form-descripcion-390.png) · [360](10-descripcion-de-tarea/capturas/tarea-form-descripcion-360.png) |
+| Detalle con descripción | [390](10-descripcion-de-tarea/wireframes/detalle-descripcion-390.png) | [1280](10-descripcion-de-tarea/capturas/detalle-descripcion-1280.png) · [390](10-descripcion-de-tarea/capturas/detalle-descripcion-390.png) · [360](10-descripcion-de-tarea/capturas/detalle-descripcion-360.png) |
+
+Chromium verificó los tres anchos y el ajuste de texto largo a 360 px. El formulario usa el
+layout ya existente de dos columnas en escritorio y coloca el campo bajo Lugar. El detalle sigue
+el orden del wireframe. El botón de la captura corresponde a la base de esta rama, anterior al merge de la spec 08.
 
 ## Pendientes
 
-- **Juanda · back:** migración `008_descripcion_tarea.sql` y parámetro en `guardar_tarea`.
-- **Milo · front:** formulario, detalle y adapter en memoria.
+- **Juanda · back:** aplicar 008 y confirmar permisos, guardado y avisos en Supabase alojado.
 - **Preguntas abiertas para el cliente:** si la descripción es opcional u obligatoria y si cambiarla debe avisar a los responsables (RP-10.4).

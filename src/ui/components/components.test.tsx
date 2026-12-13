@@ -17,6 +17,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     title: 'Check-in de participantes',
     dueAt: minutes(25),
     place: 'Hall principal',
+    description: '',
     notes: '',
     steps: [1, 2, 3].map((order) => ({
       id: `p${order}`,

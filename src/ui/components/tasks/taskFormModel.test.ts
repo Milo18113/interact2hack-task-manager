@@ -96,6 +96,16 @@ describe('toTaskInput', () => {
     expect(toTaskInput(values, TZ, original).dueAt).toBe(original.dueAt);
   });
 
+  it('conserva lugar y pasos históricos al editar solo la descripción (AC-10-08)', () => {
+    const historical = makeTask({ place: ' Hall ', steps: makeSteps(1, 0).map((step) => ({ ...step, text: ' Abrir ' })) });
+    const values = { ...valuesFromTask(historical, TZ), description: '  Contexto nuevo  ' };
+    const input = toTaskInput(values, TZ, historical);
+    expect(input.place).toBe(' Hall ');
+    expect(input.steps[0]?.text).toBe(' Abrir ');
+    expect(input.description).toBe('Contexto nuevo');
+    expect(willNotifyTimeOrPlaceChange(historical, values, TZ)).toBe(false);
+  });
+
   it('usa la hora nueva cuando se cambió', () => {
     const values = { ...valuesFromTask(original, TZ), dueLocal: '2026-12-01T12:00' };
     expect(toTaskInput(values, TZ, original).dueAt.toISOString()).toBe('2026-12-01T17:00:00.000Z');

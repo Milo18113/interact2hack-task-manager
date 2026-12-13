@@ -24,6 +24,7 @@ export const TASK_DETAIL = {
   backToMyTasks: '‹ Mis tareas',
   backToBoard: '‹ Tablero',
   assignees: 'Responsables:',
+  description: 'Descripción',
   notes: {
     label: 'Observaciones',
     help: 'Las ven todos los responsables de la tarea.',

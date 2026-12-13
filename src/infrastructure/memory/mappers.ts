@@ -37,6 +37,7 @@ export function toTask(state: DemoState, task: StoredTask): Task {
     title: task.title,
     dueAt: new Date(task.dueAt),
     place: task.place,
+    description: task.description ?? '',
     notes: task.notes,
     steps: [...task.steps].sort((a, b) => a.order - b.order).map(toStep),
     assignees: task.assigneeIds.map((id) => toAssignee(state, id)),

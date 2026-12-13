@@ -29,6 +29,7 @@ export function makeTask(overrides: Partial<Task> = {}): Task {
   return {
     id: overrides.id ?? 'tarea',
     title: 'Check-in de participantes',
+    description: '',
     dueAt: minutesFrom(NOW, 120),
     place: 'Hall principal',
     notes: '',

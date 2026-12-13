@@ -21,6 +21,11 @@ export const TASK_FORM = {
   title: { label: 'Título', placeholder: 'Por ejemplo: Check-in de participantes' },
   due: { dateLabel: 'Fecha de vencimiento', timeLabel: 'Hora de vencimiento' },
   place: { label: 'Lugar o aula', help: 'Escribe el lugar donde se hace la tarea.' },
+  description: {
+    label: 'Descripción (opcional)',
+    count: (length: number): string => `${length} de 500 caracteres`,
+    tooLong: 'La descripción admite hasta 500 caracteres.',
+  },
   errors: {
     title: 'Escribe un título.',
     due: 'Elige la fecha y la hora de vencimiento.',

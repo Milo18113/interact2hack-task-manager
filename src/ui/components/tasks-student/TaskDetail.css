@@ -28,6 +28,13 @@
 }
 
 /* El título ya trae su propio margen inferior en PageHeading; aquí lo apretamos contra la meta. */
+.detail-header__description p {
+  margin: 0;
+  font: var(--texto-base);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .detail-header .page-heading {
   margin-bottom: 0;
 }

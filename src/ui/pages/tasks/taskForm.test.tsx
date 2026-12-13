@@ -107,6 +107,7 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
     fill('Fecha de vencimiento', '2026-12-02');
     fill('Hora de vencimiento', '10:00');
     fill('Lugar o aula', 'Hall principal');
+    fill('Descripción (opcional)', 'Pedir las llaves en recepción antes de las 7:00');
     fill('Describe el paso 1', 'Traer las mesas');
     fireEvent.click(screen.getByRole('button', { name: 'Agregar paso' }));
     fill('Describe el paso 2', 'Colocar los letreros');
@@ -119,6 +120,7 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
 
     const created = await boardTask(services, 'Armar la mesa de registro');
     expect(created.place).toBe('Hall principal');
+    expect(created.description).toBe('Pedir las llaves en recepción antes de las 7:00');
     expect(created.steps.map((step) => step.text)).toEqual(['Traer las mesas', 'Colocar los letreros']);
     expect(created.assignees.map((assignee) => assignee.name).sort()).toEqual(['Ana Torres', 'Luis Mena']);
     // Mañana a las 10:00 (hora del campus): pendiente, con «0 de 2».
@@ -305,6 +307,49 @@ describe('Editar y reagendar (AC-E2-12, 13, 15)', () => {
     expect(saved.dueAt.getTime()).toBe(checkIn.dueAt.getTime());
     await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
     expect((await services.notices.listMine()).length).toBe(noticesBefore);
+  });
+
+  it('cambiar solo la descripción no avisa a los responsables ni mueve la hora (AC-10-08)', async () => {
+    const { services, router } = await setup('/tablero');
+    const checkIn = await boardTask(services, 'Check-in de participantes');
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    const noticesBefore = (await services.notices.listMine()).length;
+    await services.auth.signIn(ADMIN, DEMO_PASSWORD);
+    await router.navigate(`/tareas/${checkIn.id}/editar`);
+
+    await screen.findByLabelText('Título');
+    // R25.2 solo avisa si cambian la hora o el lugar.
+    expect(screen.queryByText('Sus responsables verán que cambió la hora o el lugar.')).toBeNull();
+    fill('Descripción (opcional)', 'Pedir las llaves en recepción.');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/tareas/${checkIn.id}`));
+
+    const saved = await boardTask(services, 'Check-in de participantes');
+    expect(saved.description).toBe('Pedir las llaves en recepción.');
+    expect(saved.dueAt.getTime()).toBe(checkIn.dueAt.getTime());
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    expect((await services.notices.listMine()).length).toBe(noticesBefore);
+  });
+
+  it('marca inmediatamente la descripción de 501 caracteres y no guarda (AC-10-03)', async () => {
+    const { services, router } = await setup('/tareas/nueva');
+    await screen.findByLabelText('Título');
+    const before = (await services.tasks.listForBoard()).length;
+    fill('Título', 'Revisar las llaves');
+    fill('Fecha de vencimiento', '2026-12-02');
+    fill('Hora de vencimiento', '10:00');
+    fill('Lugar o aula', 'Hall principal');
+    fill('Describe el paso 1', 'Abrir la sala');
+    fill('Descripción (opcional)', 'á'.repeat(501));
+    expect(screen.getByText('501 de 500 caracteres').closest('.field--error')).toBeTruthy();
+    expect(screen.getByText('La descripción admite hasta 500 caracteres.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
+    expect(router.state.location.pathname).toBe('/tareas/nueva');
+    expect(await services.tasks.listForBoard()).toHaveLength(before);
+    fill('Descripción (opcional)', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Crear tarea' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tablero'));
+    expect((await boardTask(services, 'Revisar las llaves')).description).toBe('');
   });
 
   it('cambiar la hora anticipa que los responsables verán el cambio (R25.2)', async () => {

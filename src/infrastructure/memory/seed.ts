@@ -159,6 +159,7 @@ export function buildSeed(now: Date, timeZone: string): DemoState {
         'Avisar al equipo que ya abrimos puertas',
       ],
       3,
+      { description: 'Pedir las llaves en recepción antes de las 7:00.' },
     ),
     // Pendiente a 45 min: NO lleva la marca «Próxima» (D-06).
     task(

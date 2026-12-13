@@ -3,6 +3,7 @@ import { AppError, isAppError } from '../../application/errors';
 import { closeDisabledSession, supabaseAuthService } from './SupabaseAuthService';
 import { createSupabaseTaskRepository } from './SupabaseTaskRepository';
 import { createSupabaseNoticeRepository } from './SupabaseNoticeRepository';
+import { createSupabasePlaceRepository } from './SupabasePlaceRepository';
 import { createSupabaseUserRepository } from './SupabaseUserRepository';
 
 export function createSupabaseServices() {
@@ -11,6 +12,7 @@ export function createSupabaseServices() {
   return {
     auth: supabaseAuthService,
     users,
+    places: createSupabasePlaceRepository(client),
     tasks: createSupabaseTaskRepository(client, async () => {
       try {
         const profile = await users.getCurrentProfile();

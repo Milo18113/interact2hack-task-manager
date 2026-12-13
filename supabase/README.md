@@ -79,3 +79,9 @@ ausente conserva la existente al editar y una cadena vacía la elimina.
 ## Edición en ejecución y reapertura
 
 Aplica `010_reabrir_y_bloqueo.sql` después de `007_avisos.sql`. La migración mantiene los avisos de asignación, retiro y cambio de horario o lugar. `reabrir_tarea` recibe el ID de tarea y el instante de la confirmación vista por el administrador en milisegundos Unix.
+
+## Catálogo de lugares
+
+Aplica `migrations/009_lugares.sql` después de `008_descripcion_tarea.sql` antes de publicar el
+frontend de la spec 09. La migración instala el catálogo inicial y las RPC de administrador.
+Las tareas conservan su lugar como texto independiente del catálogo.

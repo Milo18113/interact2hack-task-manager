@@ -28,6 +28,7 @@ function servicesWith(tasks: Pick<TaskRepository, 'listForBoard'>, clock: Clock)
     users: {} as UserRepository,
     tasks: tasks as TaskRepository,
     notices: {} as NoticeRepository,
+    places: createMemoryServices({ storage: createMemoryStorage() }).places,
   };
 }
 
@@ -53,6 +54,7 @@ async function demoBoard() {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   });
   await screen.findByRole('heading', { level: 2, name: /^Vencidas/ });
 }

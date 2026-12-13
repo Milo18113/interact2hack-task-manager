@@ -332,7 +332,10 @@ Igual que la del estudiante, pero en solo lectura (R12.3): casillas deshabilitad
 | Campo | «Título» · placeholder «Por ejemplo: Check-in de participantes» |
 | Campo de fecha (selector de calendario) | «Fecha de vencimiento» |
 | Campo de hora (selector de hora) | «Hora de vencimiento» |
-| Campo | «Lugar o aula» · ayuda «Escribe el lugar donde se hace la tarea.» |
+| Campo de lugar | «Lugar o aula» · ayuda «Elige un lugar de la lista o escribe otro para esta tarea.» |
+| Lista del combobox | «Lugares del evento» · sin coincidencias «Puedes guardar el lugar que escribiste para esta tarea.» |
+| Diálogo de lugares | «Editar lugares» · campo «Nuevo lugar» · botones «Agregar», «Quitar» y «Cerrar» · nombre accesible «Quitar {nombre}» |
+| Error de lugares | «Ya hay un lugar con ese nombre.» · «Escribe el nombre del lugar.» |
 | Campo | «Descripción (opcional)» · contador «{n} de 500 caracteres» |
 | Error: descripción demasiado larga | «La descripción admite hasta 500 caracteres.» |
 | Editor de pasos (DESIGN.md §7.12) | Etiqueta «Pasos del checklist» · placeholder de cada paso «Describe el paso {n}» · botón «Agregar paso» · nombre accesible «Quitar paso {n}» · motivo deshabilitado «La tarea necesita al menos un paso» |

@@ -4,3 +4,4 @@ export type { Clock } from './Clock';
 export type { NoticeRepository } from './NoticeRepository';
 export type { TaskInput, TaskRepository, TaskStepInput } from './TaskRepository';
 export type { NewStudentInput, StudentInput, UserRepository } from './UserRepository';
+export type { PlaceRepository } from './PlaceRepository';

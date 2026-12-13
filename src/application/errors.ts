@@ -11,3 +11,27 @@ export type AppErrorCode =
   | 'tarea_en_ejecucion'
   | 'confirmacion_cambio'
   | 'descripcion_larga'
+  | 'sin_pasos'
+  | 'correo_repetido'
+  | 'lugar_repetido'
+  | 'correo_no_reconocido'
+  | 'credenciales_invalidas'
+  | 'cuenta_deshabilitada'
+  | 'sesion_vencida'
+  | 'no_encontrada'
+  | 'red'
+  | 'desconocido';
+
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+
+  constructor(code: AppErrorCode, message?: string, options?: { cause?: unknown }) {
+    super(message ?? code, options);
+    this.name = 'AppError';
+    this.code = code;
+  }
+}
+
+export function isAppError(error: unknown): error is AppError {
+  return error instanceof AppError;
+}

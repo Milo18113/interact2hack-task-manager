@@ -1,6 +1,6 @@
 # Spec 09 · Lugares del evento
 
-**Épica:** E2 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** Pendiente (no implementado) · Necesita back
+**Épica:** E2 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase alojado por verificar
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 2](../cliente/demo-2-dic.md) (profesor y cliente; Juanda anotó los lugares)
 **Backlog:** [Cambios del demo, H-CD-3 y H-CD-4](../backlog/E-cambios-demo-2-dic.md)
 
@@ -55,17 +55,17 @@ Wireframes en [`09-lugares/wireframes/`](09-lugares/wireframes/).
 
 | Archivo | Capa | Cambio |
 | --- | --- | --- |
-| `supabase/migrations/007_lugares.sql` (nuevo) | base (Juanda) | Tabla `lugares` (`id`, `nombre citext unique`, `creado_en`), RLS: lectura para autenticados, escritura solo por RPC de admin; seed con los cinco lugares. `tareas.lugar` sigue siendo texto. |
+| `supabase/migrations/009_lugares.sql` | base | Tabla `lugares` (`id`, `nombre citext unique`, `creado_en`), RLS para perfiles activos, RPC de administrador y cinco lugares iniciales. `tareas.lugar` sigue siendo texto. |
 | `src/domain/place/Place.ts` (nuevo) | domain | Lugar y comparación sin mayúsculas. |
 | `src/application/ports/PlaceRepository.ts` (nuevo) | application | `list`, `add`, `remove`. |
-| `src/infrastructure/memory/MemoryPlaceRepository.ts`, `seed.ts` | infrastructure | Adapter de demo con la lista inicial. |
+| `src/infrastructure/memory/MemoryPlaceRepository.ts`, `state.ts` | infrastructure | Catálogo de demo persistente con valor inicial para sesiones antiguas. |
 | `src/infrastructure/supabase/SupabasePlaceRepository.ts` (nuevo) | infrastructure (Juanda) | Adapter real. |
-| `src/ui/components/tasks/PlaceCombobox.tsx`, `EditPlacesDialog.tsx` (nuevos, + `.css`) | ui | Combobox accesible y diálogo. |
+| `src/ui/components/tasks/PlaceCombobox.tsx`, `TaskPlaceField.tsx`, `EditPlacesDialog.tsx` y estilos | ui | Combobox accesible, carga de catálogo y diálogo. |
 | `src/ui/components/tasks/TaskForm.tsx` | ui | Usa `PlaceCombobox` en lugar del campo de texto. |
 | `src/ui/components/Icon/Icon.tsx` | ui | Ícono nuevo `pencil`, mismo trazo que el resto. |
 | `src/ui/copy/taskForm.ts` | ui | Textos del combobox y del diálogo. |
 
-**Cambios en documentos:** DESIGN.md (componente nuevo «Combobox de lugar» y diálogo; ícono `pencil` en §7.17); spec 01 §5.3; spec 00 (tabla `lugares`, port nuevo); PRD (RP-09.x como sub-reglas de R6).
+**Documentos actualizados:** DESIGN.md y specs 00 y 01. Las reglas propuestas esperan confirmación antes de incorporarse al PRD.
 
 ## Verificación
 
@@ -75,16 +75,25 @@ Wireframes en [`09-lugares/wireframes/`](09-lugares/wireframes/).
 
 ## Resultados
 
-No implementado.
+| Criterios | Resultado |
+| --- | --- |
+| AC-09-01–04, 10 | ✅ Tests de formulario para orden, filtro, elección con flechas y Enter, Esc, texto personalizado y lugar obligatorio. |
+| AC-09-05–08 | ✅ Tests de formulario para foco del diálogo, alta, duplicados, retiro, foco al retirar y conservación del lugar de la tarea. Incluye recuperación cuando se pierde la respuesta de un alta aplicada. |
+| AC-09-09 | ✅ PostgreSQL local con 000–009. El estudiante puede consultar el catálogo y recibe `no_autorizado` al agregar o quitar. RLS y permisos impiden escrituras directas y lectura anónima. |
 
-| Pantalla | Ancho | Wireframe | Captura | ¿Coincide? |
-| --- | --- | --- | --- | --- |
-| Campo «Lugar» con combobox abierto | 1280 | `wireframes/lugar-combobox-1280.png` | — (no implementado) | — |
-| Diálogo «Editar lugares» | 1280 | `wireframes/editar-lugares-1280.png` | — | — |
-| Diálogo «Editar lugares» | 390 | `wireframes/editar-lugares-390.png` | — | — |
+Pasaron typecheck, lint, diseño, build y 334 tests. Vite emitió su aviso de tamaño del bundle.
+[Revisión adversarial](09-lugares/revision-adversarial.md).
+
+Chromium verificó el catálogo, la selección por teclado, el botón de 44 × 44 px y el retorno del
+foco a 1280, 390 y 360 px. Las capturas conservan el orden del wireframe con el tema de la app y
+el diálogo estándar. El control de cierre dice «Cerrar».
+
+| Pantalla | Capturas |
+| --- | --- |
+| Catálogo abierto | [1280](09-lugares/capturas/lugar-combobox-1280.png) · [390](09-lugares/capturas/lugar-combobox-390.png) · [360](09-lugares/capturas/lugar-combobox-360.png) |
+| Editar lugares | [1280](09-lugares/capturas/editar-lugares-1280.png) · [390](09-lugares/capturas/editar-lugares-390.png) · [360](09-lugares/capturas/editar-lugares-360.png) |
 
 ## Pendientes
 
-- **Juanda · back:** migración `007_lugares.sql`, RPC de lugares y `SupabasePlaceRepository`.
-- **Milo · front:** combobox, diálogo, ícono `pencil`, adapter en memoria.
+- **Juanda · back:** aplicar `009_lugares.sql` después de 008 y verificar las RPC en Supabase alojado.
 - **Preguntas abiertas para el cliente:** RP-09.4 (qué pasa con las tareas al quitar un lugar) y RP-09.5 (si «Otro» agrega el lugar a la lista); nombres oficiales de los cinco lugares.

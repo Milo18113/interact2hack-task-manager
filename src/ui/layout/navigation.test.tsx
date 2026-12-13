@@ -25,6 +25,7 @@ function setup(path: string) {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   };
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(

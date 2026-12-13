@@ -1,4 +1,4 @@
-import type { AuthService, Clock, NoticeRepository, TaskRepository, UserRepository } from '../application/ports';
+import type { AuthService, Clock, NoticeRepository, PlaceRepository, TaskRepository, UserRepository } from '../application/ports';
 import { getDataSource, getEventTimeZone } from '../infrastructure/config/env';
 import type { DataSource } from '../infrastructure/config/env';
 import { createMemoryServices } from '../infrastructure/memory';
@@ -15,6 +15,7 @@ export interface Services {
   users: UserRepository;
   tasks: TaskRepository;
   notices: NoticeRepository | null;
+  places: PlaceRepository;
   clock: Clock;
   /** Zona horaria del evento para la fecha en palabras (spec 00 §2.1). */
   timeZone: string;
@@ -50,6 +51,7 @@ export function createServices(): Services {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   };
 }
 

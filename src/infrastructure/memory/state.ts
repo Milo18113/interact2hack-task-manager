@@ -1,4 +1,5 @@
 import type { NoticeType, Role } from '../../domain';
+import type { Place } from '../../domain/place/Place';
 
 /**
  * Forma de los datos guardados en localStorage. Es JSON puro (fechas como ISO string) y
@@ -87,6 +88,8 @@ export interface StoredRecovery {
 }
 
 export interface DemoState {
+  /** Las sesiones de demo anteriores a la spec 09 conservan sus tareas. */
+  places?: Place[];
   version: number;
   /** Cuándo se sembró: las fechas del seed son relativas a este momento. */
   seededAt: string;

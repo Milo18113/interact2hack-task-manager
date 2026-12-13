@@ -24,6 +24,7 @@ function setup(path: string, dataSource: Services['dataSource'] = 'memory') {
     users: memory.users,
     tasks: memory.tasks,
     notices: dataSource === 'memory' ? memory.notices : null,
+    places: memory.places,
   };
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(

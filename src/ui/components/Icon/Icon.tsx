@@ -15,6 +15,7 @@ export type IconName =
   | 'chevron'
   | 'close'
   | 'plus'
+  | 'pencil'
   | 'board'
   | 'list'
   | 'person'
@@ -63,6 +64,7 @@ const PATHS: Record<IconName, ReactNode> = {
   chevron: <path d="M9 5l7 7-7 7" />,
   close: <path d="M5 5l14 14M19 5L5 19" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  pencil: <path d="M4 20l1-5L16 4l4 4L9 19l-5 1zM14 6l4 4" />,
   // Navegación (DESIGN.md §7.16) y «Guardar avance». Mismo trazo: rectas, esquinas vivas, sin redondeo.
   // Tablero: las cuatro celdas evocan el Indicador y la cuadrícula de franjas.
   board: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,

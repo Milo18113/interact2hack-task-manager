@@ -12,6 +12,7 @@ import { Field } from '../Field/Field';
 import { Notice } from '../Notice/Notice';
 import { AssigneePicker } from './AssigneePicker';
 import { StepsEditor } from './StepsEditor';
+import { TaskPlaceField } from './TaskPlaceField';
 import {
   dueFieldHelp,
   emptyTaskForm,
@@ -153,13 +154,10 @@ export function TaskForm({ original, students, clock, timeZone, onSubmit, cancel
             error={dueDate !== '' ? errors.due : undefined}
             onChange={(event) => patch({ dueLocal: `${dueDate}T${event.target.value}` })}
           />
-          <Field
-            label={TASK_FORM.place.label}
-            help={TASK_FORM.place.help}
+          <TaskPlaceField
             value={values.place}
             error={errors.place}
-            autoComplete="off"
-            onChange={(event) => patch({ place: event.target.value })}
+            onChange={(place) => patch({ place })}
           />
           <AssigneePicker
             students={students}

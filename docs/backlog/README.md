@@ -38,8 +38,8 @@ Actualizado: 2 de diciembre de 2026, después del demo al cliente.
 | --- | --- | --- | --- | --- | --- |
 | [H-CD-1 · Un solo botón en el detalle](E-cambios-demo-2-dic.md#h-cd-1--un-solo-botón-en-el-detalle) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Pendiente | Milo |
 | [H-CD-2 · Confirmar tras «Aún no»](E-cambios-demo-2-dic.md#h-cd-2--confirmar-después-de-responder-aún-no) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Pendiente | Milo |
-| [H-CD-3 · Lugar de una lista](E-cambios-demo-2-dic.md#h-cd-3--elegir-el-lugar-de-una-lista) | E2 | [09](../specs/09-lugares.md) | Should | Pendiente | Milo · Juanda |
-| [H-CD-4 · Administrar lugares](E-cambios-demo-2-dic.md#h-cd-4--administrar-la-lista-de-lugares) | E2 | [09](../specs/09-lugares.md) | Should | Pendiente | Milo · Juanda |
+| [H-CD-3 · Lugar de una lista](E-cambios-demo-2-dic.md#h-cd-3--elegir-el-lugar-de-una-lista) | E2 | [09](../specs/09-lugares.md) | Should | En PR · Supabase alojado por verificar | Milo · Juanda |
+| [H-CD-4 · Administrar lugares](E-cambios-demo-2-dic.md#h-cd-4--administrar-la-lista-de-lugares) | E2 | [09](../specs/09-lugares.md) | Should | En PR · Supabase alojado por verificar | Milo · Juanda |
 | [H-CD-5 · Descripción de la tarea](E-cambios-demo-2-dic.md#h-cd-5--agregar-una-descripción-a-la-tarea) | E2 | [10](../specs/10-descripcion-de-tarea.md) | Should | Pendiente | Milo · Juanda |
 | [H-CD-6 · Leer la descripción](E-cambios-demo-2-dic.md#h-cd-6--leer-la-descripción-en-el-detalle) | E3 | [10](../specs/10-descripcion-de-tarea.md) | Should | Pendiente | Milo |
 | [H-CD-7 · No editar en ejecución](E-cambios-demo-2-dic.md#h-cd-7--no-editar-una-tarea-en-ejecución) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Bloqueada (cliente) | Milo · Juanda |

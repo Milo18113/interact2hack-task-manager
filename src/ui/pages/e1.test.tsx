@@ -66,6 +66,7 @@ async function renderApp(initialPath: string, signedInAs?: string) {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   };
   // Con la sesión ya iniciada, AuthProvider la recoge al arrancar, como al recargar la página.
   if (signedInAs) await memory.auth.signIn(signedInAs, DEMO_PASSWORD);

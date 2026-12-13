@@ -61,6 +61,7 @@ async function setup(path: string) {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   } satisfies Services;
   await services.auth.signIn(ADMIN, DEMO_PASSWORD);
   const router = createMemoryRouter(
@@ -98,6 +99,73 @@ const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
 
+describe('Lugares del evento (spec 09)', () => {
+  it('muestra el catálogo en orden, filtra y permite elegir con el teclado', async () => {
+    await setup('/tareas/nueva');
+    const combo = await screen.findByRole('combobox', { name: 'Lugar o aula' });
+    fireEvent.focus(combo);
+    await waitFor(() => expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Casa Blanca', 'Patio interno Da Vinci', 'Salón Azul', 'Teatro Calderón', 'Teatro Shakespeare',
+    ]));
+    fireEvent.change(combo, { target: { value: 'tea' } });
+    expect(screen.getAllByRole('option').map((option) => option.textContent))
+      .toEqual(['Teatro Calderón', 'Teatro Shakespeare']);
+    fireEvent.keyDown(combo, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: 'Teatro Calderón' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(combo, { key: 'Enter' });
+    expect((combo as HTMLInputElement).value).toBe('Teatro Calderón');
+    expect(combo.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(combo);
+    fireEvent.keyDown(combo, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('agrega, rechaza duplicados y quita del catálogo sin modificar el lugar de la tarea', async () => {
+    const { services, router } = await setup('/tareas/nueva');
+    const task = await services.tasks.create({
+      title: 'Llaves', dueAt: NOW, place: 'Casa Blanca',
+      steps: [{ text: 'Pedir las llaves' }], assigneeIds: [],
+    });
+    await router.navigate(`/tareas/${task}/editar`);
+    const pencil = await screen.findByRole('button', { name: 'Editar lugares' });
+    fireEvent.click(pencil);
+    const dialog = await screen.findByRole<HTMLDialogElement>('dialog', { name: 'Editar lugares' });
+    await within(dialog).findByRole('button', { name: 'Quitar Casa Blanca' });
+    const name = within(dialog).getByRole('textbox', { name: 'Nuevo lugar' });
+    expect(document.activeElement).toBe(name);
+    fireEvent.change(name, { target: { value: 'salón azul' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar' }));
+    await within(dialog).findByText('Ya hay un lugar con ese nombre.');
+    fireEvent.change(name, { target: { value: 'Coliseo' } });
+    fireEvent.keyDown(name, { key: 'Enter' });
+    await within(dialog).findByRole('button', { name: 'Quitar Coliseo' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Quitar Casa Blanca' }));
+    await waitFor(() => expect(within(dialog).queryByText('Casa Blanca')).toBeNull());
+    expect(document.activeElement).toBe(name);
+    expect((await services.tasks.getById(task))?.place).toBe('Casa Blanca');
+    dialog.close();
+    await waitFor(() => expect(document.activeElement).toBe(pencil));
+    fireEvent.focus(screen.getByRole('combobox', { name: 'Lugar o aula' }));
+    expect(screen.getByRole('option', { name: 'Coliseo' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Casa Blanca' })).toBeNull();
+  });
+
+  it('recupera la lista cuando se pierde la respuesta de un alta aplicada', async () => {
+    const { services } = await setup('/tareas/nueva');
+    const add = services.places.add.bind(services.places);
+    vi.spyOn(services.places, 'add').mockImplementationOnce(async (name) => {
+      await add(name);
+      throw new AppError('red');
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar lugares' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Editar lugares' }));
+    await dialog.findByRole('button', { name: 'Quitar Casa Blanca' });
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Nuevo lugar' }), { target: { value: 'Coliseo' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Agregar' }));
+    expect(await dialog.findByRole('button', { name: 'Quitar Coliseo' })).toBeTruthy();
+  });
+});
+
 describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
   it('guarda una tarea válida con dos responsables y vuelve al tablero con el aviso (AC-E2-01)', async () => {
     const { services, router } = await setup('/tareas/nueva');
@@ -119,6 +187,7 @@ describe('Crear tarea (AC-E2-01, 02, 05, 06, 07, 21)', () => {
 
     const created = await boardTask(services, 'Armar la mesa de registro');
     expect(created.place).toBe('Hall principal');
+    expect(await services.places.list()).toHaveLength(5);
     expect(created.steps.map((step) => step.text)).toEqual(['Traer las mesas', 'Colocar los letreros']);
     expect(created.assignees.map((assignee) => assignee.name).sort()).toEqual(['Ana Torres', 'Luis Mena']);
     // Mañana a las 10:00 (hora del campus): pendiente, con «0 de 2».

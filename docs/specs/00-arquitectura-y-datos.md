@@ -132,6 +132,10 @@ Al menos un paso por tarea (R6.2): lo garantiza la RPC `guardar_tarea` (§4), qu
 | `estudiante_id` | `uuid` → `perfiles.id` | PK compuesta. Trigger: el perfil debe ser `estudiante` y `activo` (R7.1). |
 | `asignado_en` | `timestamptz` default `now()` | Para el aviso de asignación (R23.1) |
 
+**`lugares`** (spec 09): catálogo con `id` UUID, `nombre` de tipo `citext` único y `creado_en`.
+Los perfiles activos lo leen con RLS. El port `PlaceRepository` expone `list`, `add` y `remove`;
+`agregar_lugar` y `quitar_lugar` validan administrador activo. `tareas.lugar` sigue siendo texto.
+
 **`avisos`**: guarda los avisos de R23 y de R25 (R26.1). Un registro por estudiante destinatario.
 
 | Columna | Tipo | Notas |

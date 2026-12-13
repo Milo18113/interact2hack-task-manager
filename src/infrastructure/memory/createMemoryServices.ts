@@ -3,6 +3,8 @@ import { getEventTimeZone } from '../config/env';
 import { systemClock } from '../systemClock';
 import { MemoryAuthService } from './MemoryAuthService';
 import { MemoryNoticeRepository } from './MemoryNoticeRepository';
+import { MemoryPlaceRepository } from './MemoryPlaceRepository';
+import type { PlaceRepository } from '../../application/ports';
 import { MemoryTaskRepository } from './MemoryTaskRepository';
 import { MemoryUserRepository } from './MemoryUserRepository';
 import { DemoStore, defaultStorage } from './store';
@@ -20,13 +22,14 @@ export interface MemoryServices {
   users: UserRepository;
   tasks: TaskRepository;
   notices: NoticeRepository;
+  places: PlaceRepository;
   /** Vuelve a sembrar los datos de demo (cierra la sesión). */
   resetDemoData(): void;
 }
 
 /**
- * Los cuatro adapters comparten un solo `DemoStore`: así una sesión iniciada con `auth` es la que
- * ven `tasks`, `users` y `notices`, como el JWT compartido en Supabase.
+ * Los adapters comparten un solo `DemoStore`: así una sesión iniciada con `auth` es la que
+ * ven `tasks`, `users`, `notices` y `places`, como el JWT compartido en Supabase.
  */
 export function createMemoryServices(options: MemoryServicesOptions = {}): MemoryServices {
   const clock = options.clock ?? systemClock;
@@ -36,6 +39,7 @@ export function createMemoryServices(options: MemoryServicesOptions = {}): Memor
     users: new MemoryUserRepository(store),
     tasks: new MemoryTaskRepository(store, clock),
     notices: new MemoryNoticeRepository(store, clock),
+    places: new MemoryPlaceRepository(store),
     resetDemoData: () => store.reset(),
   };
 }

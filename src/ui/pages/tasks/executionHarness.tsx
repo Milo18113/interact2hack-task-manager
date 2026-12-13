@@ -50,6 +50,7 @@ export function createHarness(start: Date = NOW): Harness {
     users: memory.users,
     tasks: memory.tasks,
     notices: memory.notices,
+    places: memory.places,
   } satisfies Services;
   return { services, clock };
 }

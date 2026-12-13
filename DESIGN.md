@@ -320,6 +320,14 @@ En la gestión de usuarios del administrador (PRD §2).
 - «Dar de baja» abre el mismo diálogo de §7.6, con el botón de peligro como acción: «¿Dar de baja a Ana Torres? Perderá el acceso y se retirará de sus 3 tareas. Se conserva quién confirmó cada una.» (R24).
 - Sobre la lista, el botón primario «Crear estudiante» (el bloque morado de la pantalla).
 
+#### Combobox de lugar (spec 09)
+
+- Usa el Campo de formulario con una lista filtrable. El foco permanece en la entrada y las
+  flechas indican la opción activa. Enter elige la opción y Esc cierra la lista.
+- El botón secundario de lápiz «Editar lugares» mide 44 × 44 px. Abre el diálogo con foco en
+  «Nuevo lugar» y recupera el foco cuando se cierra.
+- El diálogo permite agregar y quitar opciones. Tras quitar una fila, el foco vuelve a «Nuevo lugar».
+
 ### 7.15 Estados de pantalla
 
 | Estado | Qué se muestra |
@@ -391,6 +399,7 @@ Los íconos salen todos del componente `Icon` (`src/ui/components/Icon/`), con e
 | `chevron` | Indicador de apertura de la Señal de urgencia; flechas de reordenar pasos |
 | `close` | Cerrar el panel; «Quitar» paso o responsable |
 | `plus` | «Crear tarea», «Agregar paso» |
+| `pencil` | «Editar lugares» |
 | `board` | Destino «Tablero» de la navegación |
 | `list` | Destino «Mis tareas» de la navegación |
 | `person` | Destino «Mi cuenta» de la navegación |

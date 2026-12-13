@@ -63,3 +63,9 @@ La app usa `guardar_tarea_admin` para añadir el ID de solicitud en altas y los 
 Las RPC `guardar_avance_staff` y `confirmar_tarea_staff` devuelven la tarea actualizada.
 En `guardar_avance_staff`, `observaciones: null` conserva el valor actual y `""` lo borra.
 El tablero deriva sus estados y totales en el dominio, a partir de las tareas visibles.
+
+## Catálogo de lugares
+
+Aplica `migrations/009_lugares.sql` después de `008_descripcion_tarea.sql` antes de publicar el
+frontend de la spec 09. La migración instala el catálogo inicial y las RPC de administrador.
+Las tareas conservan su lugar como texto independiente del catálogo.

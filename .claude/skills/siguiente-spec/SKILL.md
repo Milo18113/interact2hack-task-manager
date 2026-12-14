@@ -23,9 +23,9 @@ Lleva **una** spec desde el tablero hasta un pull request listo para revisión h
 ## 2. Rama
 
 1. `git status`: si hay cambios sin commitear que no son de esta spec, **detente** y avisa; no los mezcles.
-2. Crea o cambia a la rama desde `main`:
+2. Crea o cambia a la rama desde `master`:
    - `git switch spec/NN-slug` si ya existe.
-   - Si no: `git switch main` y luego `git switch -c spec/NN-slug`.
+   - Si no: `git switch master` y luego `git switch -c spec/NN-slug`.
 
 ## 3. Leer el contexto
 
@@ -65,7 +65,7 @@ Después, en el navegador con los datos de demo (`?reset-demo` resiembra los del
 
 ## 7. Revisión adversarial
 
-1. Lanza el agente **`revisor-adversarial`** con este encargo: «Revisa el diff de `spec/NN-slug` contra `main` para la spec `docs/specs/NN-slug.md`».
+1. Lanza el agente **`revisor-adversarial`** con este encargo: «Revisa el diff de `spec/NN-slug` contra `master` para la spec `docs/specs/NN-slug.md`».
 2. Por cada hallazgo decide **Aceptado** (lo corriges y vuelves a verificar) o **Rechazado** (con la razón).
 3. Guarda la tabla de hallazgos y decisiones en `docs/specs/NN-slug/revision-adversarial.md`.
 
@@ -85,7 +85,7 @@ En el tablero `docs/backlog/README.md`, cambia el estado de la spec a «En PR».
 Escribe `docs/specs/NN-slug/pr.md` con:
 
 ```markdown
-# spec/NN-slug → main · <título corto>
+# spec/NN-slug → master · <título corto>
 
 ## Qué hace
 <resumen en lenguaje del cliente + reglas R-x.y que cubre>
@@ -102,7 +102,7 @@ Escribe `docs/specs/NN-slug/pr.md` con:
 ## Revisión humana
 - [ ] Revisé el diff y las capturas contra los wireframes
 - [ ] Probé el recorrido en el navegador
-- [ ] Apruebo el merge a main
+- [ ] Apruebo el merge a master
 ```
 
 ## 10. Cerrar

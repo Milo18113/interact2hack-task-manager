@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import type { AppErrorCode } from '../../../application/errors';
 import type { Task } from '../../../domain';
@@ -18,7 +19,12 @@ export type MyTasksState =
 export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => void } {
   const { tasks: repository } = useServices();
   const now = useNow();
-  const [state, setState] = useState<MyTasksState>({ status: 'loading' });
+  const cache = useScreenCache();
+  // Lo último que se vio de esta lista se pinta al instante; el efecto pide lo fresco (spec 12).
+  const [state, setState] = useState<MyTasksState>(() => {
+    const cached = cache.get<Task[]>('my-tasks');
+    return cached ? { status: 'ready', tasks: cached } : { status: 'loading' };
+  });
   // Cambia al pulsar «Reintentar»: vuelve a correr el efecto, que es quien pide las tareas.
   const [attempt, setAttempt] = useState(0);
 
@@ -31,6 +37,7 @@ export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => vo
       pending = true;
       try {
         const tasks = await repository.listMine();
+        cache.set('my-tasks', tasks);
         if (active) setState({ status: 'ready', tasks });
       } catch (error) {
         // Un refresco en segundo plano que falla no debe tapar la lista que ya se ve.
@@ -45,7 +52,7 @@ export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => vo
       active = false;
       clearInterval(id);
     };
-  }, [repository, attempt]);
+  }, [repository, cache, attempt]);
 
   const reload = useCallback((): void => {
     setState({ status: 'loading' });

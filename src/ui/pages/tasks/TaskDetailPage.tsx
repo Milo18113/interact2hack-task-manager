@@ -30,7 +30,8 @@ function TaskDetailScreen({ id }: { id: string | undefined }) {
   const isAdmin = profile?.role === 'admin';
   const disabledAccountIds = useDisabledAccountIds(isAdmin && detail.task?.confirmation != null);
 
-  if (detail.phase === 'loading') return <ScreenState kind="loading" count={2} />;
+  // Esqueleto con la forma del detalle (L-09): encabezado y pasos, no franjas.
+  if (detail.phase === 'loading') return <ScreenState kind="loading" shape="detail" count={4} />;
   if (detail.phase === 'error') return <ScreenState kind="error" message={detail.errorMessage} onRetry={detail.reload} />;
   if (detail.phase === 'notFound' || detail.task === null) return <NotFoundPage />;
 

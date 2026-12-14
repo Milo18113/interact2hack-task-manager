@@ -2,13 +2,17 @@ import type { ReactNode } from 'react';
 import { COMMON } from '../../copy/common';
 import { Button } from '../Button/Button';
 import { Notice } from '../Notice/Notice';
+import { Skeletons } from './Skeletons';
+import type { SkeletonShape } from './Skeletons';
 import './ScreenState.css';
 
 type ScreenStateProps =
   | {
       kind: 'loading';
-      /** Cuántos esqueletos de franja se dibujan; 3 por defecto. */
+      /** Cuántos esqueletos se dibujan (en el detalle, cuántos pasos); 3 por defecto. */
       count?: number;
+      /** Forma de lo que va a aparecer (L-09); Franja por defecto. */
+      shape?: SkeletonShape;
     }
   | {
       kind: 'empty';
@@ -29,16 +33,9 @@ type ScreenStateProps =
 /** Estados de pantalla (DESIGN.md §7.15): cargando, vacío y error con reintento. */
 export function ScreenState(props: ScreenStateProps) {
   if (props.kind === 'loading') {
-    const count = props.count ?? 3;
-    return (
-      // Esqueletos del tamaño de las franjas y sin brillo animado (§7.15). El nombre accesible
-      // es «Cargando» (spec 01 §2).
-      <div className="screen-state__skeletons" role="status" aria-label={COMMON.loading}>
-        {Array.from({ length: count }, (_, index) => (
-          <div className="screen-state__skeleton" key={index} aria-hidden="true" />
-        ))}
-      </div>
-    );
+    // Esqueletos con la forma de lo que va a aparecer y un barrido en ola (§7.15 v1.3, L-04 y L-09).
+    // El nombre accesible es «Cargando» (spec 01 §2).
+    return <Skeletons shape={props.shape ?? 'strip'} count={props.count ?? 3} />;
   }
 
   if (props.kind === 'empty') {

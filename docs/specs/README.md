@@ -14,12 +14,13 @@ Las historias y el estado de cada una están en el tablero: [`docs/backlog/READM
 | [03-gestion-de-tareas.md](03-gestion-de-tareas.md) | Crear, editar, asignar, reagendar y archivar tareas (E2). | Must | Hecha en memoria · Supabase por verificar | [wireframes](03-gestion-de-tareas/wireframes/) · [capturas](03-gestion-de-tareas/capturas/) |
 | [04-ejecucion-de-tareas.md](04-ejecucion-de-tareas.md) | «Mis tareas», detalle, checklist compartido, guardar y confirmar (E3). | Must | Hecha en memoria · Supabase por verificar | [wireframes](04-ejecucion-de-tareas/wireframes/) · [capturas](04-ejecucion-de-tareas/capturas/) |
 | [05-tablero.md](05-tablero.md) | Tablero de cumplimiento e Indicador (E4). | Must | Hecha en memoria · Supabase por verificar | [wireframes](05-tablero/wireframes/) · [capturas](05-tablero/capturas/) |
-| [06-avisos-y-senal.md](06-avisos-y-senal.md) | Avisos (R23, R25), Señal de urgencia (R27), Campana y Panel de avisos (E5). | Should | Integrada en `main` · verificación alojada pendiente | [wireframes](06-avisos-y-senal/wireframes/) · [capturas](06-avisos-y-senal/capturas/) |
+| [06-avisos-y-senal.md](06-avisos-y-senal.md) | Avisos (R23, R25), Señal de urgencia (R27), Campana y Panel de avisos (E5). | Should | Integrada en `master` · verificación alojada pendiente | [wireframes](06-avisos-y-senal/wireframes/) · [capturas](06-avisos-y-senal/capturas/) |
 | [07-navegacion.md](07-navegacion.md) | Barra inferior de íconos, sidebar, Campana arriba, «Salir», logo. | Must (transversal) | Hecha | [wireframes](07-navegacion/wireframes/) · [capturas](07-navegacion/capturas/) |
-| [08-guardar-y-confirmar.md](08-guardar-y-confirmar.md) | Un solo botón «Guardar cambios» que pasa a «Confirmar ejecución» (demo 2 dic). | Must (final) | Integrada en `main` · verificación alojada pendiente | [wireframes](08-guardar-y-confirmar/wireframes/) |
-| [09-lugares.md](09-lugares.md) | Lugar como combobox con lista administrable (demo 2 dic). | Should (final) | Integrada en `main` · verificación alojada pendiente | [wireframes](09-lugares/wireframes/) |
-| [10-descripcion-de-tarea.md](10-descripcion-de-tarea.md) | Campo «Descripción» del administrador (demo 2 dic). | Should (final) | Integrada en `main` · verificación alojada pendiente | [wireframes](10-descripcion-de-tarea/wireframes/) |
-| [11-edicion-en-ejecucion-y-reabrir.md](11-edicion-en-ejecucion-y-reabrir.md) | Edición limitada en ejecución y reapertura (demo 2 dic). | Should (final) | Integrada en `main` · verificación alojada pendiente | [wireframes](11-edicion-en-ejecucion-y-reabrir/wireframes/) |
+| [08-guardar-y-confirmar.md](08-guardar-y-confirmar.md) | Un solo botón «Guardar cambios» que pasa a «Confirmar ejecución» (demo 2 dic). | Must (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](08-guardar-y-confirmar/wireframes/) |
+| [09-lugares.md](09-lugares.md) | Lugar como combobox con lista administrable (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](09-lugares/wireframes/) |
+| [10-descripcion-de-tarea.md](10-descripcion-de-tarea.md) | Campo «Descripción» del administrador (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](10-descripcion-de-tarea/wireframes/) |
+| [11-edicion-en-ejecucion-y-reabrir.md](11-edicion-en-ejecucion-y-reabrir.md) | Edición limitada en ejecución y reapertura (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](11-edicion-en-ejecucion-y-reabrir/wireframes/) |
+| [12-pulido-ui.md](12-pulido-ui.md) | Movimiento según el manual de marca y pulido de la navegación. | Should (final) | Implementada en `spec/12-pulido-ui` · PR pendiente | [laboratorio](12-pulido-ui/wireframes/) |
 
 Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-tareas.md` → `03`, `E3-ejecucion.md` → `04`, `E4-tablero.md` → `05`, `E5-avisos.md` → `06`. Los ids de criterios (`AC-E1-01`…) no cambiaron, para no romper las referencias de los tests.
 
@@ -31,11 +32,11 @@ Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-
 4. 04 (E3) y 05 (E4) → se pueden construir en paralelo sobre los mismos datos.
 5. 06 (E5) → solo si 02–05 están completos y verificados.
 6. 07 → marco de navegación (2 dic).
-7. Para la presentación final del 14 dic: 08, luego 10 y 09, y 11.
+7. Para la presentación final del 14 dic: 08, luego 10 y 09, y 11. Al final, 12 (pulido).
 
 ## Convenciones
 
-- **Ids:** `AC-E{n}-{nn}` en las specs 02–06; `AC-NAV-{nn}` en la 07; `AC-{NN}-{nn}` en las specs 08–11. Historias: `H-E{n}-{n}` y `H-CD-{n}` (cambios del demo).
+- **Ids:** `AC-E{n}-{nn}` en las specs 02–06; `AC-NAV-{nn}` en la 07; `AC-{NN}-{nn}` en las specs 08–12. Historias: `H-E{n}-{n}`, `H-CD-{n}` (cambios del demo) y `H-PU-{n}` (pulido).
 - **Reglas propuestas:** `RP-{NN}.{n}`. Son sub-reglas que una spec propone y que todavía **no están en el PRD v1.2**; pasan al PRD cuando el equipo las aprueba.
 - **`[DECISIÓN DE SPEC]`:** algo que ni el PRD ni el DESIGN.md decidían y que la spec fijó para poder construir. Se revisa con el equipo y, si aplica, se lleva al cliente.
 - Si una spec contradice una regla del PRD, manda el PRD y se corrige la spec.

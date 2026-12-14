@@ -26,6 +26,31 @@
   opacity: 0.8;
 }
 
+/* Entra desde la derecha con la curva de entrada y sale hacia la derecha con la de barrido; el velo
+   aparece y se va de a poco (spec 12). `data-closing` lo pone closeAfterExit durante la salida. */
+.notices-panel[open] {
+  animation: entra-derecha var(--duracion-pantalla) var(--curva) both;
+}
+
+.notices-panel[open]::backdrop {
+  animation: velo-entra var(--duracion-ui) var(--curva) both;
+}
+
+.notices-panel[data-closing] {
+  animation: sale-derecha var(--duracion-salida) var(--curva-barrido) both;
+}
+
+.notices-panel[data-closing]::backdrop {
+  animation: velo-sale var(--duracion-salida) var(--curva-barrido) both;
+}
+
+/* Los avisos entran subiendo, uno tras otro, mientras el panel termina de llegar. `--i` es su orden;
+   después del octavo ya no se espera más, para que una lista larga no tarde en verse. */
+.notices-panel__list > li {
+  animation: entra-sube var(--duracion-entrada) var(--curva) both;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--escalonado));
+}
+
 /* En celular ocupa toda la pantalla; la sombra flotante solo existe en escritorio. */
 @media (max-width: 640px) {
   .notices-panel {

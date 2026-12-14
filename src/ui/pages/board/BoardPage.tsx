@@ -4,6 +4,7 @@ import { BOARD } from '../../copy/board';
 import { ButtonLink, FlashNotice, Notice, PageHeading, ScreenState } from '../../components';
 import { BoardView } from '../../components/board/BoardView';
 import { useBoardTasks } from '../../hooks/board/useBoardTasks';
+import { TopActions } from '../../layout/TopActions';
 
 /**
  * `/tablero` · Tablero de cumplimiento del administrador (E4, spec 01 §5.1, R19–R22).
@@ -25,7 +26,15 @@ export function BoardPage() {
 
   return (
     <>
-      <PageHeading title={BOARD.title} actions={isEmpty ? undefined : createTask} />
+      <PageHeading title={BOARD.title} />
+      {/* Arriba a la derecha con las acciones del marco (spec 12): en celular solo el ícono «+». */}
+      {isEmpty ? null : (
+        <TopActions>
+          <ButtonLink to="/tareas/nueva" icon="plus" className="top-action">
+            <span className="top-action__label">{BOARD.createTask}</span>
+          </ButtonLink>
+        </TopActions>
+      )}
       <FlashNotice />
 
       {state.status === 'loading' ? <ScreenState kind="loading" count={4} /> : null}

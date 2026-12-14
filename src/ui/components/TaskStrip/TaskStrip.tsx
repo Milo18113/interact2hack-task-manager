@@ -19,6 +19,7 @@ import {
   progressLabel,
   relativeDayLabel,
 } from '../../copy/tasks';
+import { markTransition } from '../../motion/screenTransition';
 import { Icon } from '../Icon/Icon';
 import { TaskBadges } from '../StatusBadge/StatusBadge';
 import './TaskStrip.css';
@@ -74,6 +75,10 @@ export function TaskStrip({ task, now, timeZone, variant, to }: TaskStripProps) 
   return (
     <Link
       to={to ?? `/tareas/${task.id}`}
+      // Abrir la tarea desliza el detalle desde la derecha (spec 12); sin soporte del navegador,
+      // la navegación es instantánea.
+      viewTransition
+      onClick={() => markTransition('adelante')}
       className={`strip strip--${status}`}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}

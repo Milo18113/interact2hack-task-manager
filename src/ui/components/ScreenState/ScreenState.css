@@ -4,12 +4,105 @@
   gap: var(--espacio-3);
 }
 
-/* Mismo alto aproximado que una franja, para que la lista no salte al cargar. */
-.screen-state__skeleton {
-  height: 168px;
+/* Esqueletos con la forma de lo que va a llegar (L-09): mismos rellenos, bordes y alturas que la
+   Franja, el Aviso o el paso, para que la pantalla no salte al llegar los datos. */
+.skeleton {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  overflow: hidden;
   background: var(--color-superficie);
   border-top: var(--borde-componente) solid var(--color-borde);
   border-bottom: var(--borde-componente) solid var(--color-borde);
+}
+
+/* Barrido en ola (L-04): una banda clara cruza cada esqueleto con la curva de barrido de la marca. */
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--degradado-carga);
+  transform: translateX(-100%);
+  animation: barrido-carga var(--duracion-carga) var(--curva-barrido) infinite;
+}
+
+.skeleton:nth-child(2)::after { animation-delay: calc(var(--duracion-carga) * 0.08); }
+.skeleton:nth-child(3)::after { animation-delay: calc(var(--duracion-carga) * 0.16); }
+.skeleton:nth-child(4)::after { animation-delay: calc(var(--duracion-carga) * 0.24); }
+
+@keyframes barrido-carga {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* Un bucle infinito no tiene sentido con movimiento reducido: el esqueleto queda quieto (L-03). */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    display: none;
+  }
+}
+
+.skeleton__bone {
+  display: block;
+  height: var(--espacio-3);
+  background: var(--color-borde);
+}
+
+.skeleton__bone--kicker { width: 120px; }
+.skeleton__bone--badge { width: 104px; height: var(--espacio-5); }
+.skeleton__bone--title { width: 85%; height: var(--espacio-5); }
+.skeleton__bone--title-short { width: 55%; height: var(--espacio-5); }
+.skeleton__bone--meta { width: 45%; }
+.skeleton__bone--meta-short { width: 35%; }
+.skeleton__bone--bar { width: 100%; height: var(--alto-progreso); margin-top: var(--espacio-2); }
+.skeleton__bone--heading { width: 90%; height: calc(var(--espacio-6) + var(--espacio-1)); }
+.skeleton__bone--heading-short { width: 60%; height: calc(var(--espacio-6) + var(--espacio-1)); }
+.skeleton__bone--numeral { width: 28px; height: var(--espacio-5); }
+.skeleton__bone--box { width: 28px; height: 28px; }
+
+/* Aviso: borde izquierdo de 6 px en vez de las líneas de la Franja. */
+.skeleton--notice {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: var(--borde-aviso) solid var(--color-borde);
+}
+
+/* Encabezado del detalle: sin fondo ni borde, solo los huesos sobre la pantalla. */
+.skeleton--plain {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* Paso del checklist: numeral, texto y casilla en una fila de 60 px. */
+.skeleton--step {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: var(--espacio-4);
+  min-height: 60px;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-top: var(--borde-paso) solid var(--color-borde);
+  border-bottom: 0;
+}
+
+.skeleton--step .skeleton__bone--meta {
+  width: 70%;
+}
+
+.screen-state__skeletons--detail {
+  max-width: 720px;
+}
+
+.skeleton__gap {
+  margin-top: var(--espacio-4);
+}
+
+/* En el Panel de avisos los esqueletos llevan el mismo margen que la lista. */
+.notices-panel .screen-state__skeletons {
+  padding: var(--espacio-4);
 }
 
 .screen-state--empty {

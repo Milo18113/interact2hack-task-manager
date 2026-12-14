@@ -35,7 +35,7 @@ Wireframes en [`08-guardar-y-confirmar/wireframes/`](08-guardar-y-confirmar/wire
 | --- | --- | --- |
 | Detalle con pasos pendientes | `/tareas/:id` | «Guardar cambios» con ícono `save`; ayuda arriba: «Con los 5 pasos marcados podrás confirmar la ejecución.» |
 | Diálogo «¿Confirmar la ejecución?» | sobre `/tareas/:id` | Aparece al guardar con todo marcado: «Confirmar ejecución» y «Aún no». |
-| Detalle con todo marcado tras «Aún no» | `/tareas/:id` | «Confirmar ejecución» con ícono `check`; ayuda: «Todos los pasos están marcados.» |
+| Detalle con todo marcado tras «Aún no» | `/tareas/:id` | «Confirmar ejecución» con ícono `check`; ayuda: «Todos los pasos están marcados.» **Actualizado por la [spec 12](12-pulido-ui.md) (L-01):** la ayuda sigue siendo «Con los 5 pasos marcados podrás confirmar la ejecución.» y el botón destella dos veces. |
 
 ## Criterios DADO / CUANDO / ENTONCES
 

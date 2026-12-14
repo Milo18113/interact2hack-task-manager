@@ -39,6 +39,7 @@ Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mens
 | Elemento | Texto |
 | --- | --- |
 | Marca (enlace a `/`) | «Staff · Interact2Hack» |
+| Pie del sidebar (desde 1025 px, encima de «Salir»; spec 12) | El nombre de la persona y, debajo, su perfil: «Administrador» o «Staff» |
 | Nombre accesible de la navegación (`<nav aria-label>`) | «Principal» |
 | Nombre accesible de la Campana | «Avisos, {n} sin leer» · con 0: «Avisos» |
 | Enlace para saltar al contenido | «Saltar al contenido» |
@@ -183,9 +184,7 @@ Si la tarea tiene una descripción, se muestra como «Descripción» debajo de l
 
 | Situación | Ayuda | Botón |
 | --- | --- | --- |
-| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
-| Todos los pasos marcados, con cambios sin guardar | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
-| Todos los pasos guardados y sin cambios | «Todos los pasos están marcados.» | Primario «Confirmar ejecución» (ícono `check`) |
+| Tarea abierta (con pasos por marcar, con todo marcado o con todo guardado) | «Con los {total} pasos marcados podrás confirmar la ejecución.» La ayuda **no cambia** al marcar ni al guardar (spec 12, L-01). | Primario «Guardar cambios» (ícono `save`); con todos los pasos guardados y sin cambios, «Confirmar ejecución» (ícono `check`) |
 | Completada (solo lectura) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» | Sin botón |
 | Vencida (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | La acción corresponde al avance y al borrador, igual que en las filas anteriores. |
 

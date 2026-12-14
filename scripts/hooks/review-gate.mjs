@@ -39,7 +39,7 @@ function bloquear(motivo) {
     [
       `Puerta de revisión adversarial: no se escribe ${relativo} todavía.`,
       motivo,
-      'Pasos: lanza el agente `revisor-adversarial` sobre el diff de la rama contra main, guarda su',
+      'Pasos: lanza el agente `revisor-adversarial` sobre el diff de la rama contra master, guarda su',
       `informe en ${revisionRelativa} con la tabla «# · Severidad · Hallazgo · Evidencia · Decisión · Razón»`,
       '(Decisión = Aceptado o Rechazado en cada fila) y vuelve a escribir el PR (AGENTS.md §9).',
     ].join('\n') + '\n',

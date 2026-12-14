@@ -1,0 +1,136 @@
+/*
+ * Movimiento de la herramienta (DESIGN.md §5.5, spec 12). Solo tokens (D-01 a D-03).
+ * Brandboard §10: entradas con `--curva`, barridos y salidas con `--curva-barrido`, «entrar
+ * subiendo», nada de rebotes. Con movimiento reducido las duraciones de tokens.css valen 0 y todo
+ * aparece en su sitio (L-03, D-21).
+ *
+ * Aquí viven los keyframes que comparten varios componentes y la transición entre la lista y el
+ * detalle de tarea. Lo propio de cada componente vive en su CSS.
+ */
+
+@keyframes entra-derecha {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes sale-derecha {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+/* La pantalla que queda detrás se corre un poco y se apaga, como la navegación del sistema. */
+@keyframes queda-detras {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(-20%); opacity: 0.4; }
+}
+
+@keyframes vuelve-de-detras {
+  from { transform: translateX(-20%); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+
+/* «Entrar subiendo» del brandboard, con la distancia corta de app. */
+@keyframes entra-sube {
+  from { opacity: 0; transform: translateY(var(--distancia-entrada)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sale-baja {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(var(--distancia-entrada)); }
+}
+
+/* Barrido de la marca: se descubre de izquierda a derecha y se borra hacia la derecha. */
+@keyframes barrido-entra {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes barrido-sale {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes desaparece {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ─── Lista ⇄ detalle de tarea (View Transitions, L-02) ───
+   React Router envuelve la navegación de la Franja y del «‹ Mis tareas» en
+   `document.startViewTransition`. Se desliza la captura de la pantalla entera (`root`): es lo que
+   el estudiante ve, con el scroll en el que estaba, así la lista de atrás no salta al inicio. El
+   sidebar, la marca y la barra inferior llevan su propio nombre (AppShell.css) y se quedan quietos.
+   `data-transicion` en <html> dice el sentido; lo pone `markTransition` justo antes de navegar.
+   Sin soporte del navegador, la navegación es instantánea, igual que antes. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+:root[data-transicion='adelante']::view-transition-old(root) {
+  animation: queda-detras var(--duracion-pantalla) var(--curva) both;
+}
+
+:root[data-transicion='adelante']::view-transition-new(root) {
+  animation: entra-derecha var(--duracion-pantalla) var(--curva) both;
+}
+
+/* Al volver, la pantalla de arriba sale por la derecha con la curva de barrido y la de abajo vuelve. */
+:root[data-transicion='atras']::view-transition-old(root) {
+  z-index: 1;
+  animation: sale-derecha var(--duracion-salida) var(--curva-barrido) both;
+}
+
+:root[data-transicion='atras']::view-transition-new(root) {
+  animation: vuelve-de-detras var(--duracion-salida) var(--curva-barrido) both;
+}
+
+/* El marco fijo no se mueve: sin fundido entre dos capturas iguales. Si en la pantalla nueva no
+   existe (la barra inferior se oculta en el detalle), se va con un fundido corto. */
+::view-transition-group(marco-nav),
+::view-transition-group(marco-marca) {
+  animation-duration: var(--duracion-salida);
+}
+
+/* La barra de acción del detalle sube o baja con su pantalla, sin deslizarse de lado. */
+::view-transition-new(barra-accion) {
+  animation: entra-sube var(--duracion-pantalla) var(--curva) both;
+}
+
+::view-transition-old(barra-accion) {
+  animation: desaparece var(--duracion-salida) var(--curva-barrido) both;
+}
+
+
+/* Velo de los diálogos y del Panel de avisos: el negro de marca al 80 % (como su ::backdrop). */
+@keyframes velo-entra {
+  from { opacity: 0; }
+  to { opacity: 0.8; }
+}
+
+@keyframes velo-sale {
+  from { opacity: 0.8; }
+  to { opacity: 0; }
+}
+
+/* ─── Entrada de cada pantalla (spec 12) ───
+   Los bloques de la pantalla (título, Señal, secciones, formularios, esqueletos) entran subiendo uno
+   tras otro, igual en todas. Un bloque es un hijo directo de la `<section>` de la página o, si la
+   página no la tiene (Tablero), un hijo directo de `<main>`. Lo que llega después (los datos que
+   reemplazan al esqueleto) entra igual al montarse.
+   Fuera: el detalle de tarea (ya se desliza y solo puede fundirse: lleva la barra fija), los
+   diálogos (tienen su propia entrada) y los contenedores cuyos hijos ya entran en orden. */
+:is(.shell__main > section > *, .shell__main > :not(section)):not(.task-detail, dialog, .task-groups, .board-view__sections) {
+  animation: entra-sube var(--duracion-entrada) var(--curva) both;
+}
+
+:is(.shell__main > section > *, .shell__main > :not(section)):nth-child(2) { animation-delay: var(--escalonado); }
+:is(.shell__main > section > *, .shell__main > :not(section)):nth-child(3) { animation-delay: calc(var(--escalonado) * 2); }
+:is(.shell__main > section > *, .shell__main > :not(section)):nth-child(4) { animation-delay: calc(var(--escalonado) * 3); }
+:is(.shell__main > section > *, .shell__main > :not(section)):nth-child(n + 5) { animation-delay: calc(var(--escalonado) * 4); }

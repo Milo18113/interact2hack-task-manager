@@ -85,7 +85,8 @@ describe('guards y marco (spec 01 §1 y §2)', () => {
     const { services } = setup('/estudiantes', 'supabase');
     await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
     expect(await screen.findByRole('heading', { name: 'Estudiantes' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Crear estudiante' })).toBeTruthy();
+    // Acción de arriba (spec 12): se ve «Nuevo» y su nombre accesible es «Nuevo estudiante».
+    expect(await screen.findByRole('link', { name: 'Nuevo estudiante' })).toBeTruthy();
   });
 
   it('abre el detalle asignado, oculta avisos remotos y rechaza tareas no visibles', async () => {

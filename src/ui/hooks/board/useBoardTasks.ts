@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { AppErrorCode } from '../../../application/errors';
@@ -36,7 +37,12 @@ export interface UseBoardTasks {
  */
 export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTasks {
   const { tasks: repository, clock } = useServices();
-  const [state, setState] = useState<BoardState>({ status: 'loading' });
+  const cache = useScreenCache();
+  // Lo último que se vio del tablero se pinta al instante; el efecto pide lo fresco (spec 12).
+  const [state, setState] = useState<BoardState>(() => {
+    const cached = cache.get<Task[]>('board');
+    return cached ? { status: 'ready', tasks: cached, now: clock.now(), refreshFailed: false } : { status: 'loading' };
+  });
   // «Reintentar» cambia este número para que el efecto vuelva a sincronizarse con el repositorio.
   const [attempt, setAttempt] = useState(0);
 
@@ -50,6 +56,7 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
       pending = true;
       try {
         const tasks = await repository.listForBoard();
+        cache.set('board', tasks);
         if (!active) return;
         setState({ status: 'ready', tasks, now: clock.now(), refreshFailed: false });
       } catch (error) {
@@ -77,7 +84,7 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [repository, clock, refreshMs, attempt]);
+  }, [repository, clock, cache, refreshMs, attempt]);
 
   const retry = useCallback((): void => {
     setState({ status: 'loading' });

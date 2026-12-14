@@ -11,7 +11,7 @@ La herramienta convierte cada tarea en un **checklist paso a paso**, con fecha y
 
 Proyecto final de Desarrollo Web 2 (USFQ), construido con un harness (`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`), specs y revisión adversarial.
 
-**Estado al 13 de diciembre de 2026:** las specs 06 y 08–11 están integradas en `main`. El recorrido de pruebas puede usar el proyecto Supabase alojado. La verificación automatizada pasó y quedan las pruebas con cuentas reales y la configuración de acceso. Consulta el [plan de verificación](docs/specs/verificacion.md).
+**Estado al 13 de diciembre de 2026:** las specs 06 y 08–11 están integradas en `master`. El recorrido de pruebas puede usar el proyecto Supabase alojado. La verificación automatizada pasó y quedan las pruebas con cuentas reales y la configuración de acceso. Consulta el [plan de verificación](docs/specs/verificacion.md).
 
 ### Stack
 
@@ -124,10 +124,10 @@ Las cuentas del seed de Supabase (solo para una base local y descartable) están
 ```text
 tablero (docs/backlog) → /siguiente-spec → rama spec/NN-slug → implementar con el harness
 → verificación (typecheck, lint, test, check:design, build) → revisor-adversarial
-→ resultados y pendientes en la spec → PR con revisión humana → merge a main
+→ resultados y pendientes en la spec → PR con revisión humana → merge a master
 ```
 
-La rama principal es **`main`**. Se llamó `master` hasta el 13 de diciembre de 2026, cuando se renombró para cumplir con la estructura de la entrega final; los registros anteriores (PR del Avance 3 y `pr.md` de las specs 06 a 11) la siguen nombrando `master`. Las specs 06 y 08–11 se trabajaron en ramas `spec/NN-slug` y ya están en `main`. El [registro del Avance 3](docs/entregas/avance-3/) conserva la evidencia de la entrega anterior. Los commits y los push los hace el equipo, no el agente.
+La rama principal es **`master`** (se decidió no renombrarla a `main` para no romper las ramas y las copias locales del equipo). Las specs 06 y 08–11 se trabajaron en ramas `spec/NN-slug` y ya están en `master`. El [registro del Avance 3](docs/entregas/avance-3/) conserva la evidencia de la entrega anterior. Los commits y los push los hace el equipo, no el agente.
 
 ## Estructura del repositorio
 

@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // Dobles de lo que jsdom no implementa (scrollTo de ScrollRestoration, spec 12).
+    setupFiles: ['src/test/setup.ts'],
   },
 });

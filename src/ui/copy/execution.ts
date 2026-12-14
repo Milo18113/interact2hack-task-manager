@@ -35,8 +35,6 @@ export const TASK_DETAIL = {
   /** Ayuda de la barra inferior (spec 01 §4.3). */
   bar: {
     missing: (total: number): string => `Con los ${total} pasos marcados podrás confirmar la ejecución.`,
-    allMarked: 'Están todos los pasos. Guarda para confirmar la ejecución.',
-    readyToConfirm: 'Todos los pasos están marcados.',
     overdue: (time: string): string => `Venció a las ${time}. Todavía puedes completarla.`,
     archived: 'Esta tarea se archivó y ya no se puede modificar.',
   },

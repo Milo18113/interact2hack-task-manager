@@ -39,3 +39,13 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Al llegar los datos, los grupos entran subiendo uno tras otro (spec 12, brandboard §10). */
+.board-view__sections > .board-section {
+  animation: entra-sube var(--duracion-entrada) var(--curva) both;
+}
+
+.board-view__sections > .board-section:nth-child(2) { animation-delay: calc(var(--escalonado) * 2); }
+.board-view__sections > .board-section:nth-child(3) { animation-delay: calc(var(--escalonado) * 4); }
+.board-view__sections > .board-section:nth-child(4) { animation-delay: calc(var(--escalonado) * 6); }
+.board-view__sections > .board-section:nth-child(n + 5) { animation-delay: calc(var(--escalonado) * 8); }

@@ -5,8 +5,16 @@
 .shell {
   /* Medidas propias del marco: no hay token de ancho de sidebar ni de alto de barra. */
   --shell-ancho-sidebar: 264px;
-  --shell-marca-alto: calc(var(--alto-tactil) + var(--espacio-5));
+  /* Franja de la marca: el logo (48 px, BrandLogo) con su zona de protección arriba y abajo
+     (brandboard §02: X = alto del «2» ≈ 19 px; DT-10). En celular, 16 px y sin línea debajo: el
+     siguiente elemento, el título, queda más lejos que X. */
+  --shell-logo-alto: calc(var(--alto-tactil) + var(--espacio-1));
+  --shell-marca-alto: calc(var(--shell-logo-alto) + 2 * var(--espacio-4));
   --shell-nav-alto: calc(var(--alto-tactil) + var(--espacio-4));
+  /* Indicador del destino activo: la misma línea de 3 px del paso pendiente (spec 12, DT-07). */
+  --shell-indicador: var(--borde-paso);
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
 }
 
@@ -35,7 +43,8 @@
   outline-offset: calc(-1 * var(--espacio-2));
 }
 
-/* Encabezado: marca a la izquierda, Campana a la derecha. */
+/* Encabezado: marca a la izquierda y las acciones de arriba (la Campana, el botón de la pantalla)
+   a la derecha, en la misma fila (spec 12). */
 .shell__topbar {
   display: flex;
   align-items: center;
@@ -43,7 +52,6 @@
   gap: var(--espacio-3);
   min-height: var(--shell-marca-alto);
   padding: 0 var(--espacio-4);
-  border-bottom: var(--borde-fino) solid var(--color-borde);
 }
 
 .shell__brand {
@@ -57,6 +65,34 @@
   text-decoration: none;
 }
 
+.shell__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+}
+
+/* El hueco del portal no dibuja caja: sus botones son parte de la fila. */
+.shell__page-actions {
+  display: contents;
+}
+
+/* Botón de la pantalla en el encabezado: hasta 1024 px es un cuadrado de 52 px solo con el «+»; el
+   texto queda como nombre accesible, oculto a la vista. Mismo alto que todos los botones (§7.1). */
+.shell .top-action {
+  width: var(--alto-boton);
+  padding: 0;
+}
+
+.top-action__label {
+  position: absolute;
+  width: var(--borde-fino);
+  height: var(--borde-fino);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Navegación: lista de destinos + «Salir». */
 .shell__nav-list {
   display: flex;
@@ -66,6 +102,7 @@
 }
 
 .shell__link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--espacio-3);
@@ -89,10 +126,26 @@
 }
 
 /* Destino activo: relleno morado apagado (`--color-nav-activo`, distinto del morado de la Señal) y
-   texto blanco. No va solo en color: el ícono y el nombre lo acompañan y `aria-current` lo anuncia. */
-.shell__link[aria-current='page'] {
+   texto blanco. No va solo en color: el ícono y el nombre lo acompañan y `aria-current` lo anuncia.
+   `aria-current="true"`: la pantalla actual es de su sección (detalle, formularios), misma apariencia. */
+.shell__link[aria-current] {
   color: var(--color-texto);
   background: var(--color-nav-activo);
+}
+
+/* Indicador del activo (spec 12): una línea de 3 px en `--color-accion`, a la izquierda en el sidebar
+   y arriba en la barra inferior. Contra el fondo da 5.98:1 y contra `--color-nav-activo` 3.58:1, así
+   que el estado ya no depende solo del relleno (1.67:1, DT-07, WCAG 1.4.11). Es una línea, no un
+   bloque: no cuenta como bloque morado (principio 2). Crece desde el centro al activarse. */
+.shell__link::before {
+  content: '';
+  position: absolute;
+  background: var(--color-accion);
+  transition: transform var(--duracion-barrido) var(--curva);
+}
+
+.shell__link:not([aria-current])::before {
+  transform: scale(0);
 }
 
 /* El anillo va hacia dentro: la barra y el sidebar recortan lo que sobresale. */
@@ -100,10 +153,47 @@
   outline-offset: calc(-1 * var(--grosor-foco));
 }
 
+/* El fondo opaco y el alto completo hacen que la pantalla que entra tape a la que se va. */
 .shell__main {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: var(--ancho-contenedor);
   margin: 0 auto;
   padding: var(--espacio-5) var(--espacio-4) var(--espacio-7);
+  background: var(--color-fondo);
+}
+
+/* La navegación fija se captura aparte en la transición lista ⇄ detalle y no se desliza (motion.css). */
+.shell__nav {
+  view-transition-name: marco-nav;
+}
+
+/* Pie del sidebar: nombre y perfil encima de «Salir». Solo se ve en escritorio. */
+.shell__account {
+  display: none;
+}
+
+.shell__user {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  min-width: 0;
+}
+
+.shell__user-name {
+  overflow: hidden;
+  color: var(--color-texto);
+  font: var(--texto-nav);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell__user-role {
+  color: var(--color-texto-suave);
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
 }
 
 .shell__main:focus {
@@ -132,6 +222,14 @@
     justify-content: center;
     min-height: var(--shell-nav-alto);
     padding: 0;
+  }
+
+  /* Indicador arriba, sobre la línea de la barra. */
+  .shell__nav-list .shell__link::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--shell-indicador);
   }
 
   /* El texto sigue en el DOM como nombre accesible; solo se oculta a la vista. */
@@ -177,28 +275,66 @@
     padding-left: var(--shell-ancho-sidebar);
   }
 
-  /* Encabezado sin marca ni línea: solo la Campana a la derecha. Sin Campana (administrador) queda
-     vacío y sin alto. */
+  /* En escritorio la franja de la marca crece para dejar la zona de protección completa (24 px
+     arriba y abajo, más que X). */
+  .shell {
+    position: relative;
+    --shell-marca-alto: calc(var(--shell-logo-alto) + 2 * var(--espacio-5));
+  }
+
+  /* Sin barra de encabezado (spec 12): el encabezado no ocupa alto y se superpone al contenido, con
+     la misma geometría que `.shell__main`, para que las acciones de arriba queden a la derecha del
+     título de la pantalla, en su misma fila. Antes era una franja vacía con solo la Campana. */
   .shell__topbar {
+    position: absolute;
+    top: 0;
+    left: var(--shell-ancho-sidebar);
+    right: 0;
+    z-index: 2;
+    display: block;
     min-height: 0;
-    justify-content: flex-end;
     padding: 0;
-    border-bottom: 0;
+    /* La caja cubre el ancho del contenido: solo las acciones reciben toques. */
+    pointer-events: none;
   }
 
-  .shell__bell {
-    padding: var(--espacio-3) var(--espacio-6) 0;
+  .shell__actions {
+    /* Alto de la línea del título (`--texto-pantalla`: 40 px × 0.9): las acciones se centran en ella. */
+    height: calc(var(--espacio-6) + var(--espacio-6) + var(--espacio-1));
+    max-width: var(--ancho-contenedor);
+    margin: 0 auto;
+    padding: var(--espacio-6) var(--espacio-6) 0;
   }
 
-  /* La marca se fija en la cabecera del sidebar. */
+  .shell__actions > *,
   .shell__brand {
+    pointer-events: auto;
+  }
+
+  /* Escritorio: el botón de la pantalla con su texto («Crear tarea», «Nuevo»). */
+  .top-action__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .shell .top-action {
+    width: auto;
+    padding: 0 var(--espacio-5);
+  }
+
+  /* La marca se fija en la cabecera del sidebar; como el sidebar, no se desliza (motion.css). */
+  .shell__brand {
+    view-transition-name: marco-marca;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 3;
     width: var(--shell-ancho-sidebar);
     height: var(--shell-marca-alto);
-    padding: 0 var(--espacio-4);
+    padding: 0 var(--espacio-5);
     border-bottom: var(--borde-fino) solid var(--color-borde);
   }
 
@@ -225,15 +361,31 @@
     width: 100%;
   }
 
-  /* «Salir» al pie del sidebar. */
-  .shell__signout {
+  /* Indicador a la izquierda, a todo el alto del destino. */
+  .shell__link::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--shell-indicador);
+  }
+
+  /* Nombre, perfil y «Salir» al pie del sidebar, separados del resto por una línea. */
+  .shell__account {
+    display: grid;
+    gap: var(--espacio-1);
     margin-top: auto;
+    padding-top: var(--espacio-3);
+    border-top: var(--borde-fino) solid var(--color-borde);
+  }
+
+  .shell__signout {
     width: 100%;
   }
 
   /* La barra fija del detalle (H-19) empieza donde acaba el sidebar. `.shell` sube la especificidad:
      TaskDetail.css define `.action-bar { left: 0 }` y, según el orden de carga, ganaría. */
-  .shell .action-bar {
+  .shell .action-bar,
+  .shell .feedback-toast {
     left: var(--shell-ancho-sidebar);
   }
 }

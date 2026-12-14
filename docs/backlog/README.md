@@ -27,25 +27,29 @@ Actualizado el 13 de diciembre de 2026, después de integrar las specs de la pre
 | [H-E3-3 · Confirmar la ejecución](E3-ejecucion-de-tareas.md#h-e3-3--confirmar-la-ejecución) | E3 | [04](../specs/04-ejecucion-de-tareas.md) | Must | Hecha (memoria) · actualizado por la spec 08 | Milo · Juanda |
 | [H-E4-1 · Lo vencido primero](E4-tablero.md#h-e4-1--ver-primero-lo-vencido-y-lo-que-está-en-ejecución) | E4 | [05](../specs/05-tablero.md) | Must | Hecha (memoria) · Supabase por verificar | Milo · Juanda |
 | [H-E4-2 · Conteo por estado](E4-tablero.md#h-e4-2--ver-cuántas-tareas-hay-en-cada-estado) | E4 | [05](../specs/05-tablero.md) | Must | Hecha | Milo |
-| [H-E5-1 · Tareas nuevas y por vencer](E5-avisos.md#h-e5-1--enterarme-de-tareas-nuevas-y-por-vencer) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-E5-2 · Cambios en mis tareas](E5-avisos.md#h-e5-2--enterarme-de-cambios-en-mis-tareas) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-E5-3 · Señal de urgencia](E5-avisos.md#h-e5-3--ver-de-un-vistazo-qué-exige-atención) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo |
-| [H-E5-4 · Releer avisos](E5-avisos.md#h-e5-4--releer-avisos-anteriores) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
+| [H-E5-1 · Tareas nuevas y por vencer](E5-avisos.md#h-e5-1--enterarme-de-tareas-nuevas-y-por-vencer) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-E5-2 · Cambios en mis tareas](E5-avisos.md#h-e5-2--enterarme-de-cambios-en-mis-tareas) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-E5-3 · Señal de urgencia](E5-avisos.md#h-e5-3--ver-de-un-vistazo-qué-exige-atención) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo |
+| [H-E5-4 · Releer avisos](E5-avisos.md#h-e5-4--releer-avisos-anteriores) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
 
 ## Presentación final (14 de diciembre)
 
 | Historia | Épica | Spec | Prioridad | Estado | Responsable |
 | --- | --- | --- | --- | --- | --- |
-| [H-CD-1 · Un solo botón en el detalle](E-cambios-demo-2-dic.md#h-cd-1--un-solo-botón-en-el-detalle) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Integrada en `main` · verificación alojada pendiente | Milo |
-| [H-CD-2 · Confirmar tras «Aún no»](E-cambios-demo-2-dic.md#h-cd-2--confirmar-después-de-responder-aún-no) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Integrada en `main` · verificación alojada pendiente | Milo |
-| [H-CD-3 · Lugar de una lista](E-cambios-demo-2-dic.md#h-cd-3--elegir-el-lugar-de-una-lista) | E2 | [09](../specs/09-lugares.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-CD-4 · Administrar lugares](E-cambios-demo-2-dic.md#h-cd-4--administrar-la-lista-de-lugares) | E2 | [09](../specs/09-lugares.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-CD-5 · Descripción de la tarea](E-cambios-demo-2-dic.md#h-cd-5--agregar-una-descripción-a-la-tarea) | E2 | [10](../specs/10-descripcion-de-tarea.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-CD-6 · Leer la descripción](E-cambios-demo-2-dic.md#h-cd-6--leer-la-descripción-en-el-detalle) | E3 | [10](../specs/10-descripcion-de-tarea.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo |
-| [H-CD-7 · No editar en ejecución](E-cambios-demo-2-dic.md#h-cd-7--no-editar-una-tarea-en-ejecución) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| [H-CD-8 · Reabrir completadas](E-cambios-demo-2-dic.md#h-cd-8--reabrir-una-tarea-completada) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `main` · verificación alojada pendiente | Milo · Juanda |
-| Avisos en Supabase (tabla `avisos`, RPC y adapter) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `main` · verificación alojada pendiente | Juanda |
+| [H-CD-1 · Un solo botón en el detalle](E-cambios-demo-2-dic.md#h-cd-1--un-solo-botón-en-el-detalle) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Integrada en `master` · verificación alojada pendiente | Milo |
+| [H-CD-2 · Confirmar tras «Aún no»](E-cambios-demo-2-dic.md#h-cd-2--confirmar-después-de-responder-aún-no) | E3 | [08](../specs/08-guardar-y-confirmar.md) | Must | Integrada en `master` · verificación alojada pendiente | Milo |
+| [H-CD-3 · Lugar de una lista](E-cambios-demo-2-dic.md#h-cd-3--elegir-el-lugar-de-una-lista) | E2 | [09](../specs/09-lugares.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-CD-4 · Administrar lugares](E-cambios-demo-2-dic.md#h-cd-4--administrar-la-lista-de-lugares) | E2 | [09](../specs/09-lugares.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-CD-5 · Descripción de la tarea](E-cambios-demo-2-dic.md#h-cd-5--agregar-una-descripción-a-la-tarea) | E2 | [10](../specs/10-descripcion-de-tarea.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-CD-6 · Leer la descripción](E-cambios-demo-2-dic.md#h-cd-6--leer-la-descripción-en-el-detalle) | E3 | [10](../specs/10-descripcion-de-tarea.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo |
+| [H-CD-7 · No editar en ejecución](E-cambios-demo-2-dic.md#h-cd-7--no-editar-una-tarea-en-ejecución) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| [H-CD-8 · Reabrir completadas](E-cambios-demo-2-dic.md#h-cd-8--reabrir-una-tarea-completada) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
+| Avisos en Supabase (tabla `avisos`, RPC y adapter) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Juanda |
 | Verificar el recorrido en Supabase alojado | E1–E5 | 02–06, 08–11 | Must | Pendiente | Juanda |
+| [H-PU-1 · Movimiento](E-pulido-entrega-final.md#h-pu-1--ver-con-movimiento-qué-pasó) | E3 · E5 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · PR pendiente | Milo |
+| [H-PU-2 · Ayuda que no salta](E-pulido-entrega-final.md#h-pu-2--una-ayuda-que-no-salta) | E3 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · PR pendiente | Milo |
+| [H-PU-3 · No olvidar confirmar](E-pulido-entrega-final.md#h-pu-3--no-olvidar-confirmar) | E3 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · PR pendiente | Milo |
+| [H-PU-4 · Dónde estoy y con qué cuenta](E-pulido-entrega-final.md#h-pu-4--saber-dónde-estoy-y-con-qué-cuenta) | Marco | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · PR pendiente | Milo |
 
 **Siguiente paso:** [recorrido de aceptación en Supabase](../specs/verificacion.md#recorrido-en-supabase-alojado).
 

@@ -8,7 +8,7 @@ import type { Services } from '../../app/services';
 import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../../infrastructure/memory';
 import { COMMON } from '../copy/common';
 import { appRoutes } from '../routes';
-import { hidesBottomNav, navDestinations } from './navigation';
+import { hidesBottomNav, navCurrent, navDestinations } from './navigation';
 
 afterEach(cleanup);
 
@@ -154,5 +154,64 @@ describe('navegación del marco (DESIGN.md §7.16)', () => {
     fromPage?.click();
     await waitFor(() => expect(router.state.location.pathname).toBe('/ingresar'));
     expect(await services.auth.currentSession()).toBeNull();
+  });
+});
+
+describe('Navegación pulida (spec 12)', () => {
+  it('navCurrent: «page» en la pantalla del destino, «true» en su sección y nada fuera', () => {
+    const [board, students, account] = navDestinations('admin');
+    const [myTasks] = navDestinations('student');
+    expect(navCurrent(board!, '/tablero')).toBe('page');
+    expect(navCurrent(board!, '/tareas/t-1')).toBe('true');
+    expect(navCurrent(board!, '/tareas/nueva')).toBe('true');
+    expect(navCurrent(board!, '/tareas/t-1/editar')).toBe('true');
+    expect(navCurrent(students!, '/estudiantes/nuevo')).toBe('true');
+    expect(navCurrent(students!, '/tareas/t-1')).toBeUndefined();
+    expect(navCurrent(account!, '/tareas/t-1')).toBeUndefined();
+    expect(navCurrent(myTasks!, '/tareas/t-1')).toBe('true');
+  });
+
+  it('en el detalle de una tarea, «Mis tareas» queda marcado como la sección actual (AC-12-08)', async () => {
+    const { services } = setup('/tareas/t-stand');
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    const nav = await screen.findByRole('navigation', { name: COMMON.nav.label });
+    const myTasks = await within(nav).findByRole('link', { name: COMMON.nav.myTasks });
+    await waitFor(() => expect(myTasks.getAttribute('aria-current')).toBe('true'));
+    expect(within(nav).getByRole('link', { name: COMMON.nav.account }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('el pie del sidebar dice quién tiene la sesión y con qué perfil (AC-12-09)', async () => {
+    const { services } = setup('/');
+    await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
+    await screen.findByRole('heading', { name: 'Tablero' });
+    const footer = document.querySelector('.shell__account');
+    expect(footer?.textContent).toContain(COMMON.nav.roles.admin);
+    expect(within(footer as HTMLElement).getByRole('button', { name: COMMON.nav.signOut })).toBeTruthy();
+  });
+});
+
+describe('Acciones de arriba y caché de pantallas (spec 12)', () => {
+  it('«Crear tarea» y «Nuevo» van en el encabezado, con el texto como nombre accesible (AC-12-12)', async () => {
+    const { services, router } = setup('/');
+    await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
+    const create = await screen.findByRole('link', { name: 'Crear tarea' });
+    expect(create.closest('header.shell__topbar')).not.toBeNull();
+    await router.navigate('/estudiantes');
+    const newStudent = await screen.findByRole('link', { name: 'Nuevo estudiante' });
+    expect(newStudent.closest('header.shell__topbar')).not.toBeNull();
+    expect(newStudent.textContent).toBe('Nuevo');
+  });
+
+  it('al volver a «Mis tareas» la lista aparece sin esqueletos, con lo último que se cargó (AC-12-13)', async () => {
+    const { services, router } = setup('/');
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    await screen.findByRole('heading', { name: 'Mis tareas' });
+    await waitFor(() => expect(document.querySelector('.task-groups')).not.toBeNull());
+    await router.navigate('/cuenta');
+    await screen.findByRole('heading', { name: 'Mi cuenta' });
+    await router.navigate('/mis-tareas');
+    // Mismo render que la navegación: sin esperar a la red, ya hay grupos y ningún «Cargando».
+    expect(document.querySelector('.task-groups')).not.toBeNull();
+    expect(screen.queryByRole('status', { name: COMMON.loading })).toBeNull();
   });
 });

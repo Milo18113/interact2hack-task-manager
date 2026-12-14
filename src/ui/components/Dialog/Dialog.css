@@ -21,6 +21,22 @@
 .dialog[open] {
   display: grid;
   gap: var(--espacio-4);
+  /* Entra subiendo con la curva de entrada (L-07). */
+  animation: entra-sube var(--duracion-pantalla) var(--curva) both;
+}
+
+.dialog[open]::backdrop {
+  animation: velo-entra var(--duracion-ui) var(--curva) both;
+}
+
+/* Sale bajando con la curva de barrido. `data-closing` lo pone closeAfterExit mientras dura la
+   salida; después llega `close()`. */
+.dialog[data-closing] {
+  animation: sale-baja var(--duracion-salida) var(--curva-barrido) both;
+}
+
+.dialog[data-closing]::backdrop {
+  animation: velo-sale var(--duracion-salida) var(--curva-barrido) both;
 }
 
 @media (min-width: 641px) {

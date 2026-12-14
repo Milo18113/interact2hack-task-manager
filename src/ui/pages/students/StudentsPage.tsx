@@ -8,6 +8,7 @@ import { StudentRow } from '../../components/students/StudentRow';
 import { genericErrorMessage } from '../../copy/common';
 import { STUDENTS } from '../../copy/students';
 import { useStudentList } from '../../hooks/students/useStudentList';
+import { TopActions } from '../../layout/TopActions';
 import './StudentsPage.css';
 
 /**
@@ -54,15 +55,14 @@ export function StudentsPage() {
 
   return (
     <section>
-      <PageHeading
-        title={STUDENTS.title}
-        // El único botón primario de la pantalla: el bloque morado (principio 2).
-        actions={
-          <ButtonLink icon="plus" to="/estudiantes/nuevo">
-            {STUDENTS.create}
-          </ButtonLink>
-        }
-      />
+      <PageHeading title={STUDENTS.title} />
+      {/* El único botón primario de la pantalla: el bloque morado (principio 2). Va arriba a la
+          derecha con las acciones del marco (spec 12). */}
+      <TopActions>
+        <ButtonLink icon="plus" to="/estudiantes/nuevo" className="top-action" aria-label={STUDENTS.createName}>
+          <span className="top-action__label">{STUDENTS.createShort}</span>
+        </ButtonLink>
+      </TopActions>
 
       <div className="students__notices">
         <FlashNotice />

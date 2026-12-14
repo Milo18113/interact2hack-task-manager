@@ -182,7 +182,8 @@ describe('Detalle de tarea del estudiante (E3, spec 01 §4.3)', () => {
     await openTask('t-stand');
     const dialog = await completeStandSteps() as HTMLDialogElement;
     dialog.close();
-    expect(await screen.findByText('Todos los pasos están marcados.')).toBeTruthy();
+    // L-01: la ayuda de la barra no cambia al marcar ni al guardar.
+    expect(await screen.findByText('Con los 4 pasos marcados podrás confirmar la ejecución.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Confirmar ejecución' })).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Observaciones · opcional'), { target: { value: 'Todo listo' } });
     expect(screen.queryByRole('button', { name: 'Confirmar ejecución' })).toBeNull();
@@ -318,5 +319,64 @@ describe('Detalle de tarea del administrador: solo lectura (R12.3, R19.4)', () =
   it('una completada dice quién la confirmó y marca la cuenta deshabilitada (R11.4, R24.4)', async () => {
     await openTask('t-proyectores', DANIELA);
     expect(await screen.findByText('Confirmó Diego Salazar (cuenta deshabilitada) ayer a las 15:35.')).toBeTruthy();
+  });
+});
+
+describe('Pulido de la ejecución (spec 12)', () => {
+  it('la ayuda de la barra no cambia al marcar pasos ni al guardar (AC-12-01, L-01)', async () => {
+    await openTask('t-stand');
+    const help = 'Con los 4 pasos marcados podrás confirmar la ejecución.';
+    expect(screen.getByText(help)).toBeTruthy();
+    check(STAND_STEPS[0]);
+    expect(screen.getByText(help)).toBeTruthy();
+    STAND_STEPS.slice(1).forEach(check);
+    expect(screen.getByText(help)).toBeTruthy();
+    save();
+    await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' });
+    expect(screen.getByText(help)).toBeTruthy();
+  });
+
+  it('«Avance guardado» flota sobre la barra y los errores se quedan arriba con «Reintentar» (AC-12-04)', async () => {
+    const { harness } = await openTask('t-stand');
+    check(STAND_STEPS[0]);
+    save();
+    const saved = await screen.findByText('Avance guardado');
+    expect(saved.closest('.feedback-toast')).not.toBeNull();
+
+    vi.spyOn(harness.services.tasks, 'saveProgress').mockRejectedValueOnce(new AppError('red'));
+    check(STAND_STEPS[1]);
+    save();
+    const failed = await screen.findByRole('alert');
+    expect(failed.closest('.feedback-toast')).toBeNull();
+    expect(within(failed).getByRole('button', { name: 'Reintentar' })).toBeTruthy();
+  });
+
+  it('al cerrar el diálogo sin confirmar, «Confirmar ejecución» destella y recibe el foco (AC-12-05, L-06, D-15)', async () => {
+    await openTask('t-stand');
+    const dialog = (await completeStandSteps()) as HTMLDialogElement;
+    const pulse = document.querySelector('.confirm-pulse');
+    expect(pulse?.hasAttribute('data-pulse')).toBe(false);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aún no' }));
+    const confirm = await screen.findByRole('button', { name: 'Confirmar ejecución' });
+    expect(pulse?.getAttribute('data-pulse')).toBe('a');
+    await waitFor(() => expect(document.activeElement).toBe(confirm));
+    // Cada cierre lo repite: el atributo alterna para reiniciar la animación sin volver a montar el botón.
+    fireEvent.click(confirm);
+    const again = (await screen.findByRole('dialog', { name: '¿Confirmar la ejecución?' })) as HTMLDialogElement;
+    fireEvent(again, new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(pulse?.getAttribute('data-pulse')).toBe('b'));
+  });
+
+  it('al confirmar, la pantalla celebra una sola vez y abrir una completada no celebra (AC-12-06)', async () => {
+    await openTask('t-stand');
+    const dialog = await completeStandSteps();
+    expect(document.querySelector('.task-detail--celebrate')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar ejecución' }));
+    await screen.findByText('Completaste la tarea');
+    expect(document.querySelector('.task-detail--celebrate')).not.toBeNull();
+    cleanup();
+
+    await openTask('t-kits');
+    expect(document.querySelector('.task-detail--celebrate')).toBeNull();
   });
 });

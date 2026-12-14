@@ -134,3 +134,29 @@
 :is(.shell__main > section > *, .shell__main > :not(section)):nth-child(3) { animation-delay: calc(var(--escalonado) * 2); }
 :is(.shell__main > section > *, .shell__main > :not(section)):nth-child(4) { animation-delay: calc(var(--escalonado) * 3); }
 :is(.shell__main > section > *, .shell__main > :not(section)):nth-child(n + 5) { animation-delay: calc(var(--escalonado) * 4); }
+
+/* ─── Lista ⇄ detalle en táctil (sin View Transitions, ver screenTransition.ts) ───
+   Se anima `left` y no `transform`: un transform movería la barra fija junto con el detalle. */
+@keyframes llega-de-derecha {
+  from { left: 100%; }
+  to { left: 0; }
+}
+
+@keyframes llega-de-izquierda {
+  from { left: -20%; opacity: 0.4; }
+  to { left: 0; opacity: 1; }
+}
+
+@media (pointer: coarse) {
+  .shell__main { overflow-x: clip; }
+
+  :root[data-transicion='adelante'] .task-detail {
+    position: relative;
+    animation: llega-de-derecha var(--duracion-pantalla) var(--curva) both;
+  }
+
+  :root[data-transicion='atras'] :is(.task-groups, .board-view__sections) {
+    position: relative;
+    animation: llega-de-izquierda var(--duracion-salida) var(--curva-barrido) both;
+  }
+}

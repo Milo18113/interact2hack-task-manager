@@ -150,7 +150,11 @@ Verificado el 13 dic de 2026, y otra vez el 14 dic tras la revisión adversarial
 | DT-20 (extra) | ✅ en `/recuperar`, a 390 y 1280, `nadie@ejemplo.edu` y `ana.torres@ejemplo.edu` muestran el mismo aviso «Revisa tu correo» sin alertas; tests de `e1` y del adapter en memoria |
 | D-09 | ✅ sin scroll horizontal a 360 y 390 px en todas las pantallas recorridas |
 
+**Corrección (14 dic):** en Chrome para Android la lista ⇄ detalle no se deslizaba. En táctil (`pointer: coarse`) ya no se usan View Transitions: el deslizamiento es CSS (`motion.css`, `screenTransition.ts`, `TaskStrip.tsx`, `TaskDetailHeader.tsx`). Typecheck, `check:design` y 375 tests pasan.
+
 ## Pendientes
+
+- Probar el deslizamiento en un Android real (la causa en Chrome no se confirmó).
 
 - **Caché de pantallas, lo que falta:** el detalle de tarea y el Panel de avisos todavía cargan con esqueletos cada vez. Los cambios que hace **otra persona** (otro administrador, otro responsable) se ven al volver a la lista en cuanto llega lo fresco: un instante con lo anterior, como cualquier stale-while-revalidate. Las escrituras propias ya vacían el caché.
 - **Esqueletos de fila y de formulario** (hallazgo 10, rechazado por ahora): Estudiantes, los formularios y `EditPlacesDialog` siguen con el esqueleto de Franja.

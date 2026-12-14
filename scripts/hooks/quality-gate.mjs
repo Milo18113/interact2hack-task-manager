@@ -56,7 +56,7 @@ if (fallos.length > 0) {
       'Puerta de calidad: no se publica con la verificación en rojo.',
       ...fallos,
       'Corrige los fallos, vuelve a correr la verificación y pide la revisión del agente',
-      '`revisor-adversarial` sobre el diff contra master antes de abrir el PR (AGENTS.md §9).',
+      '`revisor-adversarial` sobre el diff contra main antes de abrir el PR (AGENTS.md §9).',
     ].join('\n\n') + '\n',
   );
   process.exit(2);

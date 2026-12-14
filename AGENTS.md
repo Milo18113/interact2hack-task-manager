@@ -144,13 +144,13 @@ Cada funcionalidad sigue este flujo; no hay trabajo de código fuera de una spec
 
 1. **Tablero.** Lee `docs/backlog/README.md` y toma la siguiente spec en estado Pendiente (o la que te indiquen).
 2. **`/siguiente-spec`.** La skill (`.claude/skills/siguiente-spec/SKILL.md`) guía todos los pasos siguientes.
-3. **Rama.** Trabaja en `spec/NN-slug`, creada desde `master` (la rama principal del repositorio).
+3. **Rama.** Trabaja en `spec/NN-slug`, creada desde `main` (la rama principal del repositorio; se llamó `master` hasta el 13 de diciembre).
 4. **Spec primero.** Si a la spec le faltan historia, reglas del PRD, criterios DADO / CUANDO / ENTONCES o wireframes (cuando tiene sección «Pantallas»), escríbelos y pide aprobación antes de programar.
 5. **Implementación** respetando este harness: PRD, DESIGN.md (antes de cualquier tarea visual), specs y las reglas de §7.
 6. **Verificación** según §8.
-7. **Revisión adversarial.** Lanza el agente `revisor-adversarial` (`.claude/agents/revisor-adversarial.md`) sobre el diff de la rama contra `master`. Corrige los hallazgos que aceptes y registra los rechazados con su razón.
+7. **Revisión adversarial.** Lanza el agente `revisor-adversarial` (`.claude/agents/revisor-adversarial.md`) sobre el diff de la rama contra `main`. Corrige los hallazgos que aceptes y registra los rechazados con su razón.
 8. **Spec al día.** Completa en la spec la Tabla de archivos, Resultados (con las capturas) y Pendientes, y actualiza el estado en el tablero.
 9. **PR.** Deja el título y la descripción del pull request en `docs/specs/NN-slug/pr.md`, con la revisión adversarial y una casilla para la revisión humana.
-10. **Commits y push los hace el equipo.** Propón el mensaje de commit; no ejecutes `git commit` ni `git push`. El merge a `master` ocurre después de la revisión humana del PR.
+10. **Commits y push los hace el equipo.** Propón el mensaje de commit; no ejecutes `git commit` ni `git push`. El merge a `main` ocurre después de la revisión humana del PR.
 
 Hooks del proyecto (`.claude/settings.json`): después de cada edición se aplica `eslint --fix` al archivo de código editado (formato), y antes de `git push` o `gh pr create` se corren lint, `check:design` y tests, y la acción se bloquea si fallan.

@@ -33,6 +33,9 @@
    salida; después llega `close()`. */
 .dialog[data-closing] {
   animation: sale-baja var(--duracion-salida) var(--curva-barrido) both;
+  /* Lo que sale ya no recibe toques: tras «Aún no», un toque sobre el botón que se desvanece no
+     debe confirmar (revisión adversarial de la spec 12). */
+  pointer-events: none;
 }
 
 .dialog[data-closing]::backdrop {

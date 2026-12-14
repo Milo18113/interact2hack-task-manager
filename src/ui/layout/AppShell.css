@@ -290,7 +290,9 @@
     top: 0;
     left: var(--shell-ancho-sidebar);
     right: 0;
-    z-index: 2;
+    /* Por encima del sidebar (z-index 2): la marca vive dentro de este encabezado y su z-index solo
+       cuenta dentro de él; con el mismo nivel, el sidebar (después en el DOM) tapaba el logo. */
+    z-index: 3;
     display: block;
     min-height: 0;
     padding: 0;

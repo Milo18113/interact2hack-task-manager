@@ -237,7 +237,7 @@ Nunca acepta un `id` de un administrador (R2.3).
 ## 7. Autenticación y sesión
 
 - Supabase Auth con correo y contraseña (R4.2). Registro público **deshabilitado** en el proyecto (R3.1).
-- Recuperación (R5.2): comprueba primero el correo contra un perfil activo con la RPC `correo_habilitado_para_recuperacion`, que devuelve solo un booleano. Si existe, llama a `resetPasswordForEmail(correo, { redirectTo: <origen>/restablecer })`. La página `/restablecer` llama a `updateUser({ password })`.
+- Recuperación (R5.2): llama directo a `resetPasswordForEmail(correo, { redirectTo: <origen>/restablecer })`, sin consultar antes si el correo existe, y la pantalla responde con el mismo texto en los dos casos (DT-20: la RPC `correo_habilitado_para_recuperacion` dejaba averiguar qué correos tienen cuenta; la migración 011 la elimina). A una cuenta deshabilitada el enlace no le sirve: al entrar se cierra su sesión (R24.1). La página `/restablecer` llama a `updateUser({ password })`.
 - Cambio de contraseña (R5.1): pide la actual y la verifica con `signInWithPassword` antes de `updateUser`.
 - Al iniciar sesión se carga `perfiles`; si `activo = false` se cierra la sesión con el texto de cuenta deshabilitada (R24.1).
 - Guards de ruta por perfil (spec 01 §1).

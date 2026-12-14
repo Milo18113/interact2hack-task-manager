@@ -4,7 +4,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--espacio-4);
-  min-height: 60px;
+  min-height: var(--alto-paso);
   padding: var(--espacio-3) var(--espacio-4);
   background: var(--color-superficie);
   /* La línea morada del paso pendiente es la capa `::before` (abajo), para poder barrerla. */
@@ -59,8 +59,8 @@
   appearance: none;
   display: grid;
   place-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--lado-casilla);
+  height: var(--lado-casilla);
   margin: 0;
   background: transparent;
   border: var(--borde-componente) solid var(--color-borde-control);
@@ -101,4 +101,16 @@
 
 .step--done .step__text {
   text-decoration-color: currentColor;
+}
+
+/* Con colores forzados (Windows) el color del tachado se fuerza y «transparente» no sirve: ahí
+   solo los pasos marcados llevan tachado, sin transición (revisión adversarial de la spec 12). */
+@media (forced-colors: active) {
+  .step__text {
+    text-decoration: none;
+  }
+
+  .step--done .step__text {
+    text-decoration: line-through;
+  }
 }

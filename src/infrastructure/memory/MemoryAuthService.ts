@@ -60,7 +60,9 @@ export class MemoryAuthService implements AuthService {
 
   async requestPasswordReset(email: string, redirectTo: string): Promise<void> {
     const user = findUserByEmail(this.store.read(), email);
-    if (!user?.active) throw new AppError('correo_no_reconocido');
+    // Igual que Supabase sin la consulta previa (DT-20): un correo desconocido no da error, solo
+    // no genera enlace.
+    if (!user?.active) return;
 
     this.store.write((draft) => {
       draft.recovery = {

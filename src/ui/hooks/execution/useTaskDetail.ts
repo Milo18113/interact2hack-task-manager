@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { AppErrorCode } from '../../../application/errors';
@@ -57,6 +58,9 @@ export interface TaskDetail {
  */
 export function useTaskDetail(taskId: string | undefined): TaskDetail {
   const { tasks: repository, clock, timeZone } = useServices();
+  // Guardar o confirmar cambia las listas: el caché se vacía aunque falle, porque un conflicto
+  // (otra persona ya confirmó, la tarea se archivó) también deja viejas las listas (spec 12).
+  const screenCache = useScreenCache();
   const [phase, setPhase] = useState<DetailPhase>('loading');
   const [errorCode, setErrorCode] = useState<AppErrorCode>('desconocido');
   const [task, setTask] = useState<Task | null>(null);
@@ -180,10 +184,11 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
       } catch (error) {
         await explain(isAppError(error) ? error.code : 'desconocido', 'save');
       } finally {
+        screenCache.clear();
         setBusy(null);
       }
     })();
-  }, [task, busy, locked, repository, changes, notesChange, adopt, clock, timeZone, explain]);
+  }, [task, busy, locked, repository, changes, notesChange, adopt, clock, timeZone, explain, screenCache]);
 
   const confirm = useCallback((): void => {
     if (task === null || busy !== null || locked || dirty) return;
@@ -204,10 +209,11 @@ export function useTaskDetail(taskId: string | undefined): TaskDetail {
         setConfirmOpen(false);
         await explain(isAppError(error) ? error.code : 'desconocido', 'confirm');
       } finally {
+        screenCache.clear();
         setBusy(null);
       }
     })();
-  }, [task, busy, locked, dirty, repository, adopt, clock, timeZone, explain]);
+  }, [task, busy, locked, dirty, repository, adopt, clock, timeZone, explain, screenCache]);
 
   const retry = useCallback(
     (action: 'save' | 'confirm'): void => (action === 'save' ? save() : confirm()),

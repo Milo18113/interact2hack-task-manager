@@ -12,10 +12,14 @@
 export function closeAfterExit(dialog: HTMLDialogElement): () => void {
   let cancelled = false;
   dialog.dataset.closing = '';
+  // Mientras sale no acepta toques ni teclado: un Enter o un toque sobre «Confirmar ejecución» que
+  // se desvanece no debe confirmar tras «Aún no» (revisión adversarial de la spec 12).
+  dialog.inert = true;
 
   const finish = () => {
     if (cancelled) return;
     delete dialog.dataset.closing;
+    dialog.inert = false;
     dialog.close();
   };
 
@@ -30,6 +34,7 @@ export function closeAfterExit(dialog: HTMLDialogElement): () => void {
   return () => {
     cancelled = true;
     delete dialog.dataset.closing;
+    dialog.inert = false;
   };
 }
 

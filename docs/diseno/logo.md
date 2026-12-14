@@ -24,38 +24,22 @@ El componente es `src/ui/components/BrandLogo/BrandLogo.tsx` (`variant="full"` o
 
 La imagen es un PNG: a 102 px de ancho tiene más de 5 veces la resolución necesaria, así que se ve nítida en pantallas densas.
 
-## Lockup final
+## Cómo quedó en el marco (spec 12, 13 dic)
 
-**Logo + «STAFF»** (`withStaffLabel`), en una sola línea: el logo, 20 px de aire y «STAFF» en `--texto-kicker` y `--color-texto-suave`.
-
-Por qué: en celular la navegación pasa a ser solo íconos, y el texto de marca «Staff · Interact2Hack» era lo único que decía para quién es la herramienta. El logo solo sería ambiguo; con «STAFF» se conserva ese contexto sin romper la zona de protección. Si prefieren solo el logo, basta quitar `withStaffLabel`.
-
-Cabe en los dos sitios: a 360 px el conjunto mide ≈ 190 px y la Campana queda a más de 100 px de distancia; en el sidebar de 264 px sobran ≈ 60 px.
-
-## Cómo conectarlo en el marco (no aplicado: falta que termine la navegación nueva)
-
-En `src/ui/layout/AppShell.tsx` (o en el componente que dibuje la marca), en lugar del texto `{COMMON.brand}`:
+**Logo solo, sin la palabra «STAFF».** `TopBar` y `PublicLayout` dibujan `<BrandLogo />` sin `withStaffLabel`. El lockup «Logo + STAFF» que se propuso aquí no se aplicó: el pie del sidebar ya dice quién tiene la sesión y con qué perfil («Ana Torres · Staff»), y en celular la marca comparte fila con las acciones de arriba. `withStaffLabel` sigue en el componente por si se quiere volver a él.
 
 ```tsx
-import { BrandLogo } from '../components/BrandLogo/BrandLogo';
-
 <Link className="shell__brand" to="/" aria-label={COMMON.brandLink}>
-  <BrandLogo withStaffLabel />
+  <BrandLogo />
 </Link>
 ```
 
-En `src/ui/copy/common.ts` agregar el nombre accesible del enlace y quitar `brand` si ya nadie lo usa:
+`COMMON.brandLink` es «Staff Interact2Hack, ir al inicio»: el `aria-label` del enlace manda sobre el `alt` de la imagen, así que el lector de pantalla lo dice una sola vez y sigue diciendo para quién es la herramienta.
 
-```ts
-brandLink: 'Staff Interact2Hack, ir al inicio',
-```
+**Zona de protección** (DESIGN.md §7.16, D-29; DT-10 pagada):
 
-El `aria-label` del enlace manda sobre el `alt` de la imagen y sobre el texto «Staff», así que el lector de pantalla dice una sola vez «Staff Interact2Hack, ir al inicio».
-
-Revisar en `AppShell.css`:
-
-- `.shell__brand` ya es `inline-flex` con `align-items: center` y `min-height: var(--alto-tactil)`, así que el logo se alinea solo. El logo mide 48 px y la barra superior y la cabecera del sidebar, 68 px: queda un margen de 10 px arriba y abajo.
-- `.shell__brand` fija `font`, `letter-spacing` y `text-transform` del texto antiguo. No afectan al logo y la palabra «Staff» ya trae sus propios estilos; se pueden quitar.
+- Escritorio (desde 1025 px): la marca ocupa una franja de 96 px arriba del sidebar (48 px de logo y 24 px arriba y abajo) y cierra con una línea `--color-borde`. No hay barra de encabezado: las acciones de arriba quedan a la altura del título.
+- Celular y tablet (hasta 1024 px): encabezado de 80 px sin línea (48 px de logo y 16 px arriba y abajo), con las acciones de arriba en la misma fila, a la derecha.
 
 ## Favicon (opcional, `index.html` no es de este cambio)
 

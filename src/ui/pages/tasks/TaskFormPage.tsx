@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import type { TaskInput } from '../../../application/ports';
 import { PageHeading, ScreenState, flashState } from '../../components';
@@ -19,6 +20,8 @@ export function TaskFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { tasks, clock, timeZone, notices } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const data = useTaskFormData(id);
   const requestId = useRef<string | null>(null);
   const isEdit = id !== undefined;
@@ -30,10 +33,14 @@ export function TaskFormPage() {
     if (id === undefined) {
       requestId.current ??= crypto.randomUUID();
       await tasks.create(input, requestId.current);
+      screenCache.clear();
       navigate('/tablero', { state: flashState({ text: TASK_FORM_FLASH.created(input.title) }) });
       return;
     }
-    if (data.status === 'ready' && data.task) await tasks.update(id, input, data.task);
+    if (data.status === 'ready' && data.task) {
+      await tasks.update(id, input, data.task);
+      screenCache.clear();
+    }
     navigate(`/tareas/${id}`, { state: flashState({ text: TASK_FORM_FLASH.edited(input.title) }) });
   };
 

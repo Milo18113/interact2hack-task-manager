@@ -22,7 +22,7 @@ export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => vo
   const cache = useScreenCache();
   // Lo último que se vio de esta lista se pinta al instante; el efecto pide lo fresco (spec 12).
   const [state, setState] = useState<MyTasksState>(() => {
-    const cached = cache.get<Task[]>('my-tasks');
+    const cached = cache.get('my-tasks');
     return cached ? { status: 'ready', tasks: cached } : { status: 'loading' };
   });
   // Cambia al pulsar «Reintentar»: vuelve a correr el efecto, que es quien pide las tareas.
@@ -35,9 +35,11 @@ export function useMyTasks(): { state: MyTasksState; now: Date; reload: () => vo
       // Una lectura lenta no debe competir con el siguiente refresco.
       if (pending) return;
       pending = true;
+      // Antes de pedir: si mientras tanto alguien escribe, esta lectura ya no entra al caché.
+      const since = cache.generation();
       try {
         const tasks = await repository.listMine();
-        cache.set('my-tasks', tasks);
+        cache.set('my-tasks', tasks, since);
         if (active) setState({ status: 'ready', tasks });
       } catch (error) {
         // Un refresco en segundo plano que falla no debe tapar la lista que ya se ve.

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import { Button, Dialog } from '../../components';
@@ -12,6 +13,8 @@ interface ReopenTaskActionProps {
 
 export function ReopenTaskAction({ id, confirmedAt, onReopened }: ReopenTaskActionProps) {
   const { tasks } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,8 +22,8 @@ export function ReopenTaskAction({ id, confirmedAt, onReopened }: ReopenTaskActi
 
   const close = (): void => {
     if (pending.current) return;
+    // El error se limpia al abrir, no aquí: si no, desaparecería a mitad de la salida animada.
     setOpen(false);
-    setError(null);
     if (error === REOPEN_TASK.stale) onReopened();
   };
 
@@ -31,6 +34,7 @@ export function ReopenTaskAction({ id, confirmedAt, onReopened }: ReopenTaskActi
     setError(null);
     try {
       await tasks.reopen(id, confirmedAt);
+      screenCache.clear();
       setOpen(false);
       onReopened();
     } catch (caught) {
@@ -43,7 +47,15 @@ export function ReopenTaskAction({ id, confirmedAt, onReopened }: ReopenTaskActi
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>{REOPEN_TASK.action}</Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        {REOPEN_TASK.action}
+      </Button>
       <Dialog
         open={open}
         onClose={close}

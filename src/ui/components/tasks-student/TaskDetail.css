@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-5);
   /* Columna de lectura: en escritorio el detalle no se estira a los 1200 px del contenedor. */
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 .detail-header {
@@ -119,7 +119,7 @@
 }
 
 .action-bar__inner > * {
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 .action-bar__help {
@@ -210,7 +210,7 @@
 }
 
 .feedback-toast__inner > * {
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 /* El texto llega a mitad del barrido, cuando ya hay aviso debajo. */

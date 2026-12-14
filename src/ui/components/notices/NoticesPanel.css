@@ -38,6 +38,8 @@
 
 .notices-panel[data-closing] {
   animation: sale-derecha var(--duracion-salida) var(--curva-barrido) both;
+  /* Lo que sale ya no recibe toques (revisión adversarial de la spec 12). */
+  pointer-events: none;
 }
 
 .notices-panel[data-closing]::backdrop {

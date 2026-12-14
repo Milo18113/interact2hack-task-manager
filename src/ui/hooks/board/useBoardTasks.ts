@@ -40,7 +40,7 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
   const cache = useScreenCache();
   // Lo último que se vio del tablero se pinta al instante; el efecto pide lo fresco (spec 12).
   const [state, setState] = useState<BoardState>(() => {
-    const cached = cache.get<Task[]>('board');
+    const cached = cache.get('board');
     return cached ? { status: 'ready', tasks: cached, now: clock.now(), refreshFailed: false } : { status: 'loading' };
   });
   // «Reintentar» cambia este número para que el efecto vuelva a sincronizarse con el repositorio.
@@ -54,9 +54,11 @@ export function useBoardTasks(refreshMs: number = BOARD_REFRESH_MS): UseBoardTas
     const refresh = async (): Promise<void> => {
       if (pending) return;
       pending = true;
+      // Antes de pedir: si mientras tanto alguien escribe, esta lectura ya no entra al caché.
+      const since = cache.generation();
       try {
         const tasks = await repository.listForBoard();
-        cache.set('board', tasks);
+        cache.set('board', tasks, since);
         if (!active) return;
         setState({ status: 'ready', tasks, now: clock.now(), refreshFailed: false });
       } catch (error) {

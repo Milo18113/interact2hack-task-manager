@@ -118,6 +118,10 @@
   --alto-progreso: 4px;
   --alto-tactil: 44px;
   --alto-boton: 52px;
+  /* Medidas del paso del checklist (§7.5) y del ancho de lectura del detalle (§7.6): las usan el
+     componente y su esqueleto, que deben medir lo mismo (spec 12). */
+  --alto-paso: 60px;
+  --lado-casilla: 28px;
   --sombra-flotante: 0 18px 60px rgba(0, 0, 0, 0.6);
 
   /* Foco visible: «anillo de 3 px con 2 px de separación» (DESIGN.md §8). DESIGN.md §5.4 no le da
@@ -127,6 +131,10 @@
 
   /* 6. Layout */
   --ancho-contenedor: 1200px;
+  --ancho-lectura: 720px;
+  /* Huesos del esqueleto con ancho propio: el kicker y la insignia de la Franja (§7.15). */
+  --ancho-hueso-kicker: 120px;
+  --ancho-hueso-insignia: 104px;
 
   /* 5.5 Movimiento */
   --duracion-ui: 200ms;
@@ -170,5 +178,10 @@
     --distancia-entrada: 0px;
     --destello-duracion: 0ms;
     --destello-escala: 1;
+    /* También las esperas y la ola de carga, para que ninguna animación quede programada a futuro
+       (la ola además se oculta en ScreenState.css). */
+    --destello-espera: 0ms;
+    --destello-pausa: 0ms;
+    --duracion-carga: 0ms;
   }
 }

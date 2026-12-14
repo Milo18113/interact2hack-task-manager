@@ -20,12 +20,17 @@ export function useStudentList() {
   const cache = useScreenCache();
   // Lo último que se vio de la lista se pinta al instante; el efecto pide lo fresco (spec 12).
   const [state, setState] = useState<StudentListState>(
-    () => cache.get<StudentListState>('students') ?? { status: 'loading' },
+    () => {
+      const cached = cache.get('students');
+      return cached ? { status: 'ready', ...cached } : { status: 'loading' };
+    },
   );
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+    // Antes de pedir: si mientras tanto alguien escribe, esta lectura ya no entra al caché.
+    const since = cache.generation();
     void (async () => {
       try {
         // En paralelo: el conteo de tareas solo se usa en el diálogo de baja, pero pedirlo ahora
@@ -36,7 +41,8 @@ export function useStudentList() {
           students: [...students].sort((a, b) => a.name.localeCompare(b.name, 'es')),
           taskCounts: countTasksByStudent(board),
         };
-        cache.set('students', ready);
+        // Se guarda aunque la pantalla ya no esté: así la próxima visita la pinta al instante.
+        cache.set('students', { students: ready.students, taskCounts: ready.taskCounts }, since);
         if (!active) return;
         setState(ready);
       } catch (error) {
@@ -55,17 +61,13 @@ export function useStudentList() {
 
   /** Quita de la lista a quien acaba de darse de baja, sin volver a pedir todo. */
   const removeStudent = useCallback((id: string) => {
-    // El caché también: al volver a la lista no debe reaparecer quien ya se dio de baja.
-    const cached = cache.get<StudentListState>('students');
-    if (cached?.status === 'ready') {
-      cache.set('students', { ...cached, students: cached.students.filter((student) => student.id !== id) });
-    }
+    // El caché lo vació la baja (`clear`): al volver, la lista se pide de nuevo sin quien se fue.
     setState((previous) =>
       previous.status === 'ready'
         ? { ...previous, students: previous.students.filter((student) => student.id !== id) }
         : previous,
     );
-  }, [cache]);
+  }, []);
 
   return { state, reload, removeStudent };
 }

@@ -1,14 +1,26 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { AuthProvider } from '../../app/AuthProvider';
 import { ServicesProvider } from '../../app/ServicesProvider';
 import type { Services } from '../../app/services';
 import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../../infrastructure/memory';
 import { COMMON } from '../copy/common';
+import { ARCHIVE_TASK } from '../copy/taskForm';
 import { appRoutes } from '../routes';
 import { hidesBottomNav, navCurrent, navDestinations } from './navigation';
+
+beforeAll(() => {
+  // jsdom no implementa <dialog>.showModal/close; este doble basta (diálogo de archivar).
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
 
 afterEach(cleanup);
 
@@ -180,6 +192,18 @@ describe('Navegación pulida (spec 12)', () => {
     expect(within(nav).getByRole('link', { name: COMMON.nav.account }).getAttribute('aria-current')).toBeNull();
   });
 
+  it('abrir una Franja marca la transición «adelante» y «‹ Mis tareas» la marca «atras» (AC-12-03)', async () => {
+    const { services, router } = setup('/');
+    await services.auth.signIn('ana.torres@ejemplo.edu', DEMO_PASSWORD);
+    await waitFor(() => expect(document.querySelector('a.strip')).not.toBeNull());
+    fireEvent.click(document.querySelector('a.strip') as HTMLAnchorElement);
+    expect(document.documentElement.dataset.transicion).toBe('adelante');
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/tareas\//));
+    fireEvent.click(await screen.findByRole('link', { name: /Mis tareas/, current: false }));
+    expect(document.documentElement.dataset.transicion).toBe('atras');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/mis-tareas'));
+  });
+
   it('el pie del sidebar dice quién tiene la sesión y con qué perfil (AC-12-09)', async () => {
     const { services } = setup('/');
     await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
@@ -213,5 +237,24 @@ describe('Acciones de arriba y caché de pantallas (spec 12)', () => {
     // Mismo render que la navegación: sin esperar a la red, ya hay grupos y ningún «Cargando».
     expect(document.querySelector('.task-groups')).not.toBeNull();
     expect(screen.queryByRole('status', { name: COMMON.loading })).toBeNull();
+  });
+
+  it('tras archivar, el Tablero no vuelve a pintar la tarea archivada desde el caché (R17.2)', async () => {
+    const { services, router } = setup('/');
+    await services.auth.signIn('daniela.cruz@ejemplo.edu', DEMO_PASSWORD);
+    const task = await services.tasks.getById('t-mentorias');
+    if (task === null) throw new Error('falta la tarea de demo t-mentorias');
+    // El Tablero se carga una vez y queda en el caché con la tarea.
+    await screen.findByText(task.title);
+    await router.navigate('/tareas/t-mentorias');
+    fireEvent.click(await screen.findByRole('button', { name: ARCHIVE_TASK.archive }));
+    const dialog = await screen.findByRole('dialog');
+    // La lectura fresca del Tablero queda en vuelo: lo que se vea al volver sale del caché o de nada.
+    services.tasks.listForBoard = () => new Promise(() => {});
+    fireEvent.click(within(dialog).getByRole('button', { name: ARCHIVE_TASK.archive }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tablero'));
+    // Sin la tarea archivada: el Tablero carga de cero en lugar de pintar el caché viejo.
+    expect(await screen.findByRole('status', { name: COMMON.loading })).toBeTruthy();
+    expect(screen.queryByText(task.title)).toBeNull();
   });
 });

@@ -50,7 +50,9 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
   // Estado derivado de cambios (patrón «valor anterior» de React, sin efectos):
   // - `pulse` cuenta las veces que se cerró el diálogo sin confirmar; cada una hace destellar dos
   //   veces «Confirmar ejecución» (L-06, L-07).
-  // - `celebrate` se enciende cuando la tarea pasa a Completada con la pantalla abierta (spec 12).
+  // - `celebrate` se enciende cuando la tarea pasa a Completada porque este estudiante la confirmó
+  //   (spec 12, AC-12-06): no si otra persona ya la había confirmado (llega con un error) ni en la
+  //   vista del administrador.
   const [pulse, setPulse] = useState(0);
   const [previousConfirmOpen, setPreviousConfirmOpen] = useState(detail.confirmOpen);
   if (detail.confirmOpen !== previousConfirmOpen) {
@@ -61,7 +63,7 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
   const [previousCompleted, setPreviousCompleted] = useState(completed);
   if (completed !== previousCompleted) {
     setPreviousCompleted(completed);
-    setCelebrate(completed);
+    setCelebrate(completed && !isAdmin && detail.feedback?.kind === 'success');
   }
 
   // Cada resultado bueno se monta con un `key` nuevo para repetir el barrido del aviso flotante.
@@ -100,7 +102,9 @@ export function TaskDetailView({ detail, task, now, timeZone, isAdmin, adminActi
       <TaskDetailHeader task={task} now={now} timeZone={timeZone} back={back} />
       {adminActions ? <div className="task-detail__admin-actions">{adminActions}</div> : null}
       {detail.feedback?.kind === 'error' ? <FeedbackNotice feedback={detail.feedback} onRetry={detail.retry} /> : null}
-      {toast.feedback ? <FeedbackToast key={toast.key} feedback={toast.feedback} /> : null}
+      {/* Con el diálogo abierto el aviso quedaría detrás del velo y gastaría sus 3,2 s sin verse:
+          aparece al cerrarse («Aún no» o Esc). */}
+      {toast.feedback && !detail.confirmOpen ? <FeedbackToast key={toast.key} feedback={toast.feedback} /> : null}
       {isAdmin && task.reopenings?.length ? <ReopeningHistory entries={task.reopenings} timeZone={timeZone} /> : null}
       {isAdmin && confirmedText !== null ? <p className="detail-confirmation">{confirmedText}</p> : null}
       <ChecklistSection steps={detail.steps} progress={detail.progress} readOnly={readOnly || saving} onToggle={detail.toggleStep} />

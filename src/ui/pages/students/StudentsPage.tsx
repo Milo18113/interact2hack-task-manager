@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { UserProfile } from '../../../domain';
@@ -17,6 +18,8 @@ import './StudentsPage.css';
  */
 export function StudentsPage() {
   const { users } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const { state, reload, removeStudent } = useStudentList();
   const [target, setTarget] = useState<UserProfile | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,6 +44,7 @@ export function StudentsPage() {
     setDialogError(null);
     try {
       await users.disableStudent(target.id);
+      screenCache.clear();
       removeStudent(target.id);
       setDoneText(STUDENTS.disabledDone(target.name));
       setTarget(null);

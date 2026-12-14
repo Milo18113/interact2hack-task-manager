@@ -5,6 +5,7 @@ import type { Location } from 'react-router-dom';
 import { useAuth } from '../../app/authContext';
 import { ScreenCacheContext, createScreenCache } from '../../app/screenCache';
 import { useServices } from '../../app/servicesContext';
+import { useHistoryDirection } from '../motion/useHistoryDirection';
 import { COMMON } from '../copy/common';
 import { MainNav } from './MainNav';
 import { StudentNoticesProvider } from './StudentNoticesProvider';
@@ -37,6 +38,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const [screenCache] = useState(createScreenCache);
   // Hueco de las acciones de arriba; las pantallas mandan ahí sus botones (TopActions).
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  // Atrás y adelante del navegador o de Android animan en el mismo sentido que los enlaces.
+  useHistoryDirection();
   // RequireAuth garantiza el perfil; sin él no hay nada que dibujar.
   if (profile === null) return null;
 

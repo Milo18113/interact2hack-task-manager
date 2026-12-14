@@ -50,8 +50,8 @@
   background: var(--color-borde);
 }
 
-.skeleton__bone--kicker { width: 120px; }
-.skeleton__bone--badge { width: 104px; height: var(--espacio-5); }
+.skeleton__bone--kicker { width: var(--ancho-hueso-kicker); }
+.skeleton__bone--badge { width: var(--ancho-hueso-insignia); height: var(--espacio-5); }
 .skeleton__bone--title { width: 85%; height: var(--espacio-5); }
 .skeleton__bone--title-short { width: 55%; height: var(--espacio-5); }
 .skeleton__bone--meta { width: 45%; }
@@ -59,8 +59,8 @@
 .skeleton__bone--bar { width: 100%; height: var(--alto-progreso); margin-top: var(--espacio-2); }
 .skeleton__bone--heading { width: 90%; height: calc(var(--espacio-6) + var(--espacio-1)); }
 .skeleton__bone--heading-short { width: 60%; height: calc(var(--espacio-6) + var(--espacio-1)); }
-.skeleton__bone--numeral { width: 28px; height: var(--espacio-5); }
-.skeleton__bone--box { width: 28px; height: 28px; }
+.skeleton__bone--numeral { width: var(--lado-casilla); height: var(--espacio-5); }
+.skeleton__bone--box { width: var(--lado-casilla); height: var(--lado-casilla); }
 
 /* Aviso: borde izquierdo de 6 px en vez de las líneas de la Franja. */
 .skeleton--notice {
@@ -82,7 +82,7 @@
   align-items: center;
   justify-items: stretch;
   gap: var(--espacio-4);
-  min-height: 60px;
+  min-height: var(--alto-paso);
   padding: var(--espacio-3) var(--espacio-4);
   border-top: var(--borde-paso) solid var(--color-borde);
   border-bottom: 0;
@@ -93,7 +93,7 @@
 }
 
 .screen-state__skeletons--detail {
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 .skeleton__gap {

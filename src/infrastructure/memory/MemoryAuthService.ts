@@ -74,17 +74,18 @@ export class MemoryAuthService implements AuthService {
     console.info(`[demo] Enlace de recuperación (simulado): ${redirectTo}?token=demo`);
   }
 
-  async updatePassword(newPassword: string): Promise<void> {
+  async updatePassword(newPassword: string, options?: { recovery: true }): Promise<void> {
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
       throw new AppError('desconocido', 'La contraseña necesita al menos 8 caracteres.');
     }
     const now = this.clock.now();
     const signedInNow = this.store.write((draft) => {
-      let target = draft.users.find((user) => user.id === draft.sessionUserId);
+      let target = options?.recovery ? undefined : draft.users.find((user) => user.id === draft.sessionUserId);
       let startedSession = false;
       if (!target && draft.recovery !== null && new Date(draft.recovery.expiresAt) > now) {
         const email = draft.recovery.email;
-        target = findUserByEmail(draft, email);
+        const candidate = findUserByEmail(draft, email);
+        if (candidate?.active) target = candidate;
         // Como en Supabase, quien restablece con el enlace queda con sesión iniciada.
         if (target) {
           draft.sessionUserId = target.id;
@@ -92,6 +93,7 @@ export class MemoryAuthService implements AuthService {
         }
       }
       if (!target) throw new AppError('sesion_vencida');
+      if (target.password === newPassword) throw new AppError('contrasena_repetida');
       target.password = newPassword;
       draft.recovery = null;
       return startedSession ? { userId: target.id, email: target.email } : null;

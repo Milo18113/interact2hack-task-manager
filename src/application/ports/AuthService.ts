@@ -5,6 +5,7 @@
 export interface Session {
   userId: string;
   email: string;
+  isRecovery?: boolean;
 }
 
 export interface AuthService {
@@ -19,7 +20,7 @@ export interface AuthService {
   /** Envía el correo de recuperación con enlace a `redirectTo` (R5.2). No revela si el correo existe. */
   requestPasswordReset(email: string, redirectTo: string): Promise<void>;
   /** Cambia la contraseña del usuario con sesión, también desde el enlace de recuperación (R5.1, R5.2). */
-  updatePassword(newPassword: string): Promise<void>;
+  updatePassword(newPassword: string, options?: { recovery: true }): Promise<void>;
   /** true si la contraseña actual es correcta; se pide antes de cambiarla (R5.1). */
   verifyPassword(email: string, password: string): Promise<boolean>;
 }

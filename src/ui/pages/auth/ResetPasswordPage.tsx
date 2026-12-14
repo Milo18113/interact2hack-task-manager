@@ -5,7 +5,7 @@ import { useAuth } from '../../../app/authContext';
 import { homePathFor } from '../../../app/homePath';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
-import { Button, Field, Notice, PageHeading, flashState } from '../../components';
+import { Button, Field, Notice, PageHeading, ScreenState, flashState } from '../../components';
 import { FormStack, focusField } from '../../components/forms';
 import { RESET } from '../../copy/auth';
 import { genericErrorMessage } from '../../copy/common';
@@ -29,9 +29,30 @@ interface FieldErrors {
  * recuperación iniciada y la pantalla tiene que verse igual (ver routes.tsx).
  */
 export function ResetPasswordPage() {
-  const hasRecoveryLink = useRecoveryLink();
-  if (!hasRecoveryLink) return <Navigate to="/ingresar" replace />;
+  const link = useRecoveryLink();
+  const { dataSource } = useServices();
+  const { status, isRecovery } = useAuth();
+  if (link === 'missing') return <Navigate to="/ingresar" replace />;
+  if (link === 'invalid') return <ExpiredRecoveryLink />;
+  if (dataSource === 'supabase' && status === 'loading') return <ScreenState kind="loading" />;
+  if (dataSource === 'supabase' && !isRecovery) return <ExpiredRecoveryLink />;
   return <ResetPasswordForm />;
+}
+
+export function ExpiredRecoveryLink() {
+  return (
+    <section>
+      <PageHeading title={RESET.title} />
+      <Notice
+        tone="red"
+        icon="alert"
+        role="alert"
+        action={<Link className="form-link" to="/recuperar">{RESET.requestAnother}</Link>}
+      >
+        {RESET.linkExpired}
+      </Notice>
+    </section>
+  );
 }
 
 function ResetPasswordForm() {
@@ -77,14 +98,20 @@ function ResetPasswordForm() {
 
     setSubmitting(true);
     try {
-      await auth.updatePassword(newPassword);
+      await auth.updatePassword(newPassword, { recovery: true });
       setSaved(true);
     } catch (error) {
-      if (isAppError(error) && error.code === 'sesion_vencida') setLinkExpired(true);
-      else setFormError(genericErrorMessage(isAppError(error) ? error.code : 'desconocido'));
+      const code = isAppError(error) ? error.code : 'desconocido';
+      if (code === 'sesion_vencida') setLinkExpired(true);
+      else if (code === 'contrasena_repetida') {
+        setFieldErrors({ newPassword: RESET.errors.samePassword });
+        focusField(NEW_ID);
+      } else setFormError(genericErrorMessage(code));
       setSubmitting(false);
     }
   };
+
+  if (linkExpired) return <ExpiredRecoveryLink />;
 
   return (
     <section>
@@ -109,20 +136,6 @@ function ResetPasswordForm() {
           onChange={(event) => setRepeat(event.target.value)}
           error={fieldErrors.repeat}
         />
-        {linkExpired ? (
-          <Notice
-            tone="red"
-            icon="alert"
-            role="alert"
-            action={
-              <Link className="form-link" to="/recuperar">
-                {RESET.requestAnother}
-              </Link>
-            }
-          >
-            {RESET.linkExpired}
-          </Notice>
-        ) : null}
         {formError ? (
           <Notice tone="red" icon="alert" role="alert">
             {formError}

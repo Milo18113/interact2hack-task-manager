@@ -5,7 +5,7 @@ import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import { Button, Field, Notice, PageHeading } from '../../components';
 import { FormStack, focusField } from '../../components/forms';
-import { ACCOUNT } from '../../copy/auth';
+import { ACCOUNT, RESET } from '../../copy/auth';
 import { COMMON, genericErrorMessage } from '../../copy/common';
 import { isPasswordLongEnough } from '../../validation/credentials';
 import './AccountPage.css';
@@ -72,7 +72,11 @@ export function AccountPage() {
       setRepeat('');
       setDone(true);
     } catch (error) {
-      setFormError(genericErrorMessage(isAppError(error) ? error.code : 'desconocido'));
+      const code = isAppError(error) ? error.code : 'desconocido';
+      if (code === 'contrasena_repetida') {
+        setFieldErrors({ newPassword: RESET.errors.samePassword });
+        focusField(NEW_ID);
+      } else setFormError(genericErrorMessage(code));
     } finally {
       setSubmitting(false);
     }

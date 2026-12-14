@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await auth.signOut(); // avisa a los oyentes, que dejan el estado en «sin sesión»
           return;
         }
-        setState({ status: 'signedIn', profile });
+        setState({ status: 'signedIn', profile, isRecovery: session.isRecovery });
       } catch {
         if (active && ticket === latest.current) setState(SIGNED_OUT);
       }
@@ -92,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status: state.status,
       profile: state.profile,
+      isRecovery: state.status === 'signedIn' && state.isRecovery,
       reason: state.status === 'signedOut' ? state.reason : undefined,
       signIn,
       signOut,

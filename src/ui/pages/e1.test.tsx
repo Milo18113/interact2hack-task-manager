@@ -55,11 +55,11 @@ function Destination({ name }: { name: string }) {
   );
 }
 
-async function renderApp(initialPath: string, signedInAs?: string) {
+async function renderApp(initialPath: string, signedInAs?: string, dataSource: Services['dataSource'] = 'memory') {
   const clock = { now: () => NOW };
   const memory = createMemoryServices({ storage: createMemoryStorage(), clock, timeZone: TZ });
   const services: Services = {
-    dataSource: 'memory',
+    dataSource,
     clock,
     timeZone: TZ,
     auth: memory.auth,
@@ -387,6 +387,34 @@ describe('Recuperar y restablecer contraseña (AC-E1-16, 17)', () => {
   it('sin el enlace del correo, /restablecer vuelve a /ingresar (spec 01 §1)', async () => {
     const { router } = await renderApp('/restablecer');
     await waitFor(() => expect(pathOf(router)).toBe('/ingresar'));
+  });
+
+  it.each(['?', '#'])('muestra un enlace vencido al abrir el callback con %s', async (separator) => {
+    const { router } = await renderApp(`/restablecer${separator}error=access_denied&error_code=otp_expired`);
+    expect((await screen.findByRole('alert')).textContent).toContain(RESET.linkExpired);
+    expect(screen.queryByLabelText(RESET.newPassword)).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: RESET.requestAnother }));
+    await waitFor(() => expect(pathOf(router)).toBe('/recuperar'));
+  });
+
+  it('una sesión normal de Supabase no habilita un callback de recuperación inválido', async () => {
+    await renderApp('/restablecer?code=invalid', ANA, 'supabase');
+    expect((await screen.findByRole('alert')).textContent).toContain(RESET.linkExpired);
+    expect(screen.queryByLabelText(RESET.newPassword)).toBeNull();
+  });
+
+  it('rechaza la contraseña actual y permite volver a intentar con el mismo enlace', async () => {
+    const { memory, router } = await renderApp('/restablecer?token=demo');
+    await memory.auth.requestPasswordReset(ANA, 'http://localhost/restablecer');
+    type(RESET.newPassword, DEMO_PASSWORD);
+    type(RESET.repeatPassword, DEMO_PASSWORD);
+    fireEvent.click(screen.getByRole('button', { name: RESET.submit }));
+    expect(await screen.findByText(RESET.errors.samePassword)).toBeTruthy();
+    expect(await memory.auth.currentSession()).toBeNull();
+    type(RESET.newPassword, 'clave-restablecida');
+    type(RESET.repeatPassword, 'clave-restablecida');
+    fireEvent.click(screen.getByRole('button', { name: RESET.submit }));
+    await waitFor(() => expect(pathOf(router)).toBe('/mis-tareas'));
   });
 
   it('con el enlace guarda la contraseña nueva, entra y ve el aviso «hecho» (AC-E1-16)', async () => {

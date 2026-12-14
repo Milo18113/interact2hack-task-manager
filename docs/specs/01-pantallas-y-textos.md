@@ -110,7 +110,7 @@ Sigue habiendo un solo botón primario por pantalla (D-08). Con el Tablero vací
 | Texto | «Solicita un enlace para cambiar tu contraseña con el correo de tu cuenta.» |
 | Campo | «Correo» |
 | Botón primario | «Enviar enlace» |
-| Aviso de éxito (tipo «hecho») | Título «Revisa tu correo» · texto «Si {correo} tiene una cuenta activa, te llegará un enlace de recuperación.» Es el mismo exista o no el correo: la pantalla no dice qué correos tienen cuenta (DT-20). Ya no hay error de correo no reconocido. |
+| Aviso de solicitud | Título «Revisa tu correo» · texto «Si recibes un enlace de recuperación en {correo}, ábrelo para continuar. Si no llega, revisa el correo no deseado y espera unos minutos antes de volver a pedirlo.» Se usa el mismo aviso si la cuenta no existe o si Supabase limita el envío (DT-20). |
 | Enlace | «Volver a ingresar» |
 
 La solicitud de recuperación se envía a Auth cuando el correo corresponde a un perfil activo.
@@ -125,7 +125,8 @@ La solicitud de recuperación se envía a Auth cuando el correo corresponde a un
 | Botón primario | «Guardar contraseña» |
 | Error: cortas | «La contraseña necesita al menos 8 caracteres.» |
 | Error: no coinciden | «Las contraseñas no coinciden.» |
-| Error: enlace vencido | «El enlace ya no sirve. Pide uno nuevo.» + enlace «Pedir otro enlace» |
+| Error: enlace vencido o inválido | «El enlace venció o ya no es válido. Pide uno nuevo.» + enlace «Pedir otro enlace» |
+| Error: contraseña repetida | «La contraseña nueva debe ser distinta de la actual.» |
 | Éxito | Redirige a `/` con Aviso «hecho»: «Listo, ya tienes tu contraseña nueva.» |
 
 ### 3.4 `/cuenta` (R5.1)

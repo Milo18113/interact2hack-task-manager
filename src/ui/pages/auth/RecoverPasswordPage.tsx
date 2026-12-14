@@ -20,8 +20,7 @@ export function RecoverPasswordPage() {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
-  // Guarda el correo con el que se pidió, para el texto de éxito aunque el campo cambie después.
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [requestedEmail, setRequestedEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -37,7 +36,7 @@ export function RecoverPasswordPage() {
           : RECOVER.errors.emailInvalid;
     setEmailError(error);
     setFormError(null);
-    setSentTo(null);
+    setRequestedEmail(null);
     if (error) {
       focusField(EMAIL_ID);
       return;
@@ -46,7 +45,7 @@ export function RecoverPasswordPage() {
     setSubmitting(true);
     try {
       await auth.requestPasswordReset(trimmed, `${window.location.origin}/restablecer`);
-      setSentTo(trimmed);
+      setRequestedEmail(trimmed);
     } catch (caught) {
       setFormError(genericErrorMessage(isAppError(caught) ? caught.code : 'desconocido'));
     } finally {
@@ -71,9 +70,9 @@ export function RecoverPasswordPage() {
           onChange={(event) => setEmail(event.target.value)}
           error={emailError}
         />
-        {sentTo ? (
-          <Notice tone="lime" icon="check" title={RECOVER.successTitle}>
-            {RECOVER.success(sentTo)}
+        {requestedEmail ? (
+          <Notice tone="gray" icon="clock" title={RECOVER.successTitle}>
+            {RECOVER.success(requestedEmail)}
           </Notice>
         ) : null}
         {formError ? (

@@ -15,6 +15,7 @@ export type AppErrorCode =
   | 'correo_repetido'
   | 'lugar_repetido'
   | 'credenciales_invalidas'
+  | 'contrasena_repetida'
   | 'cuenta_deshabilitada'
   | 'sesion_vencida'
   | 'no_encontrada'

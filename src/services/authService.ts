@@ -9,13 +9,21 @@ export function mapAuthError(error: AuthError): AppError {
   switch (error.code) {
     case "invalid_credentials":
       return new AppError("credenciales_invalidas", undefined, { cause: error });
+    case "same_password":
+      return new AppError("contrasena_repetida", undefined, { cause: error });
     case "user_banned":
       return new AppError("cuenta_deshabilitada", undefined, { cause: error });
     case "session_expired":
     case "session_not_found":
     case "refresh_token_not_found":
+    case "otp_expired":
+    case "flow_state_expired":
+    case "flow_state_not_found":
       return new AppError("sesion_vencida", undefined, { cause: error });
     default:
+      if (error.name === "AuthSessionMissingError") {
+        return new AppError("sesion_vencida", undefined, { cause: error });
+      }
       return new AppError(
         error.name === "AuthRetryableFetchError" ? "red" : "desconocido",
         undefined,

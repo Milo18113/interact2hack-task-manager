@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, useLocation, type RouteObject } from 'react-router-dom';
 import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireRole } from '../app/guards';
 import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
@@ -6,7 +6,8 @@ import { RouteErrorPage } from './layout/RouteErrorPage';
 import { AccountPage } from './pages/account/AccountPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RecoverPasswordPage } from './pages/auth/RecoverPasswordPage';
-import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { ExpiredRecoveryLink, ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { isExpiredRecoveryCallback } from './hooks/auth/useRecoveryLink';
 import { BoardPage } from './pages/board/BoardPage';
 import { MyTasksPage } from './pages/my-tasks/MyTasksPage';
 import { NotFoundRoute } from './pages/NotFoundRoute';
@@ -27,11 +28,18 @@ import { TaskFormPage } from './pages/tasks/TaskFormPage';
  * `/tareas/nueva` gana a `/tareas/:id` porque React Router prefiere el segmento fijo; un estudiante
  * que abre `/tareas/nueva` cae en el guard de administrador y vuelve a `/mis-tareas` (AC-E1-05).
  */
+function HomeRoute() {
+  const { search, hash } = useLocation();
+  // Auth can fall back to the configured Site URL when the original redirect is unavailable.
+  if (isExpiredRecoveryCallback(search, hash)) return <PublicLayout><ExpiredRecoveryLink /></PublicLayout>;
+  return <HomeRedirect />;
+}
+
 export const appRoutes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
-      { path: '/', element: <HomeRedirect /> },
+      { path: '/', element: <HomeRoute /> },
       {
         element: <PublicLayout />,
         children: [

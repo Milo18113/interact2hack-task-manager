@@ -4,12 +4,13 @@ import type { UserProfile } from '../domain';
 export type AuthState =
   | { status: 'loading'; profile: null }
   | { status: 'signedOut'; profile: null; reason?: 'cuenta_deshabilitada' }
-  | { status: 'signedIn'; profile: UserProfile };
+  | { status: 'signedIn'; profile: UserProfile; isRecovery?: boolean };
 
 export interface AuthContextValue {
   status: AuthState['status'];
   /** Perfil del usuario con sesión; null mientras carga o sin sesión. */
   profile: UserProfile | null;
+  isRecovery?: boolean;
   reason?: 'cuenta_deshabilitada';
   /**
    * Inicia sesión y devuelve el perfil (para redirigir por perfil). Lanza AppError:

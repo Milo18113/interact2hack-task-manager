@@ -42,7 +42,8 @@ export const RECOVER = {
   back: 'Volver a ingresar',
   // Texto neutro (DT-20): no confirma si el correo tiene cuenta.
   successTitle: 'Revisa tu correo',
-  success: (email: string): string => `Si ${email} tiene una cuenta activa, te llegará un enlace de recuperación.`,
+  success: (email: string): string =>
+    `Si recibes un enlace de recuperación en ${email}, ábrelo para continuar. Si no llega, revisa el correo no deseado y espera unos minutos antes de volver a pedirlo.`,
 
   errors: {
     emailRequired: 'Escribe tu correo.',
@@ -60,9 +61,10 @@ export const RESET = {
   // [no está en la spec] mientras se espera la respuesta.
   submitting: 'Guardando…',
   success: 'Listo, ya tienes tu contraseña nueva.',
-  linkExpired: 'El enlace ya no sirve. Pide uno nuevo.',
+  linkExpired: 'El enlace venció o ya no es válido. Pide uno nuevo.',
   requestAnother: 'Pedir otro enlace',
   errors: {
+    samePassword: 'La contraseña nueva debe ser distinta de la actual.',
     tooShort: 'La contraseña necesita al menos 8 caracteres.',
     mismatch: 'Las contraseñas no coinciden.',
   },

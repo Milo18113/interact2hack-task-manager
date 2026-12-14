@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../infrastructure/memory';
 import { COMMON } from '../ui/copy/common';
+import { RESET } from '../ui/copy/auth';
 import { appRoutes } from '../ui/routes';
 import { AuthProvider } from './AuthProvider';
 import { ServicesProvider } from './ServicesProvider';
@@ -38,6 +39,13 @@ function setup(path: string, dataSource: Services['dataSource'] = 'memory') {
 }
 
 describe('guards y marco (spec 01 §1 y §2)', () => {
+  it('muestra la recuperación vencida si Auth redirige al inicio del sitio', async () => {
+    const { router } = setup('/#error=access_denied&error_code=otp_expired');
+    expect((await screen.findByRole('alert')).textContent).toContain(RESET.linkExpired);
+    expect(screen.getByRole('link', { name: RESET.requestAnother }).getAttribute('href')).toBe('/recuperar');
+    expect(router.state.location.pathname).toBe('/');
+  });
+
   it('sin sesión, `/` y las rutas con sesión llevan a /ingresar', async () => {
     const root = setup('/');
     await waitFor(() => expect(root.router.state.location.pathname).toBe('/ingresar'));

@@ -1,0 +1,405 @@
+/* Bocetos de animación del laboratorio. Curvas del brandboard del Interact2Hack, §10 Movimiento:
+   - `--i2h-ease` cubic-bezier(0.16, 1, 0.3, 1) para entradas (es nuestro `--curva`).
+   - `--i2h-ease-wipe` cubic-bezier(0.7, 0, 0.2, 1) para barridos y salidas.
+   - Escalonado de 110 ms y «entrar subiendo» 32 px. Nada de rebotes.
+   Las duraciones de la marca (0,8–0,9 s) están pensadas para piezas promocionales; en una herramienta
+   de trabajo se sienten lentas, así que «App» las acorta y «Marca» deja las originales para comparar.
+   Cuando algo se apaga, las duraciones bajan a 1 ms (no a `none`): `usePresence` desmonta en
+   `animationend`, y ese evento solo llega si la animación existe. */
+
+.motion-lab {
+  --lab-ease: var(--curva);
+  --lab-ease-wipe: cubic-bezier(0.7, 0, 0.2, 1);
+  --lab-lento: 1;
+
+  /* Duraciones base · App */
+  --lab-ms-pantalla: 360ms;
+  --lab-ms-salida: 280ms;
+  --lab-ms-barrido: 450ms;
+  --lab-ms-entrada: 420ms;
+  --lab-ms-ui: 200ms;
+  --lab-ms-escalonado: 45ms;
+  --lab-ms-cascada: 90ms;
+  --lab-ms-retraso: 60ms;
+  --lab-distancia: 16px;
+  --lab-ms-carga: 1600ms;
+
+  --lab-dur-pantalla: calc(var(--lab-ms-pantalla) * var(--lab-lento));
+  --lab-dur-salida: calc(var(--lab-ms-salida) * var(--lab-lento));
+  --lab-dur-barrido: calc(var(--lab-ms-barrido) * var(--lab-lento));
+  --lab-dur-entrada: calc(var(--lab-ms-entrada) * var(--lab-lento));
+  --lab-dur-ui: calc(var(--lab-ms-ui) * var(--lab-lento));
+  --lab-escalonado: calc(var(--lab-ms-escalonado) * var(--lab-lento));
+  --lab-cascada: calc(var(--lab-ms-cascada) * var(--lab-lento));
+  --lab-retraso: calc(var(--lab-ms-retraso) * var(--lab-lento));
+  --lab-dur-carga: calc(var(--lab-ms-carga) * var(--lab-lento));
+}
+
+.motion-lab[data-speed='4'] {
+  --lab-lento: 4;
+}
+
+/* Duraciones de la marca, tal cual el brandboard. */
+.motion-lab[data-duration='marca'] {
+  --lab-ms-pantalla: 800ms;
+  --lab-ms-salida: 600ms;
+  --lab-ms-barrido: 900ms;
+  --lab-ms-entrada: 800ms;
+  --lab-ms-escalonado: 110ms;
+  --lab-ms-cascada: 110ms;
+  --lab-ms-retraso: 120ms;
+  --lab-distancia: 32px;
+}
+
+/* Apagado y movimiento reducido: todo aparece sin animación (brandboard §10, D-21). */
+.motion-lab[data-motion='off'],
+.motion-lab[data-reduced='si'] {
+  --lab-ms-pantalla: 1ms;
+  --lab-ms-salida: 1ms;
+  --lab-ms-barrido: 1ms;
+  --lab-ms-entrada: 1ms;
+  --lab-ms-ui: 1ms;
+  --lab-ms-escalonado: 0ms;
+  --lab-ms-cascada: 0ms;
+  --lab-ms-retraso: 0ms;
+  --lab-distancia: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-lab {
+    --lab-ms-pantalla: 1ms;
+    --lab-ms-salida: 1ms;
+    --lab-ms-barrido: 1ms;
+    --lab-ms-entrada: 1ms;
+    --lab-ms-ui: 1ms;
+    --lab-ms-escalonado: 0ms;
+    --lab-ms-cascada: 0ms;
+    --lab-ms-retraso: 0ms;
+    --lab-distancia: 0px;
+  }
+}
+
+/* ─── Keyframes ─── */
+@keyframes lab-entra-derecha {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes lab-sale-derecha {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+/* «Entrar subiendo» del brandboard. */
+@keyframes lab-entra-sube {
+  from { opacity: 0; transform: translateY(var(--lab-distancia)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Barrido de la marca: clip-path inset(0 100% 0 0) → inset(0). */
+@keyframes lab-barrido-entra {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+/* Salida: el mismo barrido sigue hacia la derecha, como si la barra se «borrara». */
+@keyframes lab-barrido-sale {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes lab-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lab-velo-entra {
+  from { opacity: 0; }
+  to { opacity: 0.8; }
+}
+
+@keyframes lab-velo-sale {
+  from { opacity: 0.8; }
+  to { opacity: 0; }
+}
+
+@keyframes lab-carga-barrido {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+@keyframes lab-carga-pulso {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+
+@keyframes lab-marca {
+  from { transform: rotate(45deg) scale(0); }
+  to { transform: rotate(45deg) scale(1); }
+}
+
+/* Línea lima que recorre el paso y se apaga: «Lima = ahora», el instante en que se completa. */
+@keyframes lab-cascada {
+  0% { transform: scaleX(0); opacity: 1; }
+  55% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* ─── 1. Esqueletos ─── */
+/* A · Barrido: una banda clara cruza cada esqueleto con la curva de barrido, en ola. */
+.motion-lab[data-skeleton='barrido'] .lab-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-borde), transparent);
+  transform: translateX(-100%);
+  animation: lab-carga-barrido var(--lab-dur-carga) var(--lab-ease-wipe) infinite;
+}
+
+.motion-lab .lab-skeleton:nth-child(3)::after { animation-delay: calc(var(--lab-dur-carga) * 0.08); }
+.motion-lab .lab-skeleton:nth-child(4)::after { animation-delay: calc(var(--lab-dur-carga) * 0.16); }
+
+/* B · Pulso: los huesos laten suave. */
+.motion-lab[data-skeleton='pulso'] .lab-skeleton__bone {
+  animation: lab-carga-pulso calc(var(--lab-dur-carga) * 0.6) var(--lab-ease) infinite alternate;
+}
+
+/* Bucles infinitos: con el movimiento apagado no tienen sentido ni a 1 ms. */
+.motion-lab[data-motion='off'] .lab-skeleton::after,
+.motion-lab[data-reduced='si'] .lab-skeleton::after,
+.motion-lab[data-motion='off'] .lab-skeleton__bone,
+.motion-lab[data-reduced='si'] .lab-skeleton__bone {
+  animation: none;
+  display: block;
+}
+
+.motion-lab[data-motion='off'] .lab-skeleton::after,
+.motion-lab[data-reduced='si'] .lab-skeleton::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-lab .lab-skeleton::after,
+  .motion-lab .lab-skeleton__bone {
+    animation: none;
+  }
+}
+
+/* Al llegar los datos, los grupos entran subiendo en orden. */
+.motion-lab .lab-list__groups .task-group {
+  animation: lab-entra-sube var(--lab-dur-entrada) var(--lab-ease) both;
+}
+
+.motion-lab .lab-list__groups .task-group:nth-child(1) { animation-delay: var(--lab-retraso); }
+.motion-lab .lab-list__groups .task-group:nth-child(2) { animation-delay: calc(var(--lab-retraso) + var(--lab-escalonado) * 2); }
+.motion-lab .lab-list__groups .task-group:nth-child(3) { animation-delay: calc(var(--lab-retraso) + var(--lab-escalonado) * 4); }
+.motion-lab .lab-list__groups .task-group:nth-child(4) { animation-delay: calc(var(--lab-retraso) + var(--lab-escalonado) * 6); }
+.motion-lab .lab-list__groups .task-group:nth-child(5) { animation-delay: calc(var(--lab-retraso) + var(--lab-escalonado) * 8); }
+
+/* ─── 2. Abrir y cerrar tarea ─── */
+/* Abrir: el detalle entra desde la derecha con la curva de entrada; la lista se corre y se apaga
+   un poco por detrás, como la navegación del sistema (brandboard: «transiciones de pantalla del
+   sistema»). Cerrar: lo inverso, con la curva de barrido. */
+.motion-lab .lab-screen--detail[data-phase='enter'] {
+  animation: lab-entra-derecha var(--lab-dur-pantalla) var(--lab-ease) both;
+}
+
+.motion-lab .lab-screen--detail[data-phase='exit'] {
+  animation: lab-sale-derecha var(--lab-dur-salida) var(--lab-ease-wipe) both;
+}
+
+/* La transición la define el estado de destino: al volver, la lista usa la de salida. */
+.motion-lab .lab-screen--list {
+  transition:
+    transform var(--lab-dur-salida) var(--lab-ease-wipe),
+    opacity var(--lab-dur-salida) var(--lab-ease-wipe);
+}
+
+.motion-lab .lab-screen--list[data-covered='true'] {
+  transform: translateX(-20%);
+  opacity: 0.4;
+  transition:
+    transform var(--lab-dur-pantalla) var(--lab-ease),
+    opacity var(--lab-dur-pantalla) var(--lab-ease);
+}
+
+/* ─── 3. Línea del paso al marcar ─── */
+/* El borde morado del paso pendiente pasa a ser una capa propia para poder barrerla: al marcar se
+   retira hacia la derecha y deja la línea gris; al desmarcar vuelve a crecer desde la izquierda. */
+.motion-lab .step {
+  position: relative;
+  border-top-color: var(--color-borde);
+}
+
+.motion-lab .step::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--borde-paso));
+  left: 0;
+  right: 0;
+  height: var(--borde-paso);
+  background: var(--color-accion);
+  transform-origin: left;
+  transition: transform var(--lab-dur-barrido) var(--lab-ease-wipe);
+}
+
+.motion-lab .step--done::before {
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+.motion-lab .step__number,
+.motion-lab .step__text {
+  transition:
+    color var(--lab-dur-barrido) var(--lab-ease),
+    text-decoration-color var(--lab-dur-barrido) var(--lab-ease);
+}
+
+/* El tachado aparece de a poco en vez de saltar. */
+.motion-lab .step__text {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+}
+
+.motion-lab .step--done .step__text {
+  text-decoration-color: currentColor;
+}
+
+.motion-lab .step__box {
+  transition:
+    background-color var(--lab-dur-ui) var(--lab-ease),
+    border-color var(--lab-dur-ui) var(--lab-ease);
+}
+
+.motion-lab .step__box:checked::after {
+  animation: lab-marca var(--lab-dur-ui) var(--lab-ease) both;
+}
+
+/* ─── 4. Aviso «Avance guardado» ─── */
+.motion-lab .lab-toast[data-phase='enter'] {
+  animation: lab-barrido-entra var(--lab-dur-barrido) var(--lab-ease-wipe) both;
+}
+
+.motion-lab .lab-toast[data-phase='exit'] {
+  animation: lab-barrido-sale var(--lab-dur-salida) var(--lab-ease-wipe) both;
+}
+
+/* El texto llega a mitad del barrido, cuando ya hay barra debajo. */
+.motion-lab .lab-toast:not([data-phase='exit']) .notice__body {
+  animation: lab-aparece var(--lab-dur-ui) var(--lab-ease) both;
+  animation-delay: calc(var(--lab-dur-barrido) * 0.5);
+}
+
+/* ─── 5. Tarea completada ─── */
+/* Una línea lima recorre cada paso en cascada (escalonado de la marca) y se apaga. */
+.motion-lab .lab-detail--celebrate .step::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--borde-paso));
+  left: 0;
+  right: 0;
+  height: var(--borde-paso);
+  background: var(--color-ahora);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: lab-cascada calc(var(--lab-dur-barrido) * 1.6) var(--lab-ease-wipe) both;
+}
+
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(2) .step::after { animation-delay: var(--lab-cascada); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(3) .step::after { animation-delay: calc(var(--lab-cascada) * 2); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(4) .step::after { animation-delay: calc(var(--lab-cascada) * 3); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(5) .step::after { animation-delay: calc(var(--lab-cascada) * 4); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(6) .step::after { animation-delay: calc(var(--lab-cascada) * 5); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(7) .step::after { animation-delay: calc(var(--lab-cascada) * 6); }
+.motion-lab .lab-detail--celebrate .checklist > li:nth-child(8) .step::after { animation-delay: calc(var(--lab-cascada) * 7); }
+
+/* La insignia nueva («Completada») entra con el barrido de la marca. */
+.motion-lab .lab-detail--celebrate .detail-header .badge {
+  animation: lab-barrido-entra var(--lab-dur-barrido) var(--lab-ease-wipe) both;
+  animation-delay: calc(var(--lab-dur-barrido) * 0.3);
+}
+
+/* ─── 6. Panel de avisos ─── */
+.motion-lab .lab-backdrop[data-phase='enter'] {
+  animation: lab-velo-entra var(--lab-dur-ui) var(--lab-ease) both;
+}
+
+.motion-lab .lab-backdrop[data-phase='exit'] {
+  animation: lab-velo-sale var(--lab-dur-salida) var(--lab-ease-wipe) both;
+}
+
+.motion-lab .lab-panel[data-phase='enter'] {
+  animation: lab-entra-derecha var(--lab-dur-pantalla) var(--lab-ease) both;
+}
+
+.motion-lab .lab-panel[data-phase='exit'] {
+  animation: lab-sale-derecha var(--lab-dur-salida) var(--lab-ease-wipe) both;
+}
+
+/* Los avisos entran subiendo, en orden, mientras el panel termina de llegar. */
+.motion-lab .lab-panel:not([data-phase='exit']) .lab-panel__list > li {
+  animation: lab-entra-sube var(--lab-dur-entrada) var(--lab-ease) both;
+  animation-delay: calc(var(--lab-retraso) + var(--i) * var(--lab-escalonado));
+}
+
+/* ─── 7. «Confirmar ejecución» destella dos veces ─── */
+/* Flujo: todos los pasos marcados → «Guardar cambios» → aviso «Avance guardado» → 1 s → el botón
+   destella dos veces («pum pum») → espera a que el estudiante confirme. El destello va a tinta clara
+   y no a lima: en escritorio el puntero sigue encima tras guardar y el hover del botón ya es lima,
+   así que un destello lima no se vería. Sin rebote: escala corta con la curva de entrada. */
+
+/* ▼ AJUSTES DEL DESTELLO: edita estos tres valores (se multiplican por la cámara lenta). */
+.motion-lab .lab-confirm-pulse {
+  --lab-pum-espera: 1000ms;   /* desde «Guardar cambios» hasta el primer destello */
+  --lab-pum-destello: 250ms;  /* lo que dura cada destello (subir y bajar) */
+  --lab-pum-pausa: 150ms;     /* entre el fin del primer destello y el inicio del segundo */
+}
+
+/* Un solo destello: empieza y termina en morado, así que entre uno y otro se ve el botón normal. */
+@keyframes lab-destello {
+  0%, 100% { background-color: var(--color-accion); border-color: var(--color-accion); transform: none; }
+  45% { background-color: var(--color-texto); border-color: var(--color-texto); transform: scale(1.03); }
+}
+
+/* La misma animación dos veces, cada una con su retraso. Sin `animation-fill-mode`: durante las
+   esperas y al terminar no queda nada aplicado, así el hover lima del botón sigue funcionando. */
+.motion-lab .lab-confirm-pulse .btn {
+  animation:
+    lab-destello calc(var(--lab-pum-destello) * var(--lab-lento)) var(--lab-ease)
+      calc(var(--lab-pum-espera) * var(--lab-lento)),
+    lab-destello calc(var(--lab-pum-destello) * var(--lab-lento)) var(--lab-ease)
+      calc((var(--lab-pum-espera) + var(--lab-pum-destello) + var(--lab-pum-pausa)) * var(--lab-lento));
+}
+
+/* Con el movimiento apagado o reducido no hay destello: el botón ya cambió de texto y la ayuda de
+   la barra dice que todo está marcado. */
+.motion-lab[data-motion='off'] .lab-confirm-pulse .btn,
+.motion-lab[data-reduced='si'] .lab-confirm-pulse .btn {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-lab .lab-confirm-pulse .btn {
+    animation: none;
+  }
+}
+
+/* ─── 8. Diálogo «¿Confirmar la ejecución?» ─── */
+/* Es el <dialog> nativo real: vive en la capa superior del navegador, así que se centra en la ventana
+   y no dentro del marco. Entra subiendo con la curva de entrada y el velo aparece de a poco. La salida
+   no se anima: el diálogo nativo se cierra en el acto (en la app real, igual que el Panel de avisos,
+   habría que retrasar `close()` hasta `animationend`). */
+.motion-lab .dialog[open] {
+  animation: lab-entra-sube var(--lab-dur-pantalla) var(--lab-ease) both;
+}
+
+.motion-lab .dialog[open]::backdrop {
+  animation: lab-velo-entra var(--lab-dur-ui) var(--lab-ease) both;
+}
+
+/* ─── 9. Contenido que llega después de los esqueletos ─── */
+/* Solo opacidad: un `transform` en el detalle volvería a capturar la barra de acción fija
+   (ver la fase `idle` de usePresence). Los avisos ya entran subiendo con la sección 6. */
+.motion-lab .lab-detail {
+  animation: lab-aparece var(--lab-dur-ui) var(--lab-ease) both;
+}

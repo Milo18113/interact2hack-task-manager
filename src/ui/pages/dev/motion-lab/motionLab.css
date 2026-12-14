@@ -1,0 +1,321 @@
+/* Laboratorio de movimiento (`/__movimiento`, solo en desarrollo): geometría del laboratorio y del
+   marco. Las animaciones van en motionLabAnimations.css. Todo cuelga de `.motion-lab`, así que no
+   afecta a ninguna pantalla oficial. Solo tokens para color, fuente y radio (D-01 a D-03). */
+.motion-lab {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--espacio-5) var(--espacio-4) var(--espacio-8);
+}
+
+.motion-lab__title {
+  margin: 0 0 var(--espacio-2);
+  font: var(--texto-pantalla);
+  text-transform: uppercase;
+}
+
+.motion-lab__lead {
+  margin: 0 0 var(--espacio-5);
+  max-width: 60ch;
+  font: var(--texto-base);
+  color: var(--color-texto-suave);
+}
+
+.motion-lab__layout {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+.motion-lab__side {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--espacio-5);
+}
+
+.motion-lab__stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+@media (min-width: 1025px) {
+  .motion-lab__layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .motion-lab__side {
+    position: sticky;
+    top: var(--espacio-5);
+  }
+}
+
+/* ─── Controles ─── */
+.lab-controls {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.lab-controls__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lab-controls__legend {
+  margin-bottom: var(--espacio-2);
+  padding: 0;
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.lab-controls__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.lab-controls__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--alto-tactil);
+  padding: 0 var(--espacio-3);
+  border: var(--borde-componente) solid var(--color-borde-control);
+  font: var(--texto-meta);
+  cursor: pointer;
+}
+
+.lab-controls__option:has(input:checked) {
+  border-color: var(--color-accion);
+  background: var(--color-superficie-hover);
+}
+
+.lab-controls__option input {
+  margin: 0;
+  accent-color: var(--color-accion);
+}
+
+.motion-lab__scenes {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.motion-lab__scenes dt {
+  font: var(--texto-kicker);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--color-accion);
+}
+
+.motion-lab__scenes dd {
+  margin: var(--espacio-1) 0 0;
+  font: var(--texto-meta);
+  color: var(--color-texto-suave);
+}
+
+/* ─── Marco ─── */
+/* `transform` convierte al marco en el bloque contenedor de los `position: fixed` de adentro (la
+   barra de acción del detalle y el aviso flotante): así no se escapan a la ventana del laboratorio. */
+.lab-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  overflow: hidden;
+  transform: translateZ(0);
+  background: var(--color-fondo);
+  border: var(--borde-fino) solid var(--color-borde);
+}
+
+/* El marco cabe entero en la ventana para ver la barra fija y el aviso flotante sin desplazarse. */
+.motion-lab[data-frame='phone'] .lab-frame {
+  width: 390px;
+  height: min(780px, calc(100dvh - var(--espacio-6)));
+}
+
+.motion-lab[data-frame='wide'] .lab-frame {
+  width: 100%;
+  height: min(760px, calc(100dvh - var(--espacio-6)));
+}
+
+@media (min-width: 1025px) {
+  .motion-lab__stage {
+    position: sticky;
+    top: var(--espacio-4);
+  }
+}
+
+.lab-frame__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-height: calc(var(--alto-tactil) + var(--espacio-5));
+  padding: 0 var(--espacio-4);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+
+.lab-frame__viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.lab-screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--espacio-5) var(--espacio-4);
+  background: var(--color-fondo);
+}
+
+.lab-screen--detail {
+  z-index: 1;
+  border-left: var(--borde-fino) solid var(--color-borde);
+}
+
+.lab-list__tools {
+  margin-bottom: var(--espacio-5);
+}
+
+/* ─── Esqueletos con forma de Franja ─── */
+.lab-skeletons {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.lab-skeleton {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  overflow: hidden;
+  background: var(--color-superficie);
+  border-top: var(--borde-componente) solid var(--color-borde);
+}
+
+.lab-skeleton__bone {
+  display: block;
+  height: var(--espacio-3);
+  background: var(--color-borde);
+}
+
+.lab-skeleton__bone--kicker { width: 120px; }
+.lab-skeleton__bone--badge { width: 104px; height: var(--espacio-5); }
+.lab-skeleton__bone--title { width: 85%; height: var(--espacio-5); }
+.lab-skeleton__bone--title-short { width: 55%; height: var(--espacio-5); }
+.lab-skeleton__bone--meta { width: 45%; }
+.lab-skeleton__bone--meta-short { width: 35%; }
+.lab-skeleton__bone--bar { width: 100%; height: var(--alto-progreso); margin-top: var(--espacio-2); }
+
+/* ─── Aviso «hecho» ─── */
+.lab-toast .notice {
+  background: var(--color-superficie);
+}
+
+/* Variante A: flota sobre la barra de acción, donde el estudiante tiene el pulgar y la vista. */
+.lab-toast--flotante {
+  position: fixed;
+  left: var(--espacio-4);
+  right: var(--espacio-4);
+  bottom: calc(var(--alto-boton) + var(--espacio-8) + var(--espacio-5));
+  z-index: 2;
+  /* Tapa los últimos pasos mientras está visible: que los toques pasen a través. Para los avisos de
+     error con «Reintentar» esto no sirve; ahí el aviso tendría que ir arriba (variante B). */
+  pointer-events: none;
+}
+
+/* ─── Panel de avisos (réplica) ─── */
+.lab-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-fondo);
+  opacity: 0.8;
+}
+
+.lab-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  background: var(--color-fondo);
+  border-left: var(--borde-fino) solid var(--color-borde);
+}
+
+.lab-panel__list {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-3);
+  flex: 1;
+  margin: 0;
+  padding: var(--espacio-4);
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* ─── Componentes reales dentro del marco ─── */
+/* Las columnas de «Mis tareas» y el relleno de la barra de acción dependen del ancho de la VENTANA
+   (2 columnas desde 641 px y 3 desde 1025 px). Dentro del marco de 390 px eso aplastaba las franjas,
+   así que aquí se fuerza la geometría de celular. La página oficial no cambia. */
+.motion-lab[data-frame='phone'] .task-group__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.motion-lab[data-frame='phone'] .action-bar__inner {
+  padding-left: var(--espacio-4);
+  padding-right: var(--espacio-4);
+}
+
+/* ─── Esqueletos del detalle y de los avisos ─── */
+.lab-skeleton__bone--heading { width: 90%; height: calc(var(--espacio-6) + var(--espacio-1)); }
+.lab-skeleton__bone--heading-short { width: 60%; height: calc(var(--espacio-6) + var(--espacio-1)); }
+.lab-skeleton__bone--numeral { width: 28px; height: var(--espacio-5); }
+.lab-skeleton__bone--casilla { width: 28px; height: 28px; }
+
+/* Forma de Aviso: borde izquierdo de 6 px en vez de la línea superior de la Franja. */
+.lab-skeleton--aviso {
+  border-top: 0;
+  border-left: var(--borde-aviso) solid var(--color-borde);
+}
+
+/* Encabezado del detalle: sin fondo ni borde, solo los huesos sobre la pantalla. */
+.lab-skeleton--plano {
+  padding: 0;
+  background: transparent;
+  border-top: 0;
+}
+
+/* Forma de paso del checklist: numeral, texto y casilla en una fila de 60 px. */
+.lab-skeleton--paso {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: var(--espacio-4);
+  min-height: 60px;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-top: var(--borde-paso) solid var(--color-borde);
+}
+
+.lab-skeleton--paso .lab-skeleton__bone--meta {
+  width: 70%;
+}
+
+.lab-detail-skeleton {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 720px;
+}
+
+.lab-detail-skeleton > .lab-skeleton__bone--kicker {
+  margin-top: var(--espacio-4);
+}

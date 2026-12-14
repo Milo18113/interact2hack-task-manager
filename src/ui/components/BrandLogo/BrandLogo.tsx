@@ -7,9 +7,10 @@ export const LOGO_MIN_WIDTH_PX = 96;
 /**
  * Alto único del logotipo completo. El PNG mide 560 × 264, así que 96 px de ancho piden 46 px de
  * alto como mínimo; con 48 px el ancho es de ~102 px. Vive aquí (y no en el CSS) para poder probar
- * que nunca baja del mínimo; el CSS lo recibe como `--brand-alto`.
+ * que nunca baja del mínimo; el CSS lo recibe como `--brand-alto`. AppShell.css reserva la franja de
+ * la marca con este alto más la zona de protección (`--shell-logo-alto`, spec 12, DT-10).
  */
-export const LOGO_HEIGHT_PX = 56;
+export const LOGO_HEIGHT_PX = 48;
 
 /**
  * `full`: logotipo horizontal de tres colores (INTERACT en morado, 2 en lima, HACK en blanco).

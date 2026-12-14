@@ -7,6 +7,12 @@ export interface NavDestination {
   to: string;
   label: string;
   icon: IconName;
+  /**
+   * Pantallas de profundidad que cuelgan de este destino (spec 12): en ellas el destino se marca
+   * como la sección actual, para que el sidebar diga dónde estás también en el detalle y los
+   * formularios.
+   */
+  section?: readonly string[];
 }
 
 /**
@@ -15,18 +21,31 @@ export interface NavDestination {
  */
 const DESTINATIONS: Record<Role, readonly NavDestination[]> = {
   admin: [
-    { to: '/tablero', label: COMMON.nav.board, icon: 'board' },
-    { to: '/estudiantes', label: COMMON.nav.students, icon: 'people' },
+    { to: '/tablero', label: COMMON.nav.board, icon: 'board', section: ['/tareas/*'] },
+    { to: '/estudiantes', label: COMMON.nav.students, icon: 'people', section: ['/estudiantes/*'] },
     { to: '/cuenta', label: COMMON.nav.account, icon: 'person' },
   ],
   student: [
-    { to: '/mis-tareas', label: COMMON.nav.myTasks, icon: 'list' },
+    { to: '/mis-tareas', label: COMMON.nav.myTasks, icon: 'list', section: ['/tareas/*'] },
     { to: '/cuenta', label: COMMON.nav.account, icon: 'person' },
   ],
 };
 
 export function navDestinations(role: Role): readonly NavDestination[] {
   return DESTINATIONS[role];
+}
+
+/**
+ * `aria-current` de un destino: «page» si es la pantalla actual (D-24), «true» si la pantalla
+ * actual es de su sección (el detalle de una tarea cuelga del Tablero o de Mis tareas), y nada si
+ * no tiene que ver.
+ */
+export function navCurrent(destination: NavDestination, pathname: string): 'page' | 'true' | undefined {
+  if (pathname === destination.to) return 'page';
+  const inSection = (destination.section ?? []).some(
+    (pattern) => matchPath({ path: pattern, end: true }, pathname) !== null,
+  );
+  return inSection ? 'true' : undefined;
 }
 
 /**

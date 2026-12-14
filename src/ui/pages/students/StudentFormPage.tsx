@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { AppErrorCode } from '../../../application/errors';
@@ -32,6 +33,8 @@ export function StudentFormPage() {
 
 function CreateStudent() {
   const { users } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const navigate = useNavigate();
   const requestId = useStudentRequestId();
 
@@ -42,6 +45,7 @@ function CreateStudent() {
       phone: values.phone,
       initialPassword: values.initialPassword,
     }, requestId('nuevo', values));
+    screenCache.clear();
     navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.created(values.name) }) });
   };
 
@@ -62,6 +66,8 @@ type EditState =
 
 function EditStudent({ id }: { id: string }) {
   const { users } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const navigate = useNavigate();
   const requestId = useStudentRequestId();
   const [state, setState] = useState<EditState>({ status: 'loading' });
@@ -90,6 +96,7 @@ function EditStudent({ id }: { id: string }) {
 
   const handleSubmit = async (values: StudentFormValues): Promise<void> => {
     await users.updateStudent(id, { name: values.name, email: values.email, phone: values.phone }, requestId(id, values));
+    screenCache.clear();
     navigate('/estudiantes', { state: flashState({ text: STUDENT_FORM.edited(values.name) }) });
   };
 

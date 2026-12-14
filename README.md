@@ -11,7 +11,7 @@ La herramienta convierte cada tarea en un **checklist paso a paso**, con fecha y
 
 Proyecto final de Desarrollo Web 2 (USFQ), construido con un harness (`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`), specs y revisión adversarial.
 
-**Estado al 13 de diciembre de 2026:** las specs 06 y 08–11 están integradas en `master`. El recorrido de pruebas puede usar el proyecto Supabase alojado. La verificación automatizada pasó y quedan las pruebas con cuentas reales y la configuración de acceso. Consulta el [plan de verificación](docs/specs/verificacion.md).
+**Estado al 14 de diciembre de 2026:** las specs 06 y 08–11 están integradas en `master`; la spec 12 (movimiento y pulido) está en revisión humana en `spec/12-pulido-ui`. El recorrido de pruebas puede usar el proyecto Supabase alojado. La verificación automatizada pasó y quedan las pruebas con cuentas reales y la configuración de acceso. Consulta el [plan de verificación](docs/specs/verificacion.md).
 
 ### Stack
 
@@ -94,6 +94,19 @@ Las fechas de demo son relativas a la hora actual. Agrega `?reset-demo` a la URL
 3. En `.env.local`: `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 Las cuentas del seed de Supabase (solo para una base local y descartable) están en [supabase/README.md](supabase/README.md). El modo Supabase incluye avisos, catálogo de lugares, descripción y reapertura. Usa las cuentas de prueba del proyecto alojado para el [recorrido de aceptación](docs/specs/verificacion.md#recorrido-en-supabase-alojado).
+
+## Deploy en Vercel
+
+El repositorio trae [vercel.json](vercel.json): Vercel construye con Vite y la regla de `rewrites` sirve `index.html` en cualquier ruta, para que `/tablero` o `/restablecer` no den 404 al abrirlas directo o recargar.
+
+1. **Importa el repositorio** en Vercel. Deja lo que detecta: framework Vite, `npm run build`, salida `dist`, Node 22 o 24. La rama de producción es `master`.
+2. **Variables de entorno** (Project Settings → Environment Variables), antes del primer build: `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y `VITE_EVENT_TIMEZONE=America/Guayaquil`. Solo la clave **pública**; nunca la `service_role`. Vite las fija al construir: si cambian, hay que volver a desplegar.
+3. **Supabase → Auth → URL Configuration:** pon la URL publicada como Site URL y agrega `https://<tu-dominio>/restablecer` a las Redirect URLs. Sin esto, el enlace de recuperación no vuelve a la app.
+4. **Supabase → Auth:** apaga el registro público (DT-22).
+5. **Después** de que el frontend nuevo esté publicado, aplica `supabase/migrations/011_recuperacion_sin_enumeracion.sql`. Al revés, la versión anterior falla en `/recuperar`.
+6. **Comprueba** en la URL publicada: recargar `/tablero`, entrar con una cuenta de cada perfil, pedir recuperación con un correo real y uno inventado, y el [recorrido de aceptación](docs/specs/verificacion.md#recorrido-en-supabase-alojado).
+
+Para una demo sin tocar datos reales, se puede publicar con `VITE_DATA_SOURCE=memory`: usa las cuentas de demo de arriba, los datos viven en el navegador de cada persona y no se comparten entre equipos.
 
 ## Documentación
 

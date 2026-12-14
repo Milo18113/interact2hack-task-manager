@@ -58,7 +58,7 @@ Más criterios: AC-E1-11 y AC-E1-20 en la spec 02.
 | --- | --- | --- | --- |
 | AC-E1-14 | un usuario en `/cuenta` | escribe su contraseña actual y una nueva de 8+ caracteres repetida | ve «Cambiaste tu contraseña.» |
 | AC-E1-16 | un usuario en `/recuperar` | pide el enlace con su correo | recibe un correo con un enlace a `/restablecer` y guarda una contraseña nueva. |
-| AC-E1-17 | un correo que no existe | pide el enlace | ve «No encontramos una cuenta activa con ese correo.» |
+| AC-E1-17 | un correo que no existe | pide el enlace | ve el mismo aviso neutro que con un correo registrado; no se revela si la cuenta existe (DT-20). |
 
 Más criterios: AC-E1-15 en la spec 02.
 

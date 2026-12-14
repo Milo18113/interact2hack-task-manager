@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { UserProfile } from '../../../domain';
 import { Button, Dialog, Notice } from '../index';
 import { STUDENTS } from '../../copy/students';
@@ -22,6 +23,15 @@ interface DisableStudentDialogProps {
  * control del `<dialog>`, y «Cancelar» va primero en el orden de tabulación.
  */
 export function DisableStudentDialog({ student, taskCount, busy, error, onConfirm, onCancel }: DisableStudentDialogProps) {
+  // El diálogo sale animado (spec 12) después de que el dueño ya puso `student` en null: durante
+  // esos 280 ms se sigue mostrando el último estudiante, para que el título y el texto no queden
+  // vacíos ni en «0 tareas» a mitad de la salida.
+  const [shown, setShown] = useState({ student, taskCount });
+  if (student !== null && (student !== shown.student || taskCount !== shown.taskCount)) {
+    setShown({ student, taskCount });
+  }
+  const visible = student ?? shown.student;
+  const visibleCount = student !== null ? taskCount : shown.taskCount;
   const texts = STUDENTS.disableDialog;
   return (
     <Dialog
@@ -30,7 +40,7 @@ export function DisableStudentDialog({ student, taskCount, busy, error, onConfir
       onClose={() => {
         if (!busy) onCancel();
       }}
-      title={student ? texts.title(student.name) : ''}
+      title={visible ? texts.title(visible.name) : ''}
       actions={
         <>
           <Button variant="secondary" disabled={busy} onClick={onCancel}>
@@ -42,7 +52,7 @@ export function DisableStudentDialog({ student, taskCount, busy, error, onConfir
         </>
       }
     >
-      <p className="disable-dialog__text">{texts.text(taskCount)}</p>
+      <p className="disable-dialog__text">{texts.text(visibleCount)}</p>
       {error ? (
         <div className="disable-dialog__error">
           <Notice tone="red" icon="alert" role="alert">

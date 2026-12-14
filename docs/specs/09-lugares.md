@@ -17,7 +17,7 @@
 
 [PRD §6](../prd/PRD.md#6-reglas-de-negocio): R6.1 y R6.2 (el lugar sigue siendo obligatorio), R6.5 (solo el admin edita tareas), R25.2 (cambiar el lugar avisa a los responsables; no cambia).
 
-**Sub-reglas propuestas** (propuesta, no está en el PRD v1.2):
+**Sub-reglas propuestas.** Ya están en el PRD v1.3 como R28: RP-09.1 → R28.1, RP-09.2 → R28.2, RP-09.3 → R28.3 y R28.4, RP-09.4 → R28.5 (S-23), RP-09.5 → R28.6 (S-24). Los criterios siguen citando los RP:
 
 | Id | Regla propuesta |
 | --- | --- |

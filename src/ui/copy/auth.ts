@@ -40,12 +40,12 @@ export const RECOVER = {
   // [no está en la spec] mientras se espera la respuesta.
   submitting: 'Enviando…',
   back: 'Volver a ingresar',
-  successTitle: 'Correo de recuperación enviado',
-  success: (email: string): string => `Enviamos un enlace de recuperación a ${email}.`,
+  // Texto neutro (DT-20): no confirma si el correo tiene cuenta.
+  successTitle: 'Revisa tu correo',
+  success: (email: string): string => `Si ${email} tiene una cuenta activa, te llegará un enlace de recuperación.`,
 
   errors: {
     emailRequired: 'Escribe tu correo.',
-    emailUnknown: 'No encontramos una cuenta activa con ese correo.',
     // Texto de spec 01 §5.5, reutilizado: la spec no define uno propio para esta pantalla.
     emailInvalid: 'Revisa el correo: debe tener la forma nombre@dominio.',
   },

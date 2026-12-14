@@ -20,6 +20,7 @@ Las historias y el estado de cada una están en el tablero: [`docs/backlog/READM
 | [09-lugares.md](09-lugares.md) | Lugar como combobox con lista administrable (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](09-lugares/wireframes/) |
 | [10-descripcion-de-tarea.md](10-descripcion-de-tarea.md) | Campo «Descripción» del administrador (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](10-descripcion-de-tarea/wireframes/) |
 | [11-edicion-en-ejecucion-y-reabrir.md](11-edicion-en-ejecucion-y-reabrir.md) | Edición limitada en ejecución y reapertura (demo 2 dic). | Should (final) | Integrada en `master` · verificación alojada pendiente | [wireframes](11-edicion-en-ejecucion-y-reabrir/wireframes/) |
+| [12-pulido-ui.md](12-pulido-ui.md) | Movimiento según el manual de marca y pulido de la navegación. | Should (final) | Implementada en `spec/12-pulido-ui` · revisión adversarial hecha · [PR](12-pulido-ui/pr.md) en revisión humana | [laboratorio](12-pulido-ui/wireframes/) |
 
 Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-tareas.md` → `03`, `E3-ejecucion.md` → `04`, `E4-tablero.md` → `05`, `E5-avisos.md` → `06`. Los ids de criterios (`AC-E1-01`…) no cambiaron, para no romper las referencias de los tests.
 
@@ -31,12 +32,12 @@ Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-
 4. 04 (E3) y 05 (E4) → se pueden construir en paralelo sobre los mismos datos.
 5. 06 (E5) → solo si 02–05 están completos y verificados.
 6. 07 → marco de navegación (2 dic).
-7. Para la presentación final del 14 dic: 08, luego 10 y 09, y 11.
+7. Para la presentación final del 14 dic: 08, luego 10 y 09, y 11. Al final, 12 (pulido).
 
 ## Convenciones
 
-- **Ids:** `AC-E{n}-{nn}` en las specs 02–06; `AC-NAV-{nn}` en la 07; `AC-{NN}-{nn}` en las specs 08–11. Historias: `H-E{n}-{n}` y `H-CD-{n}` (cambios del demo).
-- **Reglas propuestas:** `RP-{NN}.{n}`. Son sub-reglas que una spec propone y que todavía **no están en el PRD v1.2**; pasan al PRD cuando el equipo las aprueba.
+- **Ids:** `AC-E{n}-{nn}` en las specs 02–06; `AC-NAV-{nn}` en la 07; `AC-{NN}-{nn}` en las specs 08–12. Historias: `H-E{n}-{n}`, `H-CD-{n}` (cambios del demo) y `H-PU-{n}` (pulido).
+- **Reglas propuestas:** `RP-{NN}.{n}`. Son sub-reglas que una spec propone; pasan al PRD cuando el equipo las aprueba. Las de las specs 08 a 11 ya están en el PRD v1.3 (cada spec dice a qué regla pasó cada una).
 - **`[DECISIÓN DE SPEC]`:** algo que ni el PRD ni el DESIGN.md decidían y que la spec fijó para poder construir. Se revisa con el equipo y, si aplica, se lleva al cliente.
 - Si una spec contradice una regla del PRD, manda el PRD y se corrige la spec.
 - La verificación de cada criterio está en la sección **Resultados** de su spec; [`verificacion.md`](verificacion.md) es solo el índice.

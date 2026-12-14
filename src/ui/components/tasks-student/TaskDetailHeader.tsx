@@ -3,6 +3,7 @@ import { computeStatus, formatTime, isDueSoon, minutesUntilDue, relativeDay } fr
 import type { Task } from '../../../domain';
 import { TASK_DETAIL } from '../../copy/execution';
 import { NO_ASSIGNEES, assigneesLabel, relativeDayLabel } from '../../copy/tasks';
+import { markTransition } from '../../motion/screenTransition';
 import { PageHeading } from '../PageHeading/PageHeading';
 import { Icon } from '../Icon/Icon';
 import { TaskBadges } from '../StatusBadge/StatusBadge';
@@ -27,7 +28,8 @@ export function TaskDetailHeader({ task, now, timeZone, back }: TaskDetailHeader
 
   return (
     <header className="detail-header">
-      <Link className="detail-header__back" to={back.to}>
+      {/* Volver desliza el detalle hacia la derecha y deja ver la lista (spec 12). */}
+      <Link className="detail-header__back" to={back.to} viewTransition onClick={() => markTransition('atras')}>
         {back.label}
       </Link>
       <TaskBadges status={status} dueSoonMinutes={dueSoonMinutes} />

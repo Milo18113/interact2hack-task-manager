@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Progress, Step } from '../../../domain';
 import { progressLabel } from '../../copy/tasks';
 import { ChecklistItem } from '../ChecklistItem/ChecklistItem';
@@ -17,8 +18,9 @@ export function ChecklistSection({ steps, progress, readOnly, onToggle }: Checkl
     <section className="detail-section">
       <h2 className="detail-section__title">{progressLabel(progress)}</h2>
       <ol className="checklist">
-        {steps.map((step) => (
-          <li key={step.id}>
+        {steps.map((step, index) => (
+          // `--paso`: orden de la cascada lima al completar la tarea (TaskDetail.css, spec 12).
+          <li key={step.id} style={{ '--paso': index } as CSSProperties}>
             <ChecklistItem
               number={step.order}
               text={step.text}

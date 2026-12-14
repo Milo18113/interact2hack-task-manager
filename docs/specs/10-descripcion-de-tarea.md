@@ -16,7 +16,7 @@
 
 [PRD §6](../prd/PRD.md#6-reglas-de-negocio): R6.1 (datos de la tarea), R6.5 (solo el admin edita tareas), R12.3 (el estudiante no edita la tarea), R13.1 y R13.2 (las observaciones siguen igual y separadas).
 
-**Sub-reglas propuestas** (propuesta, no está en el PRD v1.2):
+**Sub-reglas propuestas.** Ya están en el PRD v1.3: RP-10.1 → R6.6 (el límite de 500 caracteres sigue siendo de la spec), RP-10.2 → R6.7, RP-10.4 → R25.6 (S-25); RP-10.3 es de pantalla y queda en la spec. Los criterios siguen citando los RP:
 
 | Id | Regla propuesta |
 | --- | --- |

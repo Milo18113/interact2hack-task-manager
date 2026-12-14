@@ -16,6 +16,8 @@ export const COMMON = {
     myTasks: 'Mis tareas',
     account: 'Mi cuenta',
     signOut: 'Salir',
+    // Perfil bajo el nombre, al pie del sidebar (spec 01 §2, spec 12).
+    roles: { admin: 'Administrador', student: 'Staff' },
   },
   // [DECISIÓN] Enlaces de regreso de los formularios; la spec 01 solo define los del detalle de tarea
   // («‹ Mis tareas», «‹ Tablero»). Sin barra inferior en esas pantallas, este enlace es la vuelta.

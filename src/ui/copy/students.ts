@@ -7,6 +7,10 @@
 export const STUDENTS = {
   title: 'Estudiantes',
   create: 'Crear estudiante',
+  // Acción de arriba (spec 12): en escritorio dice «Nuevo»; en celular solo el ícono «+». El nombre
+  // accesible contiene el texto visible (WCAG 2.5.3).
+  createShort: 'Nuevo',
+  createName: 'Nuevo estudiante',
   edit: 'Editar',
   disable: 'Dar de baja',
   // Nombres accesibles que empiezan con el texto visible del botón y dicen a quién afectan.

@@ -4,11 +4,33 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--espacio-4);
-  min-height: 60px;
+  min-height: var(--alto-paso);
   padding: var(--espacio-3) var(--espacio-4);
   background: var(--color-superficie);
-  border-top: var(--borde-paso) solid var(--color-accion);
+  /* La línea morada del paso pendiente es la capa `::before` (abajo), para poder barrerla. */
+  position: relative;
+  border-top: var(--borde-paso) solid var(--color-borde);
   cursor: pointer;
+}
+
+/* Pendiente: línea morada de 3 px (H-07). Al marcar se retira hacia la derecha con la curva de
+   barrido y deja la línea gris; al desmarcar vuelve a crecer desde la izquierda (spec 12). Es una
+   transición, no una animación: al abrir una tarea con pasos ya marcados no se mueve nada. */
+.step::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--borde-paso));
+  left: 0;
+  right: 0;
+  height: var(--borde-paso);
+  background: var(--color-accion);
+  transform-origin: left;
+  transition: transform var(--duracion-barrido) var(--curva-barrido);
+}
+
+.step--done::before {
+  transform: scaleX(0);
+  transform-origin: right;
 }
 
 .step--readonly {
@@ -18,11 +40,18 @@
 .step__number {
   font: var(--texto-tarea);
   color: var(--color-accion);
+  transition: color var(--duracion-barrido) var(--curva);
 }
 
+/* El tachado existe siempre en transparente y aparece de a poco en vez de saltar. */
 .step__text {
   font: var(--texto-base);
   overflow-wrap: anywhere;
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  transition:
+    color var(--duracion-barrido) var(--curva),
+    text-decoration-color var(--duracion-barrido) var(--curva);
 }
 
 /* Casilla de 28 × 28 px con el foco dibujado sobre ella. */
@@ -30,13 +59,16 @@
   appearance: none;
   display: grid;
   place-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--lado-casilla);
+  height: var(--lado-casilla);
   margin: 0;
   background: transparent;
   border: var(--borde-componente) solid var(--color-borde-control);
   border-radius: var(--radio);
   cursor: inherit;
+  transition:
+    background-color var(--duracion-ui) var(--curva),
+    border-color var(--duracion-ui) var(--curva);
 }
 
 /* La marca se dibuja con bordes (sin glifo ni color nuevo) y va en tinta sobre la casilla blanca. */
@@ -45,26 +77,40 @@
   border-color: var(--color-texto);
 }
 
-.step__box:checked::after {
+/* La marca existe siempre y crece al marcar: con una transición solo se anima cuando cambia. */
+.step__box::after {
   content: '';
   width: 7px;
   height: 14px;
   margin-bottom: 3px;
   border: solid var(--color-sobre-accion);
   border-width: 0 3px 3px 0;
-  transform: rotate(45deg);
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--duracion-ui) var(--curva);
 }
 
-/* Hecho: borde superior apagado, texto gris y tachado. */
-.step--done {
-  border-top-color: var(--color-borde);
+.step__box:checked::after {
+  transform: rotate(45deg) scale(1);
 }
 
+/* Hecho: borde superior apagado (la capa morada ya se retiró), texto gris y tachado. */
 .step--done .step__number,
 .step--done .step__text {
   color: var(--color-texto-suave);
 }
 
 .step--done .step__text {
-  text-decoration: line-through;
+  text-decoration-color: currentColor;
+}
+
+/* Con colores forzados (Windows) el color del tachado se fuerza y «transparente» no sirve: ahí
+   solo los pasos marcados llevan tachado, sin transición (revisión adversarial de la spec 12). */
+@media (forced-colors: active) {
+  .step__text {
+    text-decoration: none;
+  }
+
+  .step--done .step__text {
+    text-decoration: line-through;
+  }
 }

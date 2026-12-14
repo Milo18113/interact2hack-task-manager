@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Task } from '../../domain';
-import { Button, ChecklistItem, Dialog, DueSoonBadge, Field, Notice, StatusBadge, TaskStrip } from './index';
+import { Button, ChecklistItem, Dialog, DueSoonBadge, Field, Notice, ScreenState, StatusBadge, TaskStrip } from './index';
+import { closeAfterExit } from './Dialog/closeAfterExit';
 
 afterEach(cleanup);
 
@@ -204,5 +205,68 @@ describe('Dialog', () => {
       <Dialog open={false} onClose={onClose} title="¿Confirmar la ejecución?" actions={<Button>Aún no</Button>} />,
     );
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Esqueletos con forma (spec 12, L-09)', () => {
+  it('dibujan la forma pedida con el nombre accesible «Cargando»', () => {
+    const { container, rerender } = render(<ScreenState kind="loading" shape="notice" count={3} />);
+    expect(screen.getByRole('status', { name: 'Cargando' })).toBeTruthy();
+    expect(container.querySelectorAll('.skeleton--notice')).toHaveLength(3);
+
+    rerender(<ScreenState kind="loading" shape="detail" count={4} />);
+    expect(container.querySelectorAll('.skeleton--step')).toHaveLength(4);
+    expect(container.querySelectorAll('.skeleton--plain')).toHaveLength(1);
+
+    // Sin forma: franjas, como antes.
+    rerender(<ScreenState kind="loading" count={2} />);
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(2);
+    expect(container.querySelectorAll('.skeleton--notice, .skeleton--step')).toHaveLength(0);
+  });
+});
+
+describe('closeAfterExit (spec 12, L-07)', () => {
+  function fakeDialog(animations: Animation[] | undefined) {
+    const dialog = document.createElement('dialog');
+    dialog.close = vi.fn();
+    if (animations) dialog.getAnimations = () => animations;
+    return dialog;
+  }
+
+  it('sin animaciones (jsdom, movimiento reducido) cierra en el acto', () => {
+    const dialog = fakeDialog(undefined);
+    closeAfterExit(dialog);
+    expect(dialog.close).toHaveBeenCalledTimes(1);
+    expect(dialog.hasAttribute('data-closing')).toBe(false);
+  });
+
+  it('con salida animada marca data-closing y cierra cuando termina', async () => {
+    let finish: () => void = () => {};
+    const finished = new Promise<Animation>((resolve) => {
+      finish = () => resolve({} as Animation);
+    });
+    const dialog = fakeDialog([{ finished } as Animation]);
+    closeAfterExit(dialog);
+    expect(dialog.hasAttribute('data-closing')).toBe(true);
+    expect(dialog.close).not.toHaveBeenCalled();
+    finish();
+    await finished;
+    await Promise.resolve();
+    expect(dialog.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('si se vuelve a abrir a mitad de la salida, no se cierra', async () => {
+    let finish: () => void = () => {};
+    const finished = new Promise<Animation>((resolve) => {
+      finish = () => resolve({} as Animation);
+    });
+    const dialog = fakeDialog([{ finished } as Animation]);
+    const cancel = closeAfterExit(dialog);
+    cancel();
+    expect(dialog.hasAttribute('data-closing')).toBe(false);
+    finish();
+    await finished;
+    await Promise.resolve();
+    expect(dialog.close).not.toHaveBeenCalled();
   });
 });

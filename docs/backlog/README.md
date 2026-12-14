@@ -45,7 +45,12 @@ Actualizado el 13 de diciembre de 2026, después de integrar las specs de la pre
 | [H-CD-7 · No editar en ejecución](E-cambios-demo-2-dic.md#h-cd-7--no-editar-una-tarea-en-ejecución) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
 | [H-CD-8 · Reabrir completadas](E-cambios-demo-2-dic.md#h-cd-8--reabrir-una-tarea-completada) | E2 | [11](../specs/11-edicion-en-ejecucion-y-reabrir.md) | Should | Integrada en `master` · verificación alojada pendiente | Milo · Juanda |
 | Avisos en Supabase (tabla `avisos`, RPC y adapter) | E5 | [06](../specs/06-avisos-y-senal.md) | Should | Integrada en `master` · verificación alojada pendiente | Juanda |
+| DT-20 · Recuperación sin revelar qué correos tienen cuenta | E1 | [12](../specs/12-pulido-ui.md) (extra), [02](../specs/02-acceso-y-usuarios.md) | Must | Frontend en `spec/12-pulido-ui` · falta aplicar la migración 011 en el proyecto alojado, después de publicar | Milo · Juanda |
 | Verificar el recorrido en Supabase alojado | E1–E5 | 02–06, 08–11 | Must | Pendiente | Juanda |
+| [H-PU-1 · Movimiento](E-pulido-entrega-final.md#h-pu-1--ver-con-movimiento-qué-pasó) | E3 · E5 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · revisión adversarial hecha · PR en revisión humana | Milo |
+| [H-PU-2 · Ayuda que no salta](E-pulido-entrega-final.md#h-pu-2--una-ayuda-que-no-salta) | E3 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · revisión adversarial hecha · PR en revisión humana | Milo |
+| [H-PU-3 · No olvidar confirmar](E-pulido-entrega-final.md#h-pu-3--no-olvidar-confirmar) | E3 | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · revisión adversarial hecha · PR en revisión humana | Milo |
+| [H-PU-4 · Dónde estoy y con qué cuenta](E-pulido-entrega-final.md#h-pu-4--saber-dónde-estoy-y-con-qué-cuenta) | Marco | [12](../specs/12-pulido-ui.md) | Should | Implementada en `spec/12-pulido-ui` · revisión adversarial hecha · PR en revisión humana | Milo |
 
 **Siguiente paso:** [recorrido de aceptación en Supabase](../specs/verificacion.md#recorrido-en-supabase-alojado).
 

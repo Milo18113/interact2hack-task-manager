@@ -11,7 +11,10 @@ import { isValidEmail } from '../../validation/credentials';
 
 const EMAIL_ID = 'recuperar-correo';
 
-/** `/recuperar` (spec 01 §3.2, AC-E1-16 y 17). */
+/**
+ * `/recuperar` (spec 01 §3.2, AC-E1-16 y 17). Responde con el mismo texto exista o no el correo
+ * (DT-20): así la pantalla no sirve para averiguar qué correos tienen cuenta.
+ */
 export function RecoverPasswordPage() {
   const { auth } = useServices();
   const [email, setEmail] = useState('');
@@ -45,13 +48,7 @@ export function RecoverPasswordPage() {
       await auth.requestPasswordReset(trimmed, `${window.location.origin}/restablecer`);
       setSentTo(trimmed);
     } catch (caught) {
-      const code = isAppError(caught) ? caught.code : 'desconocido';
-      if (code === 'correo_no_reconocido') {
-        setEmailError(RECOVER.errors.emailUnknown);
-        focusField(EMAIL_ID);
-      } else {
-        setFormError(genericErrorMessage(code));
-      }
+      setFormError(genericErrorMessage(isAppError(caught) ? caught.code : 'desconocido'));
     } finally {
       setSubmitting(false);
     }

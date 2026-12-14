@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { Task } from '../../../domain';
@@ -21,6 +22,8 @@ interface AdminTaskActionsProps {
  */
 export function AdminTaskActions({ task, onReopened }: AdminTaskActionsProps) {
   const { tasks } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -29,8 +32,8 @@ export function AdminTaskActions({ task, onReopened }: AdminTaskActionsProps) {
   const close = (): void => {
     // Mientras se guarda no se cierra: evita dejar la acción a medias sin que se vea.
     if (archiving) return;
+    // El error se limpia al abrir, no aquí: si no, desaparecería a mitad de la salida animada.
     setConfirming(false);
-    setError(null);
   };
 
   const archive = async (): Promise<void> => {
@@ -38,6 +41,7 @@ export function AdminTaskActions({ task, onReopened }: AdminTaskActionsProps) {
     setError(null);
     try {
       await tasks.archive(task.id);
+      screenCache.clear();
       // R17.1: no se puede deshacer, así que la pantalla vuelve al tablero con la confirmación.
       navigate('/tablero', { state: flashState({ text: TASK_FORM_FLASH.archived(task.title) }) });
     } catch (caught) {
@@ -55,7 +59,10 @@ export function AdminTaskActions({ task, onReopened }: AdminTaskActionsProps) {
         {task.confirmation ? (
           <ReopenTaskAction id={task.id} confirmedAt={task.confirmation.at} onReopened={onReopened} />
         ) : null}
-        <Button variant="danger" icon="archive" onClick={() => setConfirming(true)}>
+        <Button variant="danger" icon="archive" onClick={() => {
+            setError(null);
+            setConfirming(true);
+          }}>
           {ARCHIVE_TASK.archive}
         </Button>
       </div>

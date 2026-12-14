@@ -83,6 +83,13 @@ export const appRoutes: RouteObject[] = [
                 Component: (await import('./pages/dev/ComponentsGalleryPage')).ComponentsGalleryPage,
               }),
             },
+            // Laboratorio de movimiento: bocetos de animación sobre los componentes reales (spec 12).
+            {
+              path: '/__movimiento',
+              lazy: async () => ({
+                Component: (await import('./pages/dev/motion-lab/MotionLabPage')).MotionLabPage,
+              }),
+            },
           ]
         : []),
       { path: '*', element: <NotFoundRoute /> },

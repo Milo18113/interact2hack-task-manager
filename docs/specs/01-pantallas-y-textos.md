@@ -38,12 +38,13 @@ Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mens
 
 | Elemento | Texto |
 | --- | --- |
-| Marca (enlace a `/`) | «Staff · Interact2Hack» |
+| Marca (enlace a `/`) | El logo del Interact2Hack (`docs/diseno/logo.md`), con nombre accesible «Staff Interact2Hack, ir al inicio» (spec 12) |
+| Pie del sidebar (desde 1025 px, encima de «Salir»; spec 12) | El nombre de la persona y, debajo, su perfil: «Administrador» o «Staff» |
 | Nombre accesible de la navegación (`<nav aria-label>`) | «Principal» |
 | Nombre accesible de la Campana | «Avisos, {n} sin leer» · con 0: «Avisos» |
 | Enlace para saltar al contenido | «Saltar al contenido» |
 
-**Destinos de la navegación**, en este orden. En la barra inferior (hasta 1024 px) solo se ve el ícono y el nombre es accesible (`aria-label` o texto oculto); en el sidebar (desde 1025 px) se ven ícono y nombre. El destino de la pantalla actual lleva `aria-current="page"`.
+**Destinos de la navegación**, en este orden. En la barra inferior (hasta 1024 px) solo se ve el ícono y el nombre es accesible (`aria-label` o texto oculto); en el sidebar (desde 1025 px) se ven ícono y nombre. El destino de la pantalla actual lleva `aria-current="page"`. En el detalle de tarea y en los formularios, el destino de su sección («Mis tareas», «Tablero» o «Estudiantes») lleva `aria-current="true"` y se ve activo (spec 12, AC-12-08).
 
 | Perfil | Destino (ícono) | Nombre | Ruta |
 | --- | --- | --- | --- |
@@ -56,11 +57,21 @@ Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mens
 
 **Dónde va cada cosa:**
 
-- **Campana** (solo estudiantes): arriba a la derecha del encabezado, en todos los anchos. No es un destino de la navegación.
+- **Campana** (solo estudiantes): una de las «Acciones de arriba» (abajo), arriba a la derecha. No es un destino de la navegación.
 - **Salir:** al pie del sidebar (desde 1025 px). Hasta 1024 px **no está en la barra inferior**: es el botón «Salir» al final de «Mi cuenta» (§3.4).
 - **Barra inferior:** se ve en `/mis-tareas`, `/tablero`, `/estudiantes` y `/cuenta`. **Se oculta hasta 1024 px** en `/tareas/:id`, `/tareas/nueva`, `/tareas/:id/editar`, `/estudiantes/nuevo` y `/estudiantes/:id/editar`. Desde 1025 px el sidebar se ve en todas las pantallas con sesión. Las pantallas sin sesión (`/ingresar`, `/recuperar`, `/restablecer`) no tienen navegación.
 - **Enlace de regreso** arriba del encabezado de las pantallas sin barra, en todos los anchos: detalle del estudiante «‹ Mis tareas» (§4.3), detalle del administrador «‹ Tablero» (§5.2), crear tarea «‹ Tablero», editar tarea «‹ Tarea», crear y editar estudiante «‹ Estudiantes». `[DECISIÓN DE SPEC]` para los de los formularios (ya implementados así). En el sidebar el enlace de regreso también se ve; no sustituye a «Cancelar» de los formularios.
 - **Una sola `<nav>`** en el DOM: el CSS la presenta como barra inferior (hasta 1024 px) o como sidebar (desde 1025 px), y en la barra el texto de cada destino se oculta solo a la vista (sigue siendo su nombre accesible).
+
+**Acciones de arriba** (spec 12; DESIGN.md §6 y §7.16). Las acciones de la pantalla van siempre **arriba a la derecha**. Hasta 1024 px están en la misma fila que el logo, en el encabezado. Desde 1025 px no hay barra de encabezado y quedan a la derecha del título de la pantalla, en su misma fila.
+
+| Acción (pantalla) | Hasta 1024 px | Desde 1025 px | Nombre accesible |
+| --- | --- | --- | --- |
+| Campana (estudiante) | Ícono `bell` con su contador | Igual | «Avisos, {n} sin leer» · con 0: «Avisos» |
+| Crear tarea (`/tablero`) | Botón primario cuadrado de 52 × 52 px, solo el ícono `plus` | Botón primario con ícono `plus` y texto «Crear tarea» | «Crear tarea» |
+| Crear estudiante (`/estudiantes`) | Botón primario cuadrado de 52 × 52 px, solo el ícono `plus` | Botón primario con ícono `plus` y texto «Nuevo» | «Nuevo estudiante» (contiene el texto visible «Nuevo», WCAG 2.5.3) |
+
+Sigue habiendo un solo botón primario por pantalla (D-08). Con el Tablero vacío no se muestra «Crear tarea» arriba: el botón del estado vacío (§5.1) es el único primario. La Campana no es un destino de la navegación.
 
 **Errores genéricos:**
 
@@ -99,8 +110,7 @@ Una ruta de otro perfil redirige a la pantalla de inicio de ese perfil, sin mens
 | Texto | «Solicita un enlace para cambiar tu contraseña con el correo de tu cuenta.» |
 | Campo | «Correo» |
 | Botón primario | «Enviar enlace» |
-| Aviso de éxito (tipo «hecho») | Título «Correo de recuperación enviado» · texto «Enviamos un enlace de recuperación a {correo}.» |
-| Error: correo no reconocido | «No encontramos una cuenta activa con ese correo.» |
+| Aviso de éxito (tipo «hecho») | Título «Revisa tu correo» · texto «Si {correo} tiene una cuenta activa, te llegará un enlace de recuperación.» Es el mismo exista o no el correo: la pantalla no dice qué correos tienen cuenta (DT-20). Ya no hay error de correo no reconocido. |
 | Enlace | «Volver a ingresar» |
 
 La solicitud de recuperación se envía a Auth cuando el correo corresponde a un perfil activo.
@@ -183,9 +193,7 @@ Si la tarea tiene una descripción, se muestra como «Descripción» debajo de l
 
 | Situación | Ayuda | Botón |
 | --- | --- | --- |
-| Faltan pasos | «Con los {total} pasos marcados podrás confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
-| Todos los pasos marcados, con cambios sin guardar | «Están todos los pasos. Guarda para confirmar la ejecución.» | Primario «Guardar cambios» (ícono `save`) |
-| Todos los pasos guardados y sin cambios | «Todos los pasos están marcados.» | Primario «Confirmar ejecución» (ícono `check`) |
+| Tarea abierta (con pasos por marcar, con todo marcado o con todo guardado) | «Con los {total} pasos marcados podrás confirmar la ejecución.» La ayuda **no cambia** al marcar ni al guardar (spec 12, L-01). | Primario «Guardar cambios» (ícono `save`); con todos los pasos guardados y sin cambios, «Confirmar ejecución» (ícono `check`) |
 | Completada (solo lectura) | «Confirmó {nombre} el {fecha en palabras} a las {hh:mm}.» | Sin botón |
 | Vencida (R15.2) | «Venció a las {hh:mm}. Todavía puedes completarla.» | La acción corresponde al avance y al borrador, igual que en las filas anteriores. |
 
@@ -293,7 +301,7 @@ Colores e iconos por tipo: DESIGN.md §7.7 (el `archivada` usa el color de `reti
 
 ### 5.1 `/tablero` (R19–R22)
 
-- Título: «Tablero». Botón primario arriba a la derecha: «Crear tarea» (el bloque morado de la pantalla).
+- Título: «Tablero». Botón primario arriba a la derecha: «Crear tarea» (el bloque morado de la pantalla). En celular se muestra solo el ícono `plus` (nombre accesible «Crear tarea»); en escritorio, ícono y texto «Crear tarea» (spec 12; «Acciones de arriba», §2).
 - Indicador del tablero (DESIGN.md §7.11), en el orden de R19.3: «Vencidas», «En ejecución», «Pendientes», «No asignadas», «Completadas», cada una con su número.
 - Grupos con título «Vencidas · {n}», «En ejecución · {n}», «Pendientes · {n}», «No asignadas · {n}», «Completadas · {n}». Un grupo vacío no se muestra (DESIGN.md §7.15).
 
@@ -363,7 +371,7 @@ Una fecha en el pasado se permite (la tarea nace Vencida) y se avisa bajo el cam
 | Clave | Texto |
 | --- | --- |
 | Título | «Estudiantes» |
-| Botón primario | «Crear estudiante» |
+| Botón primario | Texto visible «Nuevo», nombre accesible «Nuevo estudiante» (antes «Crear estudiante»). Spec 12: en celular se muestra solo el ícono `plus` (nombre accesible «Nuevo estudiante»); en escritorio el texto visible es «Nuevo» (nombre accesible «Nuevo estudiante»). Va arriba a la derecha («Acciones de arriba», §2) |
 | Fila de estudiante (DESIGN.md §7.14) | «{nombre}» · «{correo} · {telefono}» · botones «Editar» y «Dar de baja» |
 | Vacío | «Todavía no hay estudiantes. Crea el primero para asignarle tareas.» |
 | Diálogo baja: título | «¿Dar de baja a {nombre}?» |

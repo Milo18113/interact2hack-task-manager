@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useScreenCache } from '../../../app/screenCache';
 import { useServices } from '../../../app/servicesContext';
 import { isAppError } from '../../../application/errors';
 import type { UserProfile } from '../../../domain';
@@ -8,6 +9,7 @@ import { StudentRow } from '../../components/students/StudentRow';
 import { genericErrorMessage } from '../../copy/common';
 import { STUDENTS } from '../../copy/students';
 import { useStudentList } from '../../hooks/students/useStudentList';
+import { TopActions } from '../../layout/TopActions';
 import './StudentsPage.css';
 
 /**
@@ -16,6 +18,8 @@ import './StudentsPage.css';
  */
 export function StudentsPage() {
   const { users } = useServices();
+  // Tras escribir, las listas en caché ya no valen (spec 12).
+  const screenCache = useScreenCache();
   const { state, reload, removeStudent } = useStudentList();
   const [target, setTarget] = useState<UserProfile | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,6 +44,7 @@ export function StudentsPage() {
     setDialogError(null);
     try {
       await users.disableStudent(target.id);
+      screenCache.clear();
       removeStudent(target.id);
       setDoneText(STUDENTS.disabledDone(target.name));
       setTarget(null);
@@ -54,15 +59,14 @@ export function StudentsPage() {
 
   return (
     <section>
-      <PageHeading
-        title={STUDENTS.title}
-        // El único botón primario de la pantalla: el bloque morado (principio 2).
-        actions={
-          <ButtonLink icon="plus" to="/estudiantes/nuevo">
-            {STUDENTS.create}
-          </ButtonLink>
-        }
-      />
+      <PageHeading title={STUDENTS.title} />
+      {/* El único botón primario de la pantalla: el bloque morado (principio 2). Va arriba a la
+          derecha con las acciones del marco (spec 12). */}
+      <TopActions>
+        <ButtonLink icon="plus" to="/estudiantes/nuevo" className="top-action" aria-label={STUDENTS.createName}>
+          <span className="top-action__label">{STUDENTS.createShort}</span>
+        </ButtonLink>
+      </TopActions>
 
       <div className="students__notices">
         <FlashNotice />

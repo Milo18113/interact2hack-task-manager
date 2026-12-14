@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-5);
   /* Columna de lectura: en escritorio el detalle no se estira a los 1200 px del contenedor. */
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 .detail-header {
@@ -119,7 +119,7 @@
 }
 
 .action-bar__inner > * {
-  max-width: 720px;
+  max-width: var(--ancho-lectura);
 }
 
 .action-bar__help {
@@ -138,4 +138,116 @@
     padding-left: var(--espacio-6);
     padding-right: var(--espacio-6);
   }
+}
+
+/* ─── Movimiento (spec 12) ─── */
+
+/* El detalle llega después de su esqueleto con un fundido. Solo opacidad: un `transform` aquí
+   convertiría al artículo en el bloque contenedor de la barra fija y la barra se desplazaría con el
+   contenido (bug encontrado en el laboratorio). */
+.task-detail {
+  animation: aparece var(--duracion-ui) var(--curva) both;
+}
+
+/* La barra de acción se captura aparte en la transición lista ⇄ detalle: sube con su pantalla en
+   vez de deslizarse de lado con el contenido (motion.css). */
+.action-bar {
+  view-transition-name: barra-accion;
+}
+
+/* «Confirmar ejecución» destella dos veces 1 s después de «Aún no» o Esc (L-06, L-07): va a tinta
+   clara y no a lima, porque el puntero suele seguir encima y el hover del primario ya es lima.
+   Sin `animation-fill-mode`: en las esperas y al terminar no queda nada aplicado y el hover sigue
+   funcionando. Dos nombres iguales (`a`, `b`) para que cada cierre del diálogo lo repita. */
+.confirm-pulse {
+  display: grid;
+}
+
+@keyframes destello-a {
+  0%, 100% { background-color: var(--color-accion); border-color: var(--color-accion); transform: none; }
+  45% { background-color: var(--color-texto); border-color: var(--color-texto); transform: scale(var(--destello-escala)); }
+}
+
+@keyframes destello-b {
+  0%, 100% { background-color: var(--color-accion); border-color: var(--color-accion); transform: none; }
+  45% { background-color: var(--color-texto); border-color: var(--color-texto); transform: scale(var(--destello-escala)); }
+}
+
+.confirm-pulse[data-pulse='a'] .btn {
+  animation:
+    destello-a var(--destello-duracion) var(--curva) var(--destello-espera),
+    destello-a var(--destello-duracion) var(--curva)
+      calc(var(--destello-espera) + var(--destello-duracion) + var(--destello-pausa));
+}
+
+.confirm-pulse[data-pulse='b'] .btn {
+  animation:
+    destello-b var(--destello-duracion) var(--curva) var(--destello-espera),
+    destello-b var(--destello-duracion) var(--curva)
+      calc(var(--destello-espera) + var(--destello-duracion) + var(--destello-pausa));
+}
+
+/* Aviso de éxito flotando sobre la barra de acción (L-05). Misma geometría horizontal que la barra;
+   los toques lo atraviesan para no tapar los últimos pasos. */
+.feedback-toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--alto-boton) + var(--espacio-8) + var(--espacio-5));
+  z-index: 2;
+  pointer-events: none;
+  animation: barrido-entra var(--duracion-barrido) var(--curva-barrido) both;
+}
+
+.feedback-toast[data-leaving] {
+  animation: barrido-sale var(--duracion-salida) var(--curva-barrido) both;
+}
+
+.feedback-toast__inner {
+  max-width: var(--ancho-contenedor);
+  margin: 0 auto;
+  padding: 0 var(--espacio-4);
+}
+
+.feedback-toast__inner > * {
+  max-width: var(--ancho-lectura);
+}
+
+/* El texto llega a mitad del barrido, cuando ya hay aviso debajo. */
+.feedback-toast:not([data-leaving]) .notice__body {
+  animation: aparece var(--duracion-ui) var(--curva) both;
+  animation-delay: calc(var(--duracion-barrido) * 0.5);
+}
+
+@media (min-width: 641px) {
+  .feedback-toast__inner {
+    padding: 0 var(--espacio-6);
+  }
+}
+
+/* Tarea completada con la pantalla abierta: una línea lima recorre cada paso en cascada y se apaga
+   («Lima = ahora», el instante en que se completa), y la insignia nueva entra con el barrido. */
+@keyframes cascada {
+  0% { transform: scaleX(0); opacity: 1; }
+  55% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+.task-detail--celebrate .step::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--borde-paso));
+  left: 0;
+  right: 0;
+  height: var(--borde-paso);
+  background: var(--color-ahora);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: cascada calc(var(--duracion-barrido) * 1.6) var(--curva-barrido) both;
+  animation-delay: calc(min(var(--paso, 0), 8) * var(--escalonado) * 2);
+}
+
+.task-detail--celebrate .detail-header .badge {
+  animation: barrido-entra var(--duracion-barrido) var(--curva-barrido) both;
+  animation-delay: calc(var(--duracion-barrido) * 0.3);
 }

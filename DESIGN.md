@@ -1,6 +1,6 @@
 # DESIGN.md · Organización del staff del Interact2Hack
 
-Sistema de diseño **«Señal de staff»**, versión 1.2 (2 de diciembre de 2026). Los cambios respecto a la 1.0 y la 1.1 están en §11.
+Sistema de diseño **«Señal de staff»**, versión 1.3 (13 de diciembre de 2026). Los cambios respecto a la 1.0, 1.1 y 1.2 están en §11.
 
 Este archivo es la fuente de verdad de cómo se **ve** y se **comporta** la interfaz de la herramienta de organización del staff. No define funcionalidad: qué hace la herramienta lo dice el PRD (`docs/prd/PRD.md`). Cuando una tarea toque la interfaz, el agente lee este archivo antes de escribir código.
 
@@ -17,7 +17,7 @@ El sistema extiende la identidad oficial **Señal Neón v1.0** del Interact2Hack
 | ¿Cómo se cambia? | Se edita este archivo y el archivo de tokens en el mismo commit. El brand board (`docs/diseno/brand-board.html`) se vuelve a generar desde aquí; si no coinciden, manda este archivo. |
 | ¿Qué pasa si choca con una spec? | Gana la spec en lo que hace la herramienta; gana este archivo en cómo se ve. Si la duda persiste, se pregunta antes de implementar. |
 
-El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.md`), tres direcciones (`direcciones/`), elección (`criticas/01-eleccion.md`), crítica y auditoría de Impeccable (`criticas/02-critique.md`, `criticas/03-audit.md`) y hallazgos aceptados y rechazados (`criticas/04-hallazgos.md`, citados aquí como H-xx).
+El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`docs/diseno/brief.md`), tres direcciones (`docs/diseno/direcciones/`), elección (`docs/diseno/criticas/01-eleccion.md`), crítica y auditoría de Impeccable (`docs/diseno/criticas/02-critique.md`, `docs/diseno/criticas/03-audit.md`) y hallazgos aceptados y rechazados (`docs/diseno/criticas/04-hallazgos.md`, citados aquí como H-xx).
 
 ## 2. Brief
 
@@ -29,7 +29,7 @@ El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.
 ## 3. Principios
 
 1. **El negro manda.** Toda pantalla parte de `--color-fondo`. No hay modo claro: la identidad es oscura por diseño (brandboard §13).
-2. **Una sola señal morada por pantalla.** Como máximo un bloque sólido morado: la Señal de urgencia o la acción principal. Si hay dos, ninguna destaca (brandboard, principio 2). El fondo del ítem activo de la navegación (`--color-nav-activo`, §7.16) es un morado apagado y gris, otro tono: **no cuenta** como bloque morado y puede convivir con la Señal o con el botón primario.
+2. **Una sola señal morada por pantalla.** Como máximo un bloque sólido morado: la Señal de urgencia o la acción principal. Si hay dos, ninguna destaca (brandboard, principio 2). El fondo del ítem activo de la navegación (`--color-nav-activo`, §7.16) es un morado apagado y gris, otro tono: **no cuenta** como bloque morado y puede convivir con la Señal o con el botón primario. Tampoco cuenta el indicador de 3 px del mismo ítem (`--color-accion`, §7.16): es una línea, no un bloque.
 3. **Lima = ahora.** El lima marca lo que está en curso: la insignia «En ejecución», el contador de avisos sin leer y el anillo de foco. Nunca como fondo de áreas grandes.
 4. **Nunca solo color.** Todo estado lleva texto e icono. El color refuerza; no informa por sí solo.
 5. **Lo que falta destaca, lo hecho se apaga.** Pendiente en morado o blanco; completado en gris (H-07, H-21).
@@ -51,9 +51,16 @@ El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.
 | Sobre morado, todo va en tinta pura | El texto atenuado y el foco lima no cumplen contraste sobre morado (H-08, H-09). |
 | Navegación: barra de pestañas inferior solo con íconos hasta 1024 px y sidebar persistente con ícono y texto desde 1025 px (§7.16) | El estudiante usa el celular, muchas veces con una sola mano en movimiento: los destinos al alcance del pulgar y sin texto ocupan poco. El administrador trabaja en una pantalla ancha, donde un sidebar siempre visible libera el encabezado y deja leer el nombre de cada destino. Una barra de pestañas con tres destinos como máximo no necesita menú desplegable. |
 | El sidebar usa Sora 600 en sentencia, no Big Shoulders en mayúsculas | Los destinos son texto de navegación que se escanea, no un titular; Sora se lee mejor a 16 px y deja a Big Shoulders para los titulares (§5.3). |
-| La Campana queda en el encabezado, no entre los destinos | Es un aviso con contador, no una pantalla a la que se «va»; abre un panel (§7.10). En el mismo lugar en celular, tablet y escritorio. |
+| Las acciones de la pantalla van arriba a la derecha, no entre los destinos | La Campana, «Crear tarea» y el botón de crear estudiante son cosas que se hacen, no pantallas a las que se «va»: abren un panel o un formulario. Siempre están en la esquina superior derecha: hasta 1024 px en la fila del logo y desde 1025 px a la derecha del título, sin barra de encabezado (decisión de Milo, 13 dic; §6). |
 | «Salir» al pie del sidebar y, en celular, dentro de «Mi cuenta» | Una barra de pestañas solo con destinos evita tocar «Salir» sin querer; el sidebar tiene espacio de sobra. |
-| El ítem activo se pinta con un morado apagado (`--color-nav-activo`), no con `--color-accion` | La Señal y el botón primario son los bloques morados intensos (principio 2); el activo se distingue sin competir con ellos. |
+| El relleno del ítem activo es un morado apagado (`--color-nav-activo`), no `--color-accion` | La Señal y el botón primario son los bloques morados intensos (principio 2); el relleno del activo se distingue sin competir con ellos. |
+| El ítem activo lleva además un indicador de 3 px en `--color-accion` | El relleno solo da 1.67:1 contra el fondo, por debajo del 3:1 que WCAG 1.4.11 pide a un indicador de estado (DT-07). La línea da 5.98:1 contra el fondo y 3.58:1 contra el relleno, así que el estado ya no depende solo del relleno. Es una línea, no un bloque: no compite con la Señal ni cuenta como bloque morado (principio 2). |
+| El logotipo mide 48 px de alto y conserva su zona de protección | El brandboard del cliente pide 96 px de ancho como mínimo y un margen X, igual al alto del «2», sin texto ni bordes. A 48 px de alto el ancho es ≈ 102 px y X ≈ 19 px; la franja de la marca de 96 px (escritorio) y el encabezado de 80 px sin línea (celular y tablet) lo respetan (DT-10, DT-12; §7.16). |
+| Movimiento de la marca con duraciones de app | El brandboard §10 define las curvas y la idea de «entrar subiendo, en orden»; sus duraciones (0,8 y 0,9 s, 32 px, 110 ms de escalonado) son de una landing. En una herramienta que se usa muchas veces seguidas, las de la app son más cortas (360, 280 y 450 ms, 16 px, 45 ms): el movimiento dice qué pasó sin hacer esperar (L-02, pedido de Milo del 13 dic; §5.5). |
+| Esqueletos con la forma de lo que va a llegar, con barrido en ola | La pantalla no salta cuando llegan los datos y el estudiante ya ve qué viene (Franja, Aviso, encabezado y pasos). Es el barrido de la marca aplicado al «Cargando» (L-04, L-09; §7.15). |
+| La ayuda de la barra de acción no cambia al marcar ni al guardar | La frase cambiaba con cada paso y distraía a quien estaba marcando. Con una sola («Con los {total} pasos marcados podrás confirmar la ejecución.») lo único que cambia al avanzar es el botón (L-01, L-08; §7.6). |
+| «Avance guardado» flota sobre la barra de acción y se va solo | Arriba quedaba lejos del pulgar y del botón recién tocado. Flotando sobre la barra se ve donde ya se mira y sale solo. Los errores con «Reintentar» siguen arriba porque piden una acción (L-05; §7.6). |
+| «Confirmar ejecución» destella dos veces tras «Aún no» | El diálogo de confirmación se mantiene (cambio 1 del cliente, L-07). Tras «Aún no» o Esc, el destello llama la atención sobre el botón para que no se olvide confirmar (L-06; §7.6). |
 | Sin librería de estilos ni de componentes | El sistema es pequeño; las variables CSS bastan y la interfaz no hereda la apariencia genérica de un framework. |
 
 ## 5. Tokens
@@ -71,13 +78,14 @@ Todos los tokens viven en un único archivo de tokens (por ejemplo `src/styles/t
 | `--color-texto-suave` | `rgba(255, 255, 255, 0.64)` | Texto secundario, metadatos, ayudas |
 | `--color-borde` | `rgba(255, 255, 255, 0.14)` | Bordes decorativos, separadores, pasos completados |
 | `--color-borde-control` | `rgba(255, 255, 255, 0.40)` | Borde de campos, casillas y franjas (elementos que se tocan) |
-| `--color-accion` | `#A46CFB` | Botón primario, Señal de urgencia, enlaces, pasos pendientes |
+| `--color-accion` | `#A46CFB` | Botón primario, Señal de urgencia, enlaces, pasos pendientes, indicador de 3 px del destino activo |
 | `--color-sobre-accion` | `#0B0612` | Texto e iconos sobre `--color-accion` y sobre los rellenos de estado (tinta de marca) |
-| `--color-nav-activo` | `#3A2F52` | Fondo del ítem activo de la navegación (§7.16): morado apagado y gris, más oscuro que `--color-accion` para no competir con la Señal ni con el botón primario. Texto e ícono encima en `--color-texto` (12.29:1). No cuenta como bloque morado (principio 2) |
+| `--color-nav-activo` | `#3A2F52` | Fondo del ítem activo de la navegación (§7.16): morado apagado y gris, más oscuro que `--color-accion` para no competir con la Señal ni con el botón primario. Texto e ícono encima en `--color-texto` (12.29:1). El indicador de 3 px que lo acompaña va en `--color-accion` (3.58:1 sobre este fondo). No cuenta como bloque morado (principio 2) |
 | `--color-ahora` | `#5CF000` | Contador de avisos sin leer, hover del botón primario |
 | `--color-foco` | `#5CF000` | Anillo de foco sobre fondo, superficie y `--color-nav-activo` |
 | `--color-foco-sobre-accion` | `#0B0612` | Anillo de foco dentro de superficies moradas (H-09) |
 | `--degradado-progreso` | `linear-gradient(90deg, var(--color-accion), var(--color-ahora))` | Barra de avance del checklist (el brandboard lo reserva para progreso) |
+| `--degradado-carga` | `linear-gradient(90deg, transparent, var(--color-borde), transparent)` | Banda del barrido de los esqueletos (§7.15): una franja del borde decorativo que cruza el hueco. Es gris y transparente: el degradado morado-lima sigue reservado al progreso |
 
 ### 5.2 Color: estados de una tarea (PRD R8 y R16)
 
@@ -127,28 +135,78 @@ Big Shoulders va siempre en mayúsculas y **nunca por debajo de 24 px** ni en p�
 | `--radio-circulo` | 50 %, solo para el contador de avisos y el punto de estado |
 | `--borde-componente` | 2 px |
 | `--borde-fino` | 1 px (separadores) |
-| `--borde-paso` | 3 px (borde superior de cada paso del checklist) |
+| `--borde-paso` | 3 px (borde superior de cada paso del checklist; indicador del destino activo, §7.16) |
 | `--borde-aviso` | 6 px (borde izquierdo del aviso) |
 | `--alto-progreso` | 4 px |
-| `--alto-tactil` | 44 px mínimo; botones a 52 px |
+| `--alto-tactil` | 44 px mínimo |
+| `--alto-boton` | 52 px: alto de los botones; el botón de solo ícono mide 52 × 52 px (§7.1) |
+| `--alto-paso`, `--lado-casilla` | 60 px de alto mínimo del paso del checklist y 28 px de lado de su casilla (§7.5); los usa también su esqueleto (§7.15) |
+| `--ancho-lectura` | 720 px: ancho máximo del detalle de tarea (§7.6) y de su esqueleto |
+| `--ancho-hueso-kicker`, `--ancho-hueso-insignia` | 120 y 104 px: huesos del esqueleto de la Franja con ancho propio (§7.15) |
 | `--sombra-flotante` | `0 18px 60px rgba(0, 0, 0, 0.6)`, solo para el diálogo de confirmación y el panel de avisos en escritorio |
 
 ### 5.5 Movimiento
 
+Es el movimiento del brandboard §10 («entrar subiendo, en orden», barridos, nada de rebotes) con duraciones de app, más cortas que las de la marca (L-02, spec 12): una herramienta de trabajo se usa muchas veces seguidas y el movimiento debe decir qué pasó sin hacer esperar. `--curva` es la `--i2h-ease` de la marca y `--curva-barrido` es su `--i2h-ease-wipe`. La curva lineal solo sirve para progreso y cuentas regresivas. No hay rebotes ni sobreimpulso.
+
 | Token | Valor | Uso |
 | --- | --- | --- |
-| `--duracion-ui` | 200 ms | Hover, foco, marcar un paso |
-| `--curva` | `cubic-bezier(0.16, 1, 0.3, 1)` | Todas las transiciones |
+| `--duracion-ui` | 200 ms | Hover, foco, marca de la casilla |
+| `--curva` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entradas y transiciones de interfaz (= `--i2h-ease`) |
+| `--curva-barrido` | `cubic-bezier(0.7, 0, 0.2, 1)` | Barridos y salidas (= `--i2h-ease-wipe`) |
+| `--duracion-pantalla` | 360 ms | Una pantalla o un panel que entra |
+| `--duracion-salida` | 280 ms | Una pantalla, panel, diálogo o aviso que sale |
+| `--duracion-barrido` | 450 ms | Barridos: línea del paso, aviso flotante, indicador del destino activo, insignia que entra |
+| `--duracion-entrada` | 420 ms | Bloques que entran subiendo |
+| `--duracion-carga` | 1600 ms | Un ciclo del barrido de los esqueletos |
+| `--escalonado` | 45 ms | Retraso entre un bloque y el siguiente al entrar en orden |
+| `--distancia-entrada` | 16 px | Cuánto suben los bloques al entrar |
+| `--destello-espera` | 1000 ms | Espera antes del destello de «Confirmar ejecución» |
+| `--destello-duracion` | 250 ms | Duración de cada destello |
+| `--destello-pausa` | 150 ms | Pausa entre los dos destellos |
+| `--destello-escala` | 1.03 | Cuánto crece el botón en el destello |
 
-Sin animaciones de entrada ni barridos dentro de la herramienta: es una pantalla de trabajo. Con `prefers-reduced-motion: reduce`, todas las duraciones pasan a 0.
+La marca usa 32 px de subida, 0,8 s, 110 ms de escalonado y 0,9 s en los barridos (brandboard §10); la herramienta usa 16 px, 420 ms, 45 ms y 450 ms.
+
+**Qué se mueve y cómo**
+
+| Qué | Cómo |
+| --- | --- |
+| Lista ⇄ detalle de tarea | View Transitions. Al abrir, el detalle entra desde la derecha (`--duracion-pantalla`, `--curva`) y la lista se corre −20 % con opacidad 0.4. Al volver, lo inverso, con `--curva-barrido` y `--duracion-salida`. Solo se mueve el contenido: el sidebar, el encabezado y la barra inferior quedan quietos. La barra de acción sube con su pantalla, sin deslizarse de lado. **El sentido lo decide cómo se navega, no solo qué enlace se toca:** el enlace «‹ Mis tareas» o «‹ Tablero», el botón atrás del navegador, el botón atrás del mouse y el gesto o botón atrás de Android hacen la misma transición de regreso (el detalle sale hacia la derecha); abrir una Franja y el botón adelante del navegador hacen la de ida. En un navegador sin View Transitions el cambio es instantáneo. |
+| Bloques de cada pantalla | Entran subiendo (`--distancia-entrada`, `--duracion-entrada`, `--curva`) en orden, con `--escalonado` entre uno y el siguiente. |
+| Esqueletos | Barrido en ola (§7.15). |
+| Paso del checklist (§7.5) | La línea morada se retira hacia la derecha al marcar y crece al desmarcar; el tachado aparece de a poco y la marca de la casilla crece. Es una transición: al abrir una tarea con pasos ya marcados no se anima. |
+| Aviso «Avance guardado» (§7.6) | Flota sobre la barra de acción, con barrido de entrada y de salida, y se va solo a los 3,2 s. Los toques lo atraviesan. Los errores con «Reintentar» siguen arriba. |
+| Diálogo (§7.6) | Entra subiendo y sale bajando; el velo aparece y se va. |
+| Panel de avisos (§7.10) | Entra desde la derecha y sale hacia la derecha; los avisos entran subiendo en orden. |
+| «Confirmar ejecución» (§7.6) | Destella dos veces, `--destello-espera` después de «Aún no» o Esc: pasa a `--color-texto` y crece a `--destello-escala`. No va a lima porque el hover del primario ya es lima (§7.1). |
+| Tarea completada (§7.6) | Una línea lima (`--color-ejecucion`) recorre los pasos en cascada y la insignia «Completada» entra con el barrido. |
+| Indicador del destino activo (§7.16) | Crece al activarse (`--duracion-barrido`). |
+
+**Movimiento reducido.** Con `prefers-reduced-motion: reduce` todo aparece en su sitio, sin animación (L-03, brandboard §10): las duraciones de interfaz, pantalla, salida, barrido y entrada, el escalonado y la distancia de entrada pasan a 0; la duración del destello pasa a 0 y su escala a 1; y los esqueletos pierden el barrido y quedan quietos. El detalle, el diálogo y el Panel de avisos aparecen en su sitio (D-21). Ningún significado depende del movimiento (principio 4).
+
+**Fijos y `transform`.** Ninguna animación deja un `transform` aplicado en un ancestro de la barra de acción fija: el `transform` convertiría a ese ancestro en el bloque contenedor del elemento fijo y la barra se desplazaría junto con el contenido. Por eso el detalle solo se funde con opacidad y el deslizamiento lista ⇄ detalle usa View Transitions, que capturan la barra aparte (D-27).
 
 ## 6. Layout
 
 | Ancho | Comportamiento |
 | --- | --- |
-| Hasta 640 px (celular del estudiante) | Una columna, márgenes laterales `--espacio-4`. Encabezado con la marca a la izquierda y la Campana a la derecha (solo estudiantes); el título de la pantalla va dentro del contenido. **Barra de navegación inferior, fija y solo con íconos** (§7.16). Lista de franjas agrupadas por estado. La acción principal del detalle va a ancho completo en una barra de acción fija (H-19); en el detalle y en los formularios la barra de navegación se oculta. El Indicador del tablero pasa a 2 columnas. |
-| 641 a 1024 px | Igual que en celular: encabezado arriba y barra de navegación inferior de íconos; márgenes laterales `--espacio-6`. Cuadrícula del tablero a 2 columnas; Indicador a 3 columnas. |
-| Más de 1024 px (escritorio del administrador) | **Sidebar persistente a la izquierda** de 264 px (§7.16), con la marca arriba y «Salir» al pie; no hay barra inferior. El contenido ocupa el resto, con un contenedor de 1200 px máximo y márgenes `--espacio-6`. La Campana queda arriba a la derecha del área de contenido; sin Campana (administrador) no hay encabezado. Indicador a 5 columnas sobre el tablero; franjas en cuadrícula de 3 columnas por sección. La barra de acción fija del detalle empieza donde acaba el sidebar. |
+| Hasta 640 px (celular del estudiante) | Una columna, márgenes laterales `--espacio-4`. Encabezado de 80 px, sin línea inferior: el logo a la izquierda y las acciones de la pantalla a la derecha («Acciones de arriba», abajo); el título de la pantalla va dentro del contenido. **Barra de navegación inferior, fija y solo con íconos** (§7.16). Lista de franjas agrupadas por estado. La acción principal del detalle va a ancho completo en una barra de acción fija (H-19); en el detalle y en los formularios la barra de navegación se oculta. El Indicador del tablero pasa a 2 columnas. |
+| 641 a 1024 px | Igual que en celular: encabezado de 80 px arriba y barra de navegación inferior de íconos; márgenes laterales `--espacio-6`. Cuadrícula del tablero a 2 columnas; Indicador a 3 columnas. |
+| Más de 1024 px (escritorio del administrador) | **Sidebar persistente a la izquierda** de 264 px (§7.16), con el logo arriba y, al pie, el nombre y el perfil de la persona y «Salir»; no hay barra inferior **ni barra de encabezado**. El contenido ocupa el resto, con un contenedor de 1200 px máximo y márgenes `--espacio-6`. Las acciones de la pantalla quedan a la derecha de su título, en su misma fila («Acciones de arriba», abajo). Indicador a 5 columnas sobre el tablero; franjas en cuadrícula de 3 columnas por sección. La barra de acción fija del detalle empieza donde acaba el sidebar. |
+
+**Acciones de arriba.** Las acciones de una pantalla van siempre en la esquina superior derecha: la Campana del estudiante, «Crear tarea» en el Tablero y el botón de crear estudiante en Estudiantes (decisión de Milo, 13 dic; spec 12). Cambia dónde y cómo se dibujan según el ancho, no cuántas hay.
+
+| Acción | Hasta 1024 px: en la fila del logo, en el encabezado | Desde 1025 px: a la derecha del título, en su misma fila | Nombre accesible |
+| --- | --- | --- | --- |
+| Campana (estudiante, §7.9) | Ícono `bell` con su contador | Igual | «Avisos, {n} sin leer» |
+| Crear tarea (Tablero) | Botón primario **cuadrado de 52 × 52 px, solo con el ícono `plus`** | Botón primario con el ícono `plus` y el texto «Crear tarea» | «Crear tarea» |
+| Crear estudiante (Estudiantes) | Botón primario cuadrado de 52 × 52 px, solo con el ícono `plus` | Botón primario con el ícono `plus` y el texto «Nuevo» | «Nuevo estudiante» (contiene el texto visible «Nuevo», WCAG 2.5.3) |
+
+- Sigue habiendo **un solo botón primario por pantalla** (D-08). La Campana no es un botón primario. Con el Tablero vacío no se muestra «Crear tarea» arriba: el botón del estado vacío es el único primario.
+- La Campana no es un destino de la navegación (§7.16).
+- Los textos y nombres accesibles están en `docs/specs/01-pantallas-y-textos.md` §2.
+- Criterio: D-30.
 
 Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columnas usan `minmax(0, 1fr)` para que el contenido no las ensanche.
 
@@ -170,6 +228,7 @@ Ninguna pantalla hace scroll horizontal a 390 px ni a 360 px (H-10). Las columna
 
 - Alto 52 px, `--texto-boton`, un verbo claro («Confirmar ejecución», «Guardar cambios», «Asignar», «Reintentar»).
 - Puede llevar un ícono de §7.17 a la izquierda del texto, decorativo (`aria-hidden`): «Guardar cambios» usa `save`, «Salir» usa `sign-out`, «Crear tarea» usa `plus`.
+- **Botón de solo ícono:** variante cuadrada de 52 × 52 px (`--alto-boton`) para las acciones de arriba hasta 1024 px («Crear tarea», «Nuevo estudiante»; §6). Lleva solo el ícono `plus`, decorativo, y **siempre** un nombre accesible (`aria-label`), porque no tiene texto visible. Sigue siendo el botón primario de su pantalla.
 - Un solo botón primario por pantalla, y cuenta como el bloque morado de esa pantalla (principio 2).
 - Deshabilitado: usa `aria-disabled="true"`, sigue siendo enfocable y muestra el motivo en texto cerca, asociado con `aria-describedby` («Faltan 3 pasos por marcar», R11.1; H-12).
 
@@ -219,8 +278,8 @@ Es el renglón de una lista: la lista del estudiante y el tablero del administra
 
 - Fila completa tocable (la etiqueta envuelve la casilla), alto mínimo 60 px.
 - Numeral del paso («01», «02»…) en `--texto-tarea` a la izquierda; texto del paso en `--texto-base`; casilla de 28 × 28 px a la derecha, borde 2 px `--color-borde-control`.
-- **Pendiente:** borde superior de 3 px en `--color-accion` y numeral en `--color-accion` (H-07).
-- **Completado:** borde superior en `--color-borde`, numeral y texto en `--color-texto-suave`, texto tachado, casilla rellena de `--color-texto` con la marca en tinta.
+- **Pendiente:** borde superior de 3 px en `--color-accion` y numeral en `--color-accion` (H-07). La línea morada es una capa sobre el borde que se barre: al marcar se retira hacia la derecha y deja a la vista el borde `--color-borde`; al desmarcar vuelve a crecer (§5.5). En reposo se ve como un borde de 3 px.
+- **Completado:** borde superior en `--color-borde`, numeral y texto en `--color-texto-suave`, texto tachado, casilla rellena de `--color-texto` con la marca en tinta. El tachado aparece de a poco y la marca de la casilla crece al marcar; al abrir una tarea que ya tenía pasos marcados no se anima nada (§5.5).
 - Foco: el anillo se dibuja en la casilla.
 - Arriba de la lista, el avance en texto: «2 de 5 pasos».
 
@@ -231,10 +290,12 @@ Pantalla del estudiante al abrir una franja.
 - **Encabezado:** insignias, título en `--texto-pantalla`, y debajo lugar, fecha en palabras con la hora («Hoy · 10:00») y responsables.
 - **Descripción:** si existe, aparece después de los responsables y antes del checklist. Usa un rótulo de sección, texto `--texto-base` y ajuste de línea para texto largo.
 - **Cuerpo:** Ítems de checklist y el campo de Observaciones.
-- **Barra de acción fija** (la navegación se oculta hasta 1024 px, §7.16, y desde 1025 px la barra empieza donde acaba el sidebar): una acción a ancho completo con su ayuda arriba. Mientras falten pasos o haya cambios sin guardar, muestra «Guardar cambios» con `save`. Con todo marcado y guardado muestra «Confirmar ejecución» con `check`. Los textos de ayuda están en la spec 01 §4.3.
-- **Regreso:** enlace «‹ Mis tareas» (estudiante) o «‹ Tablero» (administrador) arriba del encabezado de la tarea, en todos los anchos.
-- **Confirmar (R11, R12):** al guardar con todos los pasos marcados aparece un diálogo (radio 0, borde superior 2 px `--color-accion`, `--sombra-flotante` en escritorio): «¿Confirmar la ejecución? Se marcará como completada para Ana Torres y Luis Mena. Quedará registrada a tu nombre.» Botones: «Confirmar ejecución» (primario) y «Aún no» (secundario). El foco entra al diálogo y `Esc` lo cierra (H-01).
-- **Éxito:** Aviso de tipo «hecho» con quién confirmó y a qué hora («Completaste «Check-in de participantes» · 14:02»; S-05).
+- **Barra de acción fija** (la navegación se oculta hasta 1024 px, §7.16, y desde 1025 px la barra empieza donde acaba el sidebar): una acción a ancho completo con su ayuda arriba. Mientras falten pasos o haya cambios sin guardar, muestra «Guardar cambios» con `save`. Con todo marcado y guardado muestra «Confirmar ejecución» con `check`. Los textos están en la spec 01 §4.3.
+- **Ayuda de la barra (L-01, L-08):** no cambia mientras la tarea está abierta. Siempre dice «Con los {total} pasos marcados podrás confirmar la ejecución.», con o sin pasos marcados y con o sin cambios guardados: lo único que cambia al avanzar es el botón. La tarea Vencida dice «Venció a las {hh:mm}. Todavía puedes completarla.» (R15.2), que tampoco cambia al marcar, y la Completada dice quién confirmó (R11.4).
+- **Regreso:** enlace «‹ Mis tareas» (estudiante) o «‹ Tablero» (administrador) arriba del encabezado de la tarea, en todos los anchos. Volver por el historial (atrás del navegador, del mouse o de Android) hace la misma transición que el enlace (§5.5).
+- **Confirmar (R11, R12):** al guardar con todos los pasos marcados aparece un diálogo (radio 0, borde superior 2 px `--color-accion`, `--sombra-flotante` en escritorio): «¿Confirmar la ejecución? Se marcará como completada para Ana Torres y Luis Mena. Quedará registrada a tu nombre.» Botones: «Confirmar ejecución» (primario) y «Aún no» (secundario). El foco entra al diálogo y `Esc` lo cierra (H-01). Entra subiendo y sale bajando, y el velo aparece y se va (§5.5). Con «Aún no» o `Esc`, el foco vuelve a la acción de la barra, que pasa a «Confirmar ejecución».
+- **Destello de «Confirmar ejecución» (L-06):** `--destello-espera` después de «Aún no» o `Esc`, el botón destella dos veces (`--destello-duracion` cada una, con `--destello-pausa` entre las dos): su fondo pasa a `--color-texto` y crece a `--destello-escala`, sin rebote. No va a lima porque el hover del primario ya es lima (§7.1). Se repite cada vez que se cierra el diálogo sin confirmar, y el botón queda esperando a que lo toquen.
+- **Éxito:** el Aviso de tipo «hecho» es un **aviso flotante** (L-05): dice quién confirmó y a qué hora («Completaste «Check-in de participantes» · 14:02»; S-05). Lo mismo vale para «Avance guardado». Flota sobre la barra de acción, entra con el barrido de la marca (`--duracion-barrido`, `--curva-barrido`), se va solo a los 3,2 s con otro barrido y los toques lo atraviesan para no tapar los últimos pasos. Los errores con «Reintentar» (§7.15) no flotan: siguen arriba. Al confirmar, una línea lima recorre los pasos en cascada y la insignia «Completada» entra con el barrido (§5.5); al abrir una tarea que ya estaba completada no hay cascada.
 
 ### 7.7 Aviso
 
@@ -254,7 +315,7 @@ Bloque con fondo `--color-superficie`, borde izquierdo de 6 px en el color del t
 | Tarea archivada (R25.4) | «Ya no es tuya» | `--color-accion` (morado) | Caja de archivo | Se archivó «Montar el audio del teatro». Ya no aparece en tu lista. |
 | Hecho (confirmaste tú) | «Completaste la tarea» | `--color-ejecucion` (lima) | Marca de verificación | «Check-in de participantes» · confirmada por ti a las 09:52 |
 
-Los nueve primeros tipos se guardan y forman el Panel de avisos (R26.1). «Completaste la tarea» es la respuesta inmediata a tu propia acción: se muestra en la pantalla del detalle y no se guarda. Los títulos y textos exactos están en `docs/specs/01-pantallas-y-textos.md`.
+Los nueve primeros tipos se guardan y forman el Panel de avisos (R26.1). «Completaste la tarea» es la respuesta inmediata a tu propia acción: se muestra en la pantalla del detalle, como aviso flotante sobre la barra de acción (§7.6), y no se guarda. Los títulos y textos exactos están en `docs/specs/01-pantallas-y-textos.md`.
 
 Se anuncian con `role="status"`; el de tarea vencida con `role="alert"`.
 
@@ -276,17 +337,18 @@ El único bloque morado de «Mis tareas». Cuenta lo urgente de las tareas del e
 
 ### 7.9 Campana y contador
 
-- Icono de campana de 24 px en `--color-texto`, arriba a la derecha del encabezado, con área tocable de 44 × 44 px. Solo para estudiantes (R26). Va en el mismo lugar en celular, tablet y escritorio, y no forma parte de la navegación (§7.16).
+- Icono de campana de 24 px en `--color-texto`, con área tocable de 44 × 44 px. Solo para estudiantes (R26). Va arriba a la derecha, como todas las acciones de la pantalla («Acciones de arriba», §6): en la fila del logo hasta 1024 px y a la derecha del título desde 1025 px. No forma parte de la navegación (§7.16).
 - Contador de no leídos: círculo de 20 px mínimo en `--color-ahora`, número en `--color-sobre-accion` (Sora 600, 12 px), sobre la esquina superior derecha de la campana. Más de 9 se muestra como «9+». Con 0 no se muestra.
 - Nombre accesible con el conteo: `aria-label="Avisos, 3 sin leer"`.
 
 ### 7.10 Panel de avisos
 
-- Se abre desde la Campana o desde la Señal de urgencia (§7.8). En celular ocupa toda la pantalla; en escritorio es un panel lateral de 400 px con `--sombra-flotante`.
+- Se abre desde la Campana o desde la Señal de urgencia (§7.8). En celular ocupa toda la pantalla; en escritorio es un panel lateral de 400 px con `--sombra-flotante`. **Entra desde la derecha** (`--duracion-pantalla`, `--curva`) y **sale hacia la derecha** (`--duracion-salida`, `--curva-barrido`); el velo aparece y se va. La página de atrás no se mueve.
 - Encabezado «AVISOS» en `--texto-aviso` y botón de cerrar (×) de 44 × 44 px.
 - Lista de Avisos (§7.7) del evento completo, con los tipos de R23 y R25, **del más reciente al más antiguo**, cada uno con su hora arriba en `--texto-meta` («Hoy · 09:42»). Al abrir el panel los avisos quedan leídos y el contador vuelve a 0.
+- Cargando: esqueletos de aviso (§7.15); al llegar los avisos, entran subiendo en orden (`--escalonado`, §5.5).
 - Vacío: «Todavía no tienes avisos.»
-- Al abrir, el foco va al título del panel; `Esc` lo cierra y el foco vuelve al control que lo abrió (la Campana o la Señal de urgencia).
+- Al abrir, el foco va al título del panel **sin desplazar la página** (`preventScroll`): con el panel todavía fuera de la pantalla, el navegador movería toda la interfaz. `Esc`, el fondo o la × lo cierran y el foco vuelve al control que lo abrió (la Campana o la Señal de urgencia).
 
 ### 7.11 Indicador del tablero de cumplimiento
 
@@ -321,7 +383,7 @@ En la gestión de usuarios del administrador (PRD §2).
 - Fila con fondo `--color-superficie` y borde inferior `--borde-fino` `--color-borde`: nombre en Sora 600 de 16 px, y debajo correo y teléfono en `--texto-meta` y `--color-texto-suave` (R4).
 - A la derecha, «Editar» (secundario) y «Dar de baja» (peligro). En celular, los botones bajan debajo de los datos a ancho completo.
 - «Dar de baja» abre el mismo diálogo de §7.6, con el botón de peligro como acción: «¿Dar de baja a Ana Torres? Perderá el acceso y se retirará de sus 3 tareas. Se conserva quién confirmó cada una.» (R24).
-- Sobre la lista, el botón primario «Crear estudiante» (el bloque morado de la pantalla).
+- Arriba a la derecha de la pantalla, con las demás acciones de arriba (§6), el botón primario para crear un estudiante («Nuevo estudiante»: con el texto «Nuevo» desde 1025 px y solo con el ícono `plus` hasta 1024 px). Es el bloque morado de la pantalla.
 
 #### Combobox de lugar (spec 09)
 
@@ -335,16 +397,31 @@ En la gestión de usuarios del administrador (PRD §2).
 
 | Estado | Qué se muestra |
 | --- | --- |
-| Cargando | Esqueletos del tamaño de las franjas en `--color-superficie`, sin animación de brillo. |
+| Cargando | Esqueletos **con la forma de lo que va a aparecer**, en `--color-superficie` y con los huecos en `--color-borde`: Franja (insignias, título, meta, barra y vencimiento), Aviso (borde izquierdo de `--borde-aviso`, hora, título y texto), y encabezado y pasos del detalle de tarea (pasos de 60 px). Llevan un **barrido en ola**: una banda `--degradado-carga` cruza cada esqueleto con `--curva-barrido` cada `--duracion-carga`, un poco después que el anterior. Con movimiento reducido quedan quietos, sin barrido. Se anuncian como «Cargando» (spec 01 §2). |
 | Vacío (estudiante) | «No tienes tareas asignadas. Cuando un administrador te asigne una, aparecerá aquí.» |
 | Vacío (grupo del tablero) | El grupo no se muestra; su celda del Indicador dice «0». |
-| Error al guardar | Aviso rojo con `role="alert"`: «No se pudo guardar tu avance» y el botón «Reintentar». Los pasos marcados se mantienen en pantalla (H-17). |
+| Error al guardar | Aviso rojo con `role="alert"`: «No se pudo guardar tu avance» y el botón «Reintentar». Los pasos marcados se mantienen en pantalla (H-17). El error se queda arriba: no flota como el aviso de éxito (§7.6). |
 
 ### 7.16 Navegación
 
 Cómo se pasa de una pantalla principal a otra. Es el mismo componente con dos formas según el ancho (§6): **barra de pestañas inferior** hasta 1024 px y **sidebar** desde 1025 px. Es **un solo** `<nav aria-label="Principal">` en el DOM, con una lista de enlaces, que el CSS presenta como barra o como sidebar; así ningún destino se anuncia dos veces. El nombre de cada destino sigue en el DOM como texto y en la barra solo se oculta a la vista (nunca con `display: none`, que lo quitaría del lector de pantalla).
 
-**Medidas del marco.** Son medidas propias del marco de la aplicación, no tokens (no se reusan fuera de él): sidebar de **264 px** de ancho; franja de la marca de **68 px** de alto (`--alto-tactil` + `--espacio-5`); barra inferior de **60 px** de alto (`--alto-tactil` + `--espacio-4`), más su línea superior de 1 px y el área segura del dispositivo. Viven como variables locales del marco, calculadas con tokens.
+**Medidas del marco.** Son medidas propias del marco de la aplicación, no tokens (no se reusan fuera de él): sidebar de **264 px** de ancho; logo de **48 px** de alto (`--alto-tactil` + `--espacio-1`); franja de la marca de **96 px** de alto en escritorio (48 + 2 × `--espacio-5`); encabezado de **80 px** de alto en celular y tablet (48 + 2 × `--espacio-4`); barra inferior de **60 px** de alto (`--alto-tactil` + `--espacio-4`), más su línea superior de 1 px y el área segura del dispositivo. Viven como variables locales del marco, calculadas con tokens.
+
+**Marca (logo)**
+
+Resuelve DT-10 y DT-12.
+
+- **Qué es:** el logotipo de tres colores del Interact2Hack («INTERACT» en morado, «2» en lima y «HACK» en blanco), PNG con fondo transparente, tal como lo entrega el brandboard del cliente (`docs/diseno/logo.md`, `public/brand/interact2hack-logo.png`). Lo dibuja el componente `BrandLogo`. Es un enlace a `/`: la imagen lleva su `alt` y el nombre accesible del enlace lo pone su `aria-label`.
+- **Tamaño:** un solo alto, **48 px** (≈ 102 px de ancho con la proporción 560 × 264), que cumple el mínimo de 96 px de ancho de la marca. No es un parámetro: un tamaño menor lo rompería.
+- **Zona de protección:** X = alto del «2» ≈ 19 px (≈ 40 % del alto del logo). Ningún borde ni texto entra en ese margen. En escritorio, la franja de la marca mide 96 px: 24 px (más que X) arriba, abajo y a la izquierda del logo, y la línea `--borde-fino` debajo. En celular y tablet, el encabezado mide 80 px (16 px arriba y abajo) y **no lleva línea inferior**: lo único que queda cerca del logo es el borde de la pantalla, y el título queda a más de X.
+- **Fondo y uso:** solo sobre `--color-fondo`. No se deforma, rota, recolorea ni lleva filtros (brandboard §02). Es un PNG, no un vector (DT-11).
+- **Criterio:** D-29.
+
+**Encabezado (hasta 1024 px)**
+
+- Franja de 80 px, sin línea inferior, de fondo `--color-fondo`: el logo (enlace a `/`) a la izquierda y las acciones de la pantalla a la derecha («Acciones de arriba», §6).
+- Desde 1025 px **no hay barra de encabezado**: el logo vive en la cabecera del sidebar y las acciones van a la derecha del título de cada pantalla.
 
 **Destinos por perfil** (textos en la spec 01 §2; íconos en §7.17):
 
@@ -357,16 +434,16 @@ Cómo se pasa de una pantalla principal a otra. Es el mismo componente con dos f
 
 - Fija al borde inferior de la pantalla; fondo `--color-fondo`, línea superior `--borde-fino` `--color-borde`. Sin sombra.
 - Alto de 60 px (medida del marco) y, debajo, el área segura del dispositivo (`env(safe-area-inset-bottom)`), para no quedar bajo la barra de gestos.
-- Cada destino ocupa una fracción igual del ancho (2 o 3), con solo el ícono de 24 px centrado: 60 px de alto, por encima del mínimo de 44 × 44 px. **Sin texto visible**; el nombre accesible es el texto del destino, oculto solo a la vista.
+- Cada destino ocupa una fracción igual del ancho (2 o 3), con solo el ícono de 24 px centrado: 60 px de alto, por encima del mínimo de 44 × 44 px. **Sin texto visible**; el nombre accesible es el texto del destino, oculto solo a la vista. El indicador del destino activo va arriba, sobre la línea de la barra.
 - **«Salir» no va en la barra.** En celular vive dentro de «Mi cuenta» como botón secundario con el ícono `sign-out` y el texto «Salir», debajo de la sección de contraseña y separado por una línea `--borde-fino`.
 - **Se oculta** en el detalle de tarea (`/tareas/:id`, de los dos perfiles) y en los formularios de tarea y de estudiante (crear y editar). Ahí se vuelve con el enlace de regreso («‹ Mis tareas», «‹ Tablero», «‹ Tarea» o «‹ Estudiantes», spec 01 §2) y la barra de acción fija del detalle (§7.6) ocupa el borde inferior. Se muestra en «Mis tareas», «Tablero», «Estudiantes» y «Mi cuenta». Las pantallas sin sesión (ingresar, recuperar, restablecer) no tienen navegación.
 
 **Sidebar (desde 1025 px)**
 
 - Fijo a la izquierda, 264 px de ancho y alto completo; fondo `--color-fondo`, línea derecha `--borde-fino` `--color-borde`. Visible en todas las pantallas con sesión, también en el detalle y los formularios. El contenido se desplaza esos 264 px a la derecha.
-- Arriba, fija sobre el sidebar, la marca «Staff · Interact2Hack» en `--texto-kicker`, `--color-texto`, como enlace a `/`, en una franja de 68 px con una línea inferior `--borde-fino`.
+- Arriba, fijo sobre el sidebar, el logo (ver «Marca (logo)», arriba) como enlace a `/`, en una franja de 96 px (48 + 2 × `--espacio-5`) con una línea inferior `--borde-fino` `--color-borde`. El logo queda a 24 px del borde izquierdo y de la línea, más que su zona de protección.
 - Cada destino es una fila a ancho completo, alto mínimo `--alto-tactil` (44 px), con el ícono de 24 px y el nombre a su derecha, separados por `--espacio-3`. **Siempre ícono y texto**, nunca solo el ícono. El nombre va en Sora 600 de 16 px, en sentencia y sin mayúsculas forzadas (más legible que Big Shoulders o que `--texto-boton`).
-- «Salir» (ícono `sign-out`) va al pie del sidebar, con la misma fila, separado del resto por el espacio libre del contenedor.
+- **Pie del sidebar:** separado del resto por el espacio libre y por una línea `--borde-fino` `--color-borde`. Dice quién tiene la sesión abierta: el **nombre** de la persona (`--texto-nav`, `--color-texto`; si no cabe, se corta con puntos suspensivos en una línea) y debajo su **perfil**, «Administrador» o «Staff» (`--texto-kicker` y `--color-texto-suave`; el CSS lo pasa a mayúsculas). Debajo, «Salir» (ícono `sign-out`), con la misma fila que los destinos. El nombre y el perfil no son enlaces ni botones y solo se ven en el sidebar: en celular el nombre ya está en «Mi cuenta» y «Salir» vive ahí.
 - **Acoplamiento con el detalle:** la barra de acción fija del detalle (§7.6) tiene que empezar donde acaba el sidebar (a 264 px del borde izquierdo), no bajo él. Si cambia el ancho del sidebar, cambia también ese desplazamiento.
 
 **Estados de un destino** (los mismos en las dos formas; solo cambia que la barra inferior no muestra texto)
@@ -375,13 +452,18 @@ Cómo se pasa de una pantalla principal a otra. Es el mismo componente con dos f
 | --- | --- |
 | Reposo | Fondo transparente; ícono y texto en `--color-texto-suave` (8.27:1 sobre `--color-fondo`) |
 | Hover (solo puntero) | Fondo `--color-superficie-hover`; ícono y texto en `--color-texto` |
-| Activo (la pantalla actual) | Fondo `--color-nav-activo` (calculado `rgb(58, 47, 82)`); ícono y texto en `--color-texto` (12.29:1); `aria-current="page"` |
+| Activo (la pantalla actual) | Fondo `--color-nav-activo` (calculado `rgb(58, 47, 82)`); ícono y texto en `--color-texto` (12.29:1); **indicador de 3 px (`--borde-paso`) en `--color-accion`**, a la izquierda en el sidebar y arriba en la barra inferior; `aria-current="page"` |
+| Sección activa (detalle y formularios) | Se ve igual que el activo, en el destino de su sección: Tablero (administrador) o Mis tareas (estudiante) en el detalle y los formularios de tarea, y Estudiantes en los de estudiante; `aria-current="true"`. La barra inferior está oculta en esas pantallas, así que se ve en el sidebar. En su propia pantalla el destino vuelve a `aria-current="page"` |
 | Foco | Anillo de 3 px `--color-foco` **hacia dentro** (`outline-offset` negativo) para que el borde de la pantalla y el del sidebar no lo recorten; sobre `--color-nav-activo` da 8.15:1 |
 | Presionado | Mientras se mantiene el toque, fondo `--color-nav-activo` |
 
-Las transiciones de fondo y color usan `--duracion-ui` y `--curva`. El ítem activo no cambia de tamaño ni de peso: el estado lo dan el fondo, el color pleno del ícono y del texto, y `aria-current` (principio 4).
+**Indicador del activo.** Una línea de 3 px (`--borde-paso`) en `--color-accion`: da 5.98:1 contra `--color-fondo` y 3.58:1 contra `--color-nav-activo`, los dos sobre el 3:1 de WCAG 1.4.11, así que el estado ya no depende solo del relleno (resuelve DT-07 y el punto abierto que tenía §8). Es una línea, no un bloque: no cuenta como bloque morado (principio 2). Crece al activarse (`--duracion-barrido`, §5.5). Criterio: D-28.
 
-**La Campana no es un destino.** Queda arriba a la derecha del encabezado en celular, tablet y escritorio (§7.9) y abre el Panel de avisos (§7.10). En escritorio, el encabezado solo lleva la Campana; sin ella (administrador) no hay encabezado.
+Las transiciones de fondo y color usan `--duracion-ui` y `--curva`. El ítem activo no cambia de tamaño ni de peso: el estado lo dan el fondo, el indicador, el color pleno del ícono y del texto, y `aria-current` (principio 4).
+
+**La Campana no es un destino.** Es una de las acciones de arriba (§6, §7.9): va arriba a la derecha y abre el Panel de avisos (§7.10). En escritorio ya no hay barra de encabezado: la Campana queda a la derecha del título de la pantalla, en su misma fila.
+
+**Al navegar.** El detalle de tarea y cada pantalla nueva empiezan arriba, aunque la Franja estuviera al final de la lista; al volver con «‹ Mis tareas», «‹ Tablero» o el botón atrás (del navegador, del mouse o de Android) se recupera el scroll de donde se estaba y se hace la misma transición de regreso (§5.5).
 
 ### 7.17 Íconos
 
@@ -401,7 +483,7 @@ Los íconos salen todos del componente `Icon` (`src/ui/components/Icon/`), con e
 | `archive` | Aviso de tarea archivada |
 | `chevron` | Indicador de apertura de la Señal de urgencia; flechas de reordenar pasos |
 | `close` | Cerrar el panel; «Quitar» paso o responsable |
-| `plus` | «Crear tarea», «Agregar paso» |
+| `plus` | «Crear tarea» y «Nuevo estudiante» (acciones de arriba; solo el ícono hasta 1024 px), «Agregar paso» |
 | `pencil` | «Editar lugares» |
 | `board` | Destino «Tablero» de la navegación |
 | `list` | Destino «Mis tareas» de la navegación |
@@ -439,10 +521,12 @@ Contraste calculado con la fórmula de WCAG 2.x (los colores con transparencia, 
 | `--color-texto-suave` sobre `--color-fondo` (destinos en reposo de la navegación; mismo par que arriba) | 8.27:1 | 4.5:1 |
 | `--color-texto` sobre `--color-superficie-hover` (destino con el puntero encima) | 19.28:1 | 4.5:1 |
 | `--color-foco` sobre `--color-nav-activo` (anillo de foco en el destino activo) | 8.15:1 | 3:1 |
+| `--color-accion` sobre `--color-fondo` (indicador de 3 px del destino activo; mismo par que los rótulos) | 5.98:1 | 3:1 |
+| `--color-accion` sobre `--color-nav-activo` (indicador de 3 px sobre el relleno del destino activo) | 3.58:1 | 3:1 |
 
 La Señal de urgencia no agrega pares nuevos: todo su contenido es tinta sobre morado (5.83:1), y su foco va por dentro para no quedar como tinta sobre negro.
 
-**Destino activo de la navegación: punto abierto.** El relleno `--color-nav-activo` frente a `--color-fondo` da solo 1.67:1, por debajo del 3:1 que WCAG 1.4.11 pide a un indicador de estado si es lo único que lo señala. Hoy el estado lo refuerzan el color pleno del ícono y del texto frente al resto en suave y `aria-current="page"`, pero esos dos contrastes entre sí también son bajos (blanco pleno frente a blanco al 64 %). Para llegar a 3:1 solo con el relleno hace falta un tono con luminancia relativa de 0.10 o más (por ejemplo `#6A5890`, 3.34:1 sobre el fondo y 6.16:1 con texto blanco); el equipo prefirió un morado más oscuro para que no compita con la Señal, así que queda como punto abierto.
+**Destino activo de la navegación.** El relleno `--color-nav-activo` frente a `--color-fondo` da solo 1.67:1, por debajo del 3:1 que WCAG 1.4.11 pide a un indicador de estado si es lo único que lo señala. Desde la 1.3 el destino activo lleva además un **indicador de 3 px en `--color-accion`**: 5.98:1 contra `--color-fondo` y 3.58:1 contra `--color-nav-activo`, los dos sobre 3:1. Así el estado ya no depende solo del relleno, y lo siguen reforzando el color pleno del ícono y del texto y `aria-current`. El relleno se mantiene en el morado apagado (no compite con la Señal) y ya no hace falta subirlo a un tono como `#6A5890`.
 
 **Pares prohibidos:** texto blanco sobre morado (3.43:1, solo para títulos de 24 px o más, y este sistema no lo usa); texto con opacidad sobre morado; foco lima sobre morado (2.28:1); `--color-borde` (1.37:1) como borde de un control.
 
@@ -451,10 +535,12 @@ Además:
 - **Foco visible** en todo elemento interactivo: anillo de 3 px con 2 px de separación, en `--color-foco` o `--color-foco-sobre-accion` dentro del morado. Nunca `outline: none`.
 - **Áreas táctiles** de al menos 44 × 44 px; botones de 52 px; pasos del checklist de 60 px.
 - **Ningún estado depende solo del color:** toda insignia lleva texto e icono (principio 4).
-- **Navegación:** un solo `<nav aria-label="Principal">`; cada destino es un `<a>` con nombre accesible (en la barra inferior, el texto oculto solo a la vista) y `aria-current="page"` en el actual (§7.16).
+- **Navegación:** un solo `<nav aria-label="Principal">`; cada destino es un `<a>` con nombre accesible (en la barra inferior, el texto oculto solo a la vista) y `aria-current="page"` en el actual, o `"true"` en el destino de la sección de la pantalla actual (el detalle y los formularios; §7.16).
+- **Botones de solo ícono:** llevan siempre `aria-label` con la acción completa. Si el texto visible es más corto (el «Nuevo» de Estudiantes en escritorio), el nombre accesible lo contiene: «Nuevo estudiante» (WCAG 2.5.3).
+- **Logo:** la imagen lleva `alt`; dentro de un enlace, el `aria-label` del enlace es su nombre accesible (§7.16).
 - **Semántica:** franjas como `<a href>`; casillas como `<input type="checkbox">` dentro de su `<label>`; iconos decorativos con `aria-hidden="true"`; avisos con `role="status"` o `role="alert"`; diálogos y panel con foco atrapado y `Esc`.
 - **Texto:** todo campo tiene etiqueta visible; errores y motivos de deshabilitado se asocian con `aria-describedby`.
-- **Movimiento reducido** respetado (§5.5).
+- **Movimiento reducido** respetado (§5.5, D-21): todo aparece sin animación, los esqueletos no tienen barrido y no hay destello.
 
 ## 9. Reglas para el agente
 
@@ -472,10 +558,15 @@ Además:
 - Hacer que la Señal de urgencia abra el Panel de avisos, igual que la Campana (R27.5).
 - Respetar los anchos de §6 y probar a 390 px y a 360 px.
 - Usar la navegación de §7.16: barra de pestañas inferior solo con íconos hasta 1024 px, sidebar con ícono y texto desde 1025 px, y la barra oculta en el detalle de tarea y en los formularios.
-- Dar a cada destino de la barra inferior un nombre accesible, y `aria-current="page"` al de la pantalla actual.
+- Dar a cada destino de la barra inferior un nombre accesible, y `aria-current="page"` al de la pantalla actual (o `"true"` al de su sección en el detalle y los formularios).
 - Dejar espacio al final del contenido para que la barra inferior fija no lo tape.
 - Dibujar todos los íconos con el componente `Icon` y los nombres de §7.17.
-- Poner la Campana en el encabezado, arriba a la derecha, y «Salir» al pie del sidebar o dentro de «Mi cuenta» en celular.
+- Poner las acciones de la pantalla (la Campana, «Crear tarea» y el botón de crear estudiante) arriba a la derecha (§6), y «Salir» al pie del sidebar o dentro de «Mi cuenta» en celular.
+- Animar solo lo que dice §5.5, con sus tokens de movimiento, y dejar todo quieto con `prefers-reduced-motion: reduce`.
+- Mostrar esqueletos con la forma de lo que va a llegar y con barrido (§7.15).
+- Marcar el destino activo con el relleno `--color-nav-activo` y el indicador de 3 px en `--color-accion`, y marcar su sección en el detalle y los formularios (§7.16).
+- Dibujar el logo a 48 px de alto con su zona de protección libre (§7.16).
+- Dar nombre accesible a todo botón de solo ícono.
 
 **NO DEBE:**
 
@@ -488,7 +579,11 @@ Además:
 - Mostrar la Señal de urgencia sin nada urgente, o con una frase que no salga de la tabla de la spec 01.
 - Instalar librerías de estilos o de componentes, ni de íconos; no usar emojis como íconos.
 - Mostrar solo el ícono, sin texto, en el sidebar de escritorio.
-- Pintar el destino activo con `--color-accion`: es `--color-nav-activo`.
+- Rellenar el destino activo con `--color-accion`: el relleno es `--color-nav-activo`; `--color-accion` solo va en su indicador de 3 px.
+- Animar con rebotes, dejar un `transform` aplicado en un ancestro de la barra de acción fija, ni mover el sidebar, el encabezado o la barra inferior al cambiar de pantalla.
+- Cambiar la ayuda de la barra de acción al marcar o guardar pasos (L-01).
+- Hacer flotar un error con «Reintentar»: solo flota el aviso de éxito.
+- Deformar, rotar, recolorear ni poner filtros al logo, ni usarlo sobre un fondo claro (brandboard §02).
 - Poner «Salir» ni la Campana en la barra inferior de navegación.
 - Cambiar textos de la herramienta definidos en las specs; el tono es directo y en «tú» (brandboard §11; H-26).
 
@@ -503,7 +598,7 @@ Además:
 | D-05 | El tablero y la lista siguen el orden del PRD. | Con datos de prueba de los cinco estados, los grupos aparecen como Vencidas, En ejecución, Pendientes, No asignadas, Completadas (R19), y dentro de cada grupo lo más cercano al momento actual primero (R20). |
 | D-06 | «Próxima a vencer» respeta el umbral. | Con una tarea a 25 min y otra a 45 min, solo la primera muestra «Próxima: 25 min». |
 | D-07 | El tiempo de «Próxima» nunca se corta por dentro. | A 320 px de ancho, «25 min» aparece entero en una línea, junto a «Próxima:» o debajo. |
-| D-08 | Hay como máximo un bloque sólido morado por pantalla. | En cada pantalla, contar elementos con fondo calculado `rgb(164, 108, 251)`: el resultado es 0 o 1. |
+| D-08 | Hay como máximo un bloque sólido morado por pantalla. | En cada pantalla, contar elementos con fondo calculado `rgb(164, 108, 251)`: el resultado es 0 o 1. El indicador de 3 px del destino activo es una línea en un pseudoelemento, no un bloque: no cuenta. |
 | D-09 | No hay scroll horizontal en celular. | En ventanas de 390 px y 360 px, `document.documentElement.scrollWidth` es igual al ancho de la ventana. |
 | D-10 | Todo elemento interactivo tiene foco visible con contraste. | Recorrer cada pantalla con Tab: cada elemento muestra el anillo; en la Señal de urgencia el anillo es tinta y va por dentro. |
 | D-11 | Las áreas táctiles miden al menos 44 px. | En las herramientas del navegador, botones, Campana, cerrar del panel, pasos y franjas miden 44 px o más de alto. |
@@ -516,16 +611,21 @@ Además:
 | D-18 | La Señal de urgencia aparece solo con urgencia y con la frase correcta. | Con datos de prueba: sin vencidas, próximas ni nuevas, «Mis tareas» no muestra la Señal. Con solo 1 próxima a 25 min dice «¡PILAS!» y «1 en 25 min»; con solo 1 vencida, «¡VAMOS!»; con 3 vencidas, «¡SIN PÁNICO!»; con 1 vencida y 2 nuevas, «¡SIGAMOS!» y «1 vencida · 2 nuevas»; con solo 1 nueva, «¡NUEVA!». Al tocarla se abre el Panel de avisos; al cerrarlo, las nuevas ya no cuentan y, si solo había nuevas, la Señal desaparece. Un administrador nunca la ve. |
 | D-19 | La fecha va en palabras. | Con tareas de hoy, mañana, en 3 días y vencida, las franjas dicen «Hoy», «Mañana», «En 3 días» y «Venció», con la hora a la derecha; en el tablero, «Mañana (2 de 5)». |
 | D-20 | Big Shoulders nunca baja de 24 px. | En las herramientas del navegador, todo elemento con `--fuente-display` tiene un tamaño calculado de 24 px o más. |
-| D-21 | Se respeta el movimiento reducido. | Con `prefers-reduced-motion: reduce` emulado, ninguna transición dura más de 0 ms. |
+| D-21 | Se respeta el movimiento reducido. | Con `prefers-reduced-motion: reduce` emulado, ninguna transición dura más de 0 ms y `document.getAnimations()` no devuelve animaciones con duración mayor que 0; los esqueletos no tienen barrido; el Panel de avisos y el detalle de tarea aparecen en su sitio. |
 | D-22 | Una tarea no se guarda sin pasos. | En el formulario de tarea, quitar todos los pasos y guardar muestra el error bajo el Editor de pasos y no crea la tarea. |
 | D-23 | El Selector de responsables solo ofrece estudiantes activos. | Con un administrador y un estudiante dado de baja en los datos de prueba, ninguno de los dos aparece en la lista. |
-| D-24 | Cada destino de la navegación tiene nombre accesible y marca el actual. | Con Tab por la navegación, cada destino se anuncia con su nombre («Tablero», «Estudiantes», «Mis tareas», «Mi cuenta», y «Salir» en el sidebar), también en la barra inferior sin texto visible; el destino de la pantalla actual tiene `aria-current="page"` y fondo calculado `rgb(58, 47, 82)`, y los demás no. Hay un solo `<nav aria-label="Principal">` en el DOM. |
+| D-24 | Cada destino de la navegación tiene nombre accesible y marca el actual. | Con Tab por la navegación, cada destino se anuncia con su nombre («Tablero», «Estudiantes», «Mis tareas», «Mi cuenta», y «Salir» en el sidebar), también en la barra inferior sin texto visible; el destino de la pantalla actual tiene `aria-current="page"` y fondo calculado `rgb(58, 47, 82)`, y los demás no. En el detalle y los formularios rige D-28. Hay un solo `<nav aria-label="Principal">` en el DOM. |
 | D-25 | Los destinos de la navegación miden al menos 44 px. | En las herramientas del navegador, cada destino de la barra inferior (a 390 px y a 800 px) y del sidebar (a 1280 px) mide 44 px o más de alto y de ancho. |
 | D-26 | La barra inferior solo aparece donde corresponde y no tapa nada. | A 390 px y a 800 px hay barra en «Mis tareas», «Tablero», «Estudiantes» y «Mi cuenta»; no hay en el detalle de tarea ni en los formularios de tarea y de estudiante, donde se ve el enlace de regreso («‹ Tablero» al crear tarea, «‹ Tarea» al editarla, «‹ Estudiantes» al crear o editar un estudiante) y la barra de acción fija del detalle queda visible. En las pantallas con barra, el último elemento del contenido se ve entero al llegar al final del scroll. A 1280 px hay sidebar en todas las pantallas con sesión y nunca barra inferior. |
+| D-27 | Ninguna animación deja un `transform` en un ancestro de la barra de acción fija. | En el detalle de tarea, al terminar las animaciones ningún ancestro de la barra de acción tiene un `transform` calculado distinto de `none`; al hacer scroll en el detalle, la barra sigue pegada al borde inferior. |
+| D-28 | El destino activo tiene indicador y su sección se marca. | El destino activo tiene un indicador de 3 px con fondo calculado `rgb(164, 108, 251)`, a la izquierda en el sidebar (1280 px) y arriba en la barra inferior (390 y 800 px). En el detalle de tarea y en los formularios, el destino de su sección (Tablero, Mis tareas o Estudiantes) se ve activo y lleva `aria-current="true"`; en su propia pantalla lleva `aria-current="page"`. |
+| D-29 | El logo conserva su tamaño y su zona de protección. | En las herramientas del navegador, la imagen del logo mide 48 px de alto (≈ 102 px de ancho) y ningún borde ni texto entra en su zona de protección (X ≈ 19 px): la franja de la marca mide 96 px en el sidebar (1280 px) y el encabezado mide 80 px, sin línea inferior, a 390 y 360 px. |
+| D-30 | Las acciones de arriba están en su sitio. | Hasta 1024 px (390 y 800 px), las acciones de la pantalla están a la derecha de la fila del logo, en el encabezado; «Crear tarea» y el botón de Estudiantes son botones primarios de 52 × 52 px con solo el ícono `plus`, con nombres accesibles «Crear tarea» y «Nuevo estudiante». Desde 1025 px (1280 px) no hay barra de encabezado y las acciones quedan a la derecha del título, en su misma fila: «Crear tarea» con ícono y texto «Crear tarea», y el de Estudiantes con ícono y texto «Nuevo». Cada pantalla sigue con un solo botón primario (D-08). |
 
 ## 11. Registro de cambios
 
 | Fecha | Versión | Cambio | Por qué |
 | --- | --- | --- | --- |
+| 13 dic 2026 | 1.3 | **Movimiento** (§5.5): deja de prohibir las animaciones de entrada y los barridos y sigue el brandboard §10 con duraciones de app (L-02). Tokens nuevos: `--curva-barrido`, `--duracion-pantalla`, `--duracion-salida`, `--duracion-barrido`, `--duracion-entrada`, `--duracion-carga`, `--escalonado`, `--distancia-entrada` y los cuatro del destello; con movimiento reducido todo pasa a 0 o a neutro (L-03). Tabla de qué se mueve: lista ⇄ detalle con View Transitions (el sentido también sigue al historial: atrás del navegador, del mouse y de Android hacen la transición de regreso, y adelante del navegador la de ida), bloques que entran subiendo, esqueletos en ola, línea del paso que se barre, aviso «Avance guardado» flotante, diálogo y Panel de avisos animados, destello de «Confirmar ejecución» y cascada lima al completar. §7.5, §7.6 (ayuda fija, L-01 y L-08; aviso flotante; destello), §7.10 y §7.15 (esqueletos con forma y barrido; `--degradado-carga` en §5.1). **Navegación** (§6, §7.16, §8): logo a 48 px con su zona de protección (franja de 96 px en escritorio y encabezado de 80 px sin línea en celular y tablet; DT-10, DT-12); indicador de 3 px en `--color-accion` en el destino activo, que cierra el punto abierto de §8 (DT-07); sección activa en el detalle y los formularios (`aria-current="true"`); nombre y perfil al pie del sidebar; el detalle y cada pantalla nueva empiezan arriba. **Acciones de arriba** (§6, §7.1, §7.9, §7.14, §7.16): la Campana, «Crear tarea» y el botón de crear estudiante van siempre arriba a la derecha: en la fila del logo hasta 1024 px (botones cuadrados de 52 × 52 px, solo con `plus`) y a la derecha del título desde 1025 px, sin barra de encabezado («Crear tarea» y «Nuevo» con ícono y texto). `--alto-boton` entra a §5.4. Criterios: D-21 ampliado y D-27 a D-30. | Pedido de Milo (sesión del 13 dic): animaciones según el manual de marca del Interact2Hack y pulido de la navegación, hecha con prisa el 2 dic (spec 12). Los valores se probaron en un laboratorio aislado (`/__movimiento`) y Milo los aprobó (L-01 a L-09, `docs/specs/12-pulido-ui/decisiones-laboratorio.md`). El indicador de 3 px cierra el contraste del destino activo sin subir el relleno y sin competir con la Señal; el logo recupera la zona de protección del brandboard (DT-10); y las acciones arriba a la derecha dejan un solo lugar para ellas en todos los anchos (decisión de Milo, 13 dic). |
 | 2 dic 2026 | 1.2 | **Navegación nueva** (§6, §7.16): barra de pestañas inferior fija de 60 px solo con íconos hasta 1024 px (estudiante: Mis tareas y Mi cuenta; administrador: Tablero, Estudiantes y Mi cuenta) y sidebar persistente de 264 px con ícono y texto, en Sora 600, desde 1025 px. La Campana se queda en el encabezado. «Salir» va al pie del sidebar y, en celular, dentro de «Mi cuenta». La barra inferior se oculta en el detalle de tarea y en los formularios. Token nuevo `--color-nav-activo` (§5.1) para el destino activo, que no cuenta como bloque morado (§3). Cinco íconos nuevos (`board`, `list`, `person`, `sign-out`, `save`) y la tabla de íconos (§7.17); «Guardar avance» lleva `save`. La barra del detalle se renombra «barra de acción fija» (§7.6). Criterios D-24 a D-26. | Con los destinos como enlaces de texto en el encabezado, quedaban arriba y lejos del pulgar en el celular, que es donde más se usa la herramienta, y «Salir» convivía con ellos. Los destinos abajo y como íconos ocupan poco y se alcanzan con una mano; el sidebar aprovecha la pantalla ancha del administrador. Decisión de Milo (2 dic). Deja abierto un punto de contraste del destino activo (§8). |
 | 1 dic 2026 | 1.1 | La tarjeta de Novedades (§7.8) se reemplaza por la **Señal de urgencia**. Sus cinco tipos de cambio pasan a ser avisos del Panel (§7.7, R25), y se agregan «Cambió el lugar», «Cambió la hora y el lugar» y el aviso de tarea archivada («Ya no es tuya», con icono de caja). Se quita el botón «Entendido». D-18 se reescribe. | Novedades duplicaba el Panel de avisos con otra lógica de conteo (desde el último «Entendido» frente a los no leídos), y el resumen se veía pesado. La Señal mantiene un solo bloque morado (principio 2), da un vistazo de lo urgente con un mensaje corto de ánimo y lleva al mismo panel que la Campana. Decisión del equipo (PRD v1.2, R25, R27 y S-22). |

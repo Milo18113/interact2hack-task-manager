@@ -118,6 +118,10 @@
   --alto-progreso: 4px;
   --alto-tactil: 44px;
   --alto-boton: 52px;
+  /* Medidas del paso del checklist (§7.5) y del ancho de lectura del detalle (§7.6): las usan el
+     componente y su esqueleto, que deben medir lo mismo (spec 12). */
+  --alto-paso: 60px;
+  --lado-casilla: 28px;
   --sombra-flotante: 0 18px 60px rgba(0, 0, 0, 0.6);
 
   /* Foco visible: «anillo de 3 px con 2 px de separación» (DESIGN.md §8). DESIGN.md §5.4 no le da
@@ -127,10 +131,31 @@
 
   /* 6. Layout */
   --ancho-contenedor: 1200px;
+  --ancho-lectura: 720px;
+  /* Huesos del esqueleto con ancho propio: el kicker y la insignia de la Franja (§7.15). */
+  --ancho-hueso-kicker: 120px;
+  --ancho-hueso-insignia: 104px;
 
   /* 5.5 Movimiento */
   --duracion-ui: 200ms;
   --curva: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Curvas del brandboard §10: `--curva` es `--i2h-ease` (entradas); esta es `--i2h-ease-wipe`
+     (barridos y salidas). Las duraciones son de app, más cortas que las de la marca (L-02). */
+  --curva-barrido: cubic-bezier(0.7, 0, 0.2, 1);
+  --duracion-pantalla: 360ms;
+  --duracion-salida: 280ms;
+  --duracion-barrido: 450ms;
+  --duracion-entrada: 420ms;
+  --duracion-carga: 1600ms;
+  --escalonado: 45ms;
+  --distancia-entrada: 16px;
+  /* Destello doble de «Confirmar ejecución» (L-06). */
+  --destello-espera: 1000ms;
+  --destello-duracion: 250ms;
+  --destello-pausa: 150ms;
+  --destello-escala: 1.03;
+  /* Brillo de los esqueletos: una banda del borde decorativo que cruza el hueco (L-04). */
+  --degradado-carga: linear-gradient(90deg, transparent, var(--color-borde), transparent);
 }
 
 /* En celular las cifras del Indicador bajan a 44 px (DESIGN.md §5.3). */
@@ -144,5 +169,19 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duracion-ui: 0ms;
+    /* Todo aparece en su sitio, sin animación (L-03, brandboard §10). */
+    --duracion-pantalla: 0ms;
+    --duracion-salida: 0ms;
+    --duracion-barrido: 0ms;
+    --duracion-entrada: 0ms;
+    --escalonado: 0ms;
+    --distancia-entrada: 0px;
+    --destello-duracion: 0ms;
+    --destello-escala: 1;
+    /* También las esperas y la ola de carga, para que ninguna animación quede programada a futuro
+       (la ola además se oculta en ScreenState.css). */
+    --destello-espera: 0ms;
+    --destello-pausa: 0ms;
+    --duracion-carga: 0ms;
   }
 }

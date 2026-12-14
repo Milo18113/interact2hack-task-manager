@@ -11,11 +11,12 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 5. `migrations/003_admin_student_disable.sql` para instalar la baja transaccional de estudiantes.
 6. `migrations/004_admin_write_consistency.sql` para proteger altas y ediciones de tareas.
 7. `migrations/005_admin_account_consistency.sql` para guardar Auth y perfiles en la misma transacción.
-8. `migrations/006_password_recovery_profile.sql` para comprobar perfiles activos durante la recuperación.
+8. `migrations/006_password_recovery_profile.sql`: instalaba la consulta previa de la recuperación; la 011 la elimina (DT-20).
 9. `migrations/007_avisos.sql` para instalar los avisos y sus RPC.
 10. `migrations/008_descripcion_tarea.sql` para guardar la descripción de la tarea.
 11. `migrations/009_lugares.sql` para instalar el catálogo y sus RPC.
 12. `migrations/010_reabrir_y_bloqueo.sql` para limitar la edición en ejecución, reabrir tareas y guardar su historial.
+13. `migrations/011_recuperacion_sin_enumeracion.sql` para eliminar la RPC que revelaba qué correos tienen cuenta (DT-20). **En el proyecto alojado, aplícala después de publicar el frontend nuevo:** el bundle anterior todavía llama a esa RPC y `/recuperar` fallaría con un error genérico.
 
 El equipo reportó que el proyecto alojado ya tiene las migraciones aplicadas. Usa esta secuencia para inicializar una base nueva. La [verificación del proyecto alojado](../docs/specs/verificacion.md#recorrido-en-supabase-alojado) sigue pendiente.
 

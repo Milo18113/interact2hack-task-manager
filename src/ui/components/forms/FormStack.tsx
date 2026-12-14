@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import './FormStack.css';
 
 interface FormStackProps {
+  id?: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   children: ReactNode;
   /** Nombre accesible del formulario cuando la pantalla tiene más de uno (p. ej. «Cambiar contraseña»). */

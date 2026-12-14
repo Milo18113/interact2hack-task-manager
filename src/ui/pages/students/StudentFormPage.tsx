@@ -7,6 +7,7 @@ import type { AppErrorCode } from '../../../application/errors';
 import type { UserProfile } from '../../../domain';
 import { PageHeading, ScreenState, flashState } from '../../components';
 import { StudentForm } from '../../components/students/StudentForm';
+import { ResetStudentPassword } from '../../components/students/ResetStudentPassword';
 import type { StudentFormValues } from '../../components/students/StudentForm';
 import { COMMON, genericErrorMessage } from '../../copy/common';
 import { BackLink } from '../../layout/BackLink';
@@ -28,7 +29,7 @@ function useStudentRequestId() {
  */
 export function StudentFormPage() {
   const { id } = useParams();
-  return id === undefined ? <CreateStudent /> : <EditStudent id={id} />;
+  return id === undefined ? <CreateStudent /> : <EditStudent key={id} id={id} />;
 }
 
 function CreateStudent() {
@@ -116,8 +117,10 @@ function EditStudent({ id }: { id: string }) {
         />
       ) : null}
       {state.status === 'ready' ? (
-        // `key`: si cambia el estudiante (otra URL de edición) el formulario arranca con sus datos.
-        <StudentForm key={state.student.id} mode="edit" initial={state.student} onSubmit={handleSubmit} />
+        <div className="form-stack">
+          <StudentForm mode="edit" initial={state.student} onSubmit={handleSubmit} />
+          <div><ResetStudentPassword student={state.student} /></div>
+        </div>
       ) : null}
     </section>
   );

@@ -84,6 +84,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R5.1 | Cada usuario puede **cambiar su propia contraseña** cuando quiera. |
 | R5.2 | Si la olvida, la restablece con un **enlace que recibe en su correo**. |
 | R5.3 | Al pedir el enlace, la herramienta responde **lo mismo exista o no el correo**: no revela qué correos tienen una cuenta. |
+| R5.4 | Un administrador activo puede asignar una contraseña nueva a un estudiante activo desde su edición. El cambio no envía correo. El administrador comparte la contraseña por un canal privado y el estudiante puede cambiarla desde «Mi cuenta». |
 | **R6** | **Datos de una tarea** |
 | R6.1 | Una tarea tiene **título, fecha y hora de vencimiento, lugar o aula, checklist** y responsables. |
 | R6.2 | Son obligatorios el título, la fecha y hora, el lugar y **al menos un paso** en el checklist `[SUPUESTO S-02]`. |

@@ -383,6 +383,18 @@ Una fecha en el pasado se permite (la tarea nace Vencida) y se avisa bajo el cam
 
 Los estudiantes dados de baja aparecen en «Estudiantes inactivos» sin acciones de cuentas activas. El selector de responsables sigue mostrando solo estudiantes activos.
 
+Restablecer contraseña desde la edición de un estudiante activo (spec 13):
+
+| Elemento | Texto |
+| --- | --- |
+| Acción y confirmación | «Restablecer contraseña» |
+| Título del diálogo | «¿Restablecer la contraseña de {nombre}?» |
+| Ayuda | «Comparte la nueva contraseña con el estudiante por un canal privado.» |
+| Campos | «Contraseña nueva», «Repite la contraseña» |
+| Cancelación | «Cancelar» |
+| Errores de validación | «La contraseña necesita al menos 8 caracteres.», «Las contraseñas no coinciden.» |
+| Resultado | «Restableciste la contraseña de {nombre}.» |
+
 ### 5.5 `/estudiantes/nuevo` y `/estudiantes/:id/editar` (R3.3, R4)
 
 | Clave | Texto |

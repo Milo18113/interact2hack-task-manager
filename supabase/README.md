@@ -45,6 +45,8 @@ Usa la referencia del proyecto configurado en `VITE_SUPABASE_URL`. La función v
 con Auth y consulta el perfil de administrador activo antes de escribir. Usa las credenciales de
 servidor del entorno de funciones.
 
+Para habilitar «Restablecer contraseña» (spec 13), vuelve a desplegar `admin-usuarios` con el comando anterior antes de publicar el frontend. La acción cambia la contraseña del estudiante activo mediante Auth y no requiere migraciones ni un envío por correo.
+
 Si el preflight `OPTIONS /functions/v1/admin-usuarios` responde `404 NOT_FOUND`, comprueba el
 despliegue en ese proyecto. Después del despliegue, el preflight debe responder `204`.
 Desde la aplicación, crea un estudiante de prueba, inicia sesión con su contraseña inicial,

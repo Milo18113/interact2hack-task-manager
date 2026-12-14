@@ -56,6 +56,10 @@ Deno.serve(createAdminUsersHandler({
     const { error } = await server.auth.admin.updateUserById(id, { ban_duration: '876000h' });
     if (error) failure(error);
   },
+  async resetAuthPassword(id, password) {
+    const { error } = await server.auth.admin.updateUserById(id, { password });
+    if (error) failure(error);
+  },
   async disableProfile(actor, id) {
     const { error, status } = await server.rpc('desactivar_estudiante_admin', { actor_id: actor, estudiante_id: id });
     if (error?.message === 'no_autorizado') throw new AdminError('no_autorizado');

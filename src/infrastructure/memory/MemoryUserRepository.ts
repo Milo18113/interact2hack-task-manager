@@ -85,6 +85,16 @@ export class MemoryUserRepository implements UserRepository {
     });
   }
 
+  async resetStudentPassword(id: string, password: string): Promise<void> {
+    this.store.write((state) => {
+      requireRole(state, 'admin');
+      const target = state.users.find((user) => user.id === id);
+      if (target?.role !== 'student' || !target.active) throw new AppError('no_autorizado');
+      if (password.length < MIN_PASSWORD_LENGTH) throw new AppError('desconocido');
+      target.password = password;
+    });
+  }
+
   async disableStudent(id: string): Promise<void> {
     this.store.write((state) => {
       requireRole(state, 'admin');

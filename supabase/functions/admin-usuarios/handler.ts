@@ -15,6 +15,7 @@ export interface AdminUsers {
   prepare(request: StudentRequest): Promise<string | null>;
   createAuth(email: string, password: string, requestId: string): Promise<string>;
   editAuth(id: string, email: string, requestId: string): Promise<void>;
+  resetAuthPassword(id: string, password: string): Promise<void>;
   banAuth(id: string): Promise<void>;
   disableProfile(actor: string, id: string): Promise<void>;
 }
@@ -71,7 +72,9 @@ async function execute(users: AdminUsers, actor: string, body: Record<string, un
     }, () => users.createAuth(fields.correo, password, requestId));
   }
 
-  if (body.accion !== 'editar' && body.accion !== 'dar_de_baja') throw new AdminError('datos_invalidos');
+  if (body.accion !== 'editar' && body.accion !== 'dar_de_baja' && body.accion !== 'restablecer_contrasena') {
+    throw new AdminError('datos_invalidos');
+  }
   const id = string(body.id);
   if (!uuid.test(id)) throw new AdminError('datos_invalidos');
   const student = await users.getStudent(id);
@@ -84,6 +87,13 @@ async function execute(users: AdminUsers, actor: string, body: Record<string, un
   }
 
   if (!student.activo) throw new AdminError('no_autorizado');
+  if (body.accion === 'restablecer_contrasena') {
+    const password = string(body.contrasena_nueva);
+    if (password.length < 8) throw new AdminError('datos_invalidos');
+    await users.resetAuthPassword(id, password);
+    return { id };
+  }
+
   const fields = fieldsFrom(body);
   const requestId = requestIdFrom(body);
   return applyRequest(users, {

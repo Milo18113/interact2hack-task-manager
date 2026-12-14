@@ -54,6 +54,12 @@ Actualizado el 13 de diciembre de 2026, después de integrar las specs de la pre
 
 **Siguiente paso:** [recorrido de aceptación en Supabase](../specs/verificacion.md#recorrido-en-supabase-alojado).
 
+## Cambios de pruebas
+
+| Historia | Épica | Spec | Estado |
+| --- | --- | --- | --- |
+| Restablecer la contraseña de un estudiante desde administración | E1 | [13](../specs/13-restablecimiento-admin.md) | En PR · verificación alojada pendiente |
+
 ## Fuera de alcance (Could y Won't del PRD)
 
 E6 · Historial de cambios y evidencias (Could). Categorías, aprobación del admin para cerrar, un checklist por responsable, notificaciones fuera de la app, usuarios con más de un perfil y usuario master (Won't).

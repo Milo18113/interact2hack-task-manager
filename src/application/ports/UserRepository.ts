@@ -25,6 +25,7 @@ export interface UserRepository {
   createStudent(input: NewStudentInput, requestId?: string): Promise<string>;
   /** Edita nombre, correo y teléfono de un estudiante; nunca de un administrador (R2.3, R4.4). */
   updateStudent(id: string, input: StudentInput, requestId?: string): Promise<void>;
+  resetStudentPassword(id: string, password: string): Promise<void>;
   /** Da de baja: deshabilita la cuenta y lo retira de todas sus tareas (R24.1–R24.4). */
   disableStudent(id: string): Promise<void>;
 }

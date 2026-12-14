@@ -4,6 +4,13 @@
  * que la spec no define y que se agregó para que la pantalla funcione.
  */
 
+export const STUDENT_PASSWORD_RESET = {
+  action: 'Restablecer contraseña',
+  title: (name: string) => `¿Restablecer la contraseña de ${name}?`,
+  help: 'Comparte la nueva contraseña con el estudiante por un canal privado.',
+  done: (name: string) => `Restableciste la contraseña de ${name}.`,
+} as const;
+
 export const STUDENTS = {
   inactive: 'Estudiantes inactivos',
   title: 'Estudiantes',

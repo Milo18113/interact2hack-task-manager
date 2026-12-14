@@ -79,5 +79,8 @@ export function createSupabaseUserRepository(client: SupabaseClient): UserReposi
     async disableStudent(id) {
       await manage({ accion: 'dar_de_baja', id });
     },
+    async resetStudentPassword(id, password) {
+      await manage({ accion: 'restablecer_contrasena', id, contrasena_nueva: password });
+    },
   };
 }

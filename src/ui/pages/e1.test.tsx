@@ -11,7 +11,7 @@ import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../../
 import { FlashNotice } from '../components';
 import { ACCOUNT, LOGIN, RECOVER, RESET } from '../copy/auth';
 import { COMMON } from '../copy/common';
-import { STUDENTS, STUDENT_FORM } from '../copy/students';
+import { STUDENTS, STUDENT_FORM, STUDENT_PASSWORD_RESET } from '../copy/students';
 import { AccountPage } from './account/AccountPage';
 import { LoginPage } from './auth/LoginPage';
 import { RecoverPasswordPage } from './auth/RecoverPasswordPage';
@@ -303,6 +303,35 @@ describe('Dar de baja (AC-E1-18, 21)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByText('Luis Mena')).toBeTruthy();
     expect((await memory.users.listStudents({ activeOnly: true })).some((student) => student.name === 'Luis Mena')).toBe(true);
+  });
+});
+
+describe('Restablecimiento administrativo (spec 13)', () => {
+  it('valida las dos contraseñas y permite entrar al estudiante con la nueva', async () => {
+    const { memory, router } = await renderApp('/estudiantes', ADMIN);
+    const student = (await memory.users.listStudents({ activeOnly: true })).find((candidate) => candidate.email === ANA)!;
+    await router.navigate(`/estudiantes/${student.id}/editar`);
+    const copy = STUDENT_PASSWORD_RESET;
+    fireEvent.click(await screen.findByRole('button', { name: copy.action }));
+    const dialog = within(await screen.findByRole('dialog', { name: copy.title(student.name) }));
+    fireEvent.click(dialog.getByRole('button', { name: copy.action }));
+    expect(dialog.getByText(RESET.errors.tooShort)).toBeTruthy();
+    fireEvent.change(dialog.getByLabelText(RESET.newPassword), { target: { value: 'nueva-clave-123' } });
+    fireEvent.change(dialog.getByLabelText(RESET.repeatPassword), { target: { value: 'clave-distinta' } });
+    fireEvent.click(dialog.getByRole('button', { name: copy.action }));
+    expect(dialog.getByText(RESET.errors.mismatch)).toBeTruthy();
+    expect(await memory.auth.verifyPassword(ANA, DEMO_PASSWORD)).toBe(true);
+    fireEvent.click(dialog.getByRole('button', { name: STUDENT_FORM.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: copy.action }));
+    expect(dialog.getByLabelText<HTMLInputElement>(RESET.newPassword).value).toBe('');
+    expect(dialog.getByLabelText<HTMLInputElement>(RESET.repeatPassword).value).toBe('');
+    fireEvent.change(dialog.getByLabelText(RESET.newPassword), { target: { value: 'nueva-clave-123' } });
+    fireEvent.change(dialog.getByLabelText(RESET.repeatPassword), { target: { value: 'nueva-clave-123' } });
+    fireEvent.click(dialog.getByRole('button', { name: copy.action }));
+    expect(await screen.findByText(copy.done(student.name))).toBeTruthy();
+    await expect(memory.auth.signIn(ANA, DEMO_PASSWORD)).rejects.toMatchObject({ code: 'credenciales_invalidas' });
+    await expect(memory.auth.signIn(ANA, 'nueva-clave-123')).resolves.toMatchObject({ userId: student.id });
   });
 });
 

@@ -13,6 +13,7 @@ function setup() {
     prepare: vi.fn<AdminUsers['prepare']>().mockResolvedValue(null),
     createAuth: vi.fn<AdminUsers['createAuth']>().mockResolvedValue(student),
     editAuth: vi.fn<AdminUsers['editAuth']>(),
+    resetAuthPassword: vi.fn<AdminUsers['resetAuthPassword']>(),
     banAuth: vi.fn<AdminUsers['banAuth']>(),
     disableProfile: vi.fn<AdminUsers['disableProfile']>(),
   } satisfies AdminUsers;
@@ -79,6 +80,35 @@ describe('admin-usuarios', () => {
     users.prepare.mockResolvedValueOnce(null).mockResolvedValueOnce(student);
     expect(await (await send({ accion: 'editar', id: student, solicitud_id: requestId, ...fields })).json()).toEqual({ id: student });
     expect(users.editAuth).toHaveBeenCalledExactlyOnceWith(student, 'ana@example.test', requestId);
+  });
+
+  it('restablece la contraseña de un estudiante activo sin devolverla', async () => {
+    const { users, send } = setup();
+    const response = await send({ accion: 'restablecer_contrasena', id: student, contrasena_nueva: 'nueva-clave' });
+    expect(await response.json()).toEqual({ id: student });
+    expect(users.resetAuthPassword).toHaveBeenCalledExactlyOnceWith(student, 'nueva-clave');
+    expect(users.prepare).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un actor no autorizado, cuentas inactivas o ajenas y una contraseña corta', async () => {
+    const { users, send } = setup();
+    const body = { accion: 'restablecer_contrasena', id: student, contrasena_nueva: 'nueva-clave' };
+    users.authorize.mockResolvedValueOnce(null);
+    expect((await send(body)).status).toBe(403);
+    users.getStudent.mockResolvedValueOnce(null);
+    expect((await send(body)).status).toBe(403);
+    users.getStudent.mockResolvedValueOnce({ id: student, correo: 'ana@example.test', activo: false });
+    expect((await send(body)).status).toBe(403);
+    expect((await send({ ...body, contrasena_nueva: 'corta' })).status).toBe(400);
+    expect(users.resetAuthPassword).not.toHaveBeenCalled();
+  });
+
+  it('devuelve un error público sin incluir la contraseña si falla Auth', async () => {
+    const { users, send } = setup();
+    users.resetAuthPassword.mockRejectedValueOnce(new AdminError('red'));
+    const response = await send({ accion: 'restablecer_contrasena', id: student, contrasena_nueva: 'nueva-clave' });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ code: 'red' });
   });
 
   it('permite reintentar una baja interrumpida y repetirla si el perfil ya está inactivo', async () => {

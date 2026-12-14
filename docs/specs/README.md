@@ -37,7 +37,7 @@ Cambio de nombres del 2 dic: `E1-acceso-y-usuarios.md` → `02`, `E2-gestion-de-
 ## Convenciones
 
 - **Ids:** `AC-E{n}-{nn}` en las specs 02–06; `AC-NAV-{nn}` en la 07; `AC-{NN}-{nn}` en las specs 08–12. Historias: `H-E{n}-{n}`, `H-CD-{n}` (cambios del demo) y `H-PU-{n}` (pulido).
-- **Reglas propuestas:** `RP-{NN}.{n}`. Son sub-reglas que una spec propone y que todavía **no están en el PRD v1.2**; pasan al PRD cuando el equipo las aprueba.
+- **Reglas propuestas:** `RP-{NN}.{n}`. Son sub-reglas que una spec propone; pasan al PRD cuando el equipo las aprueba. Las de las specs 08 a 11 ya están en el PRD v1.3 (cada spec dice a qué regla pasó cada una).
 - **`[DECISIÓN DE SPEC]`:** algo que ni el PRD ni el DESIGN.md decidían y que la spec fijó para poder construir. Se revisa con el equipo y, si aplica, se lleva al cliente.
 - Si una spec contradice una regla del PRD, manda el PRD y se corrige la spec.
 - La verificación de cada criterio está en la sección **Resultados** de su spec; [`verificacion.md`](verificacion.md) es solo el índice.

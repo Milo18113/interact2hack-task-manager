@@ -3,7 +3,7 @@
 **Origen:** [docs/cliente/demo-2-dic.md](../cliente/demo-2-dic.md) · **Para:** presentación final, lunes 14 de diciembre
 **Specs:** [08](../specs/08-guardar-y-confirmar.md), [09](../specs/09-lugares.md), [10](../specs/10-descripcion-de-tarea.md), [11](../specs/11-edicion-en-ejecucion-y-reabrir.md)
 
-Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP-NN.n`) y todavía no están en el PRD v1.2.
+Las reglas que estas historias necesitan se propusieron en cada spec (`RP-NN.n`) y ya están en el PRD v1.3 (R12.4, R12.5, R6.6, R6.7, R25.6, R14.5, R14.6 y R28).
 
 ## H-CD-1 · Un solo botón en el detalle
 

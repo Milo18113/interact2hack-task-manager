@@ -17,7 +17,7 @@ El sistema extiende la identidad oficial **Señal Neón v1.0** del Interact2Hack
 | ¿Cómo se cambia? | Se edita este archivo y el archivo de tokens en el mismo commit. El brand board (`docs/diseno/brand-board.html`) se vuelve a generar desde aquí; si no coinciden, manda este archivo. |
 | ¿Qué pasa si choca con una spec? | Gana la spec en lo que hace la herramienta; gana este archivo en cómo se ve. Si la duda persiste, se pregunta antes de implementar. |
 
-El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`brief.md`), tres direcciones (`direcciones/`), elección (`criticas/01-eleccion.md`), crítica y auditoría de Impeccable (`criticas/02-critique.md`, `criticas/03-audit.md`) y hallazgos aceptados y rechazados (`criticas/04-hallazgos.md`, citados aquí como H-xx).
+El proceso que llevó a estas decisiones está en `docs/diseno/`: brief (`docs/diseno/brief.md`), tres direcciones (`docs/diseno/direcciones/`), elección (`docs/diseno/criticas/01-eleccion.md`), crítica y auditoría de Impeccable (`docs/diseno/criticas/02-critique.md`, `docs/diseno/criticas/03-audit.md`) y hallazgos aceptados y rechazados (`docs/diseno/criticas/04-hallazgos.md`, citados aquí como H-xx).
 
 ## 2. Brief
 

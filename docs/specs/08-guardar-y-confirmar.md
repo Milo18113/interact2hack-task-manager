@@ -18,7 +18,7 @@ Desaparece el botón «Confirmar ejecución» deshabilitado que hoy está dentro
 
 [PRD §6](../prd/PRD.md#6-reglas-de-negocio): R11.1, R11.2, R12.1, R12.2 (se mantienen). Supuesto S-04 (se amplía).
 
-**Sub-reglas propuestas** (propuesta, no está en el PRD v1.2; se agregan al PRD cuando el equipo las apruebe):
+**Sub-reglas propuestas.** Ya están en el PRD v1.3 como R12.4 (RP-08.1 y RP-08.4) y R12.5 (RP-08.3); RP-08.2 es R12.2. Los criterios siguen citando los RP:
 
 | Id | Regla propuesta |
 | --- | --- |

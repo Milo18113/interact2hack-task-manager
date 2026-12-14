@@ -66,3 +66,45 @@
 .edit-places__list li {
   border-bottom: var(--borde-fino) solid var(--color-borde);
 }
+
+.edit-places__add .field {
+  display: contents;
+}
+
+.edit-places__add .field__label,
+.edit-places__add .field__error {
+  grid-column: 1 / -1;
+}
+
+.edit-places__add .field__control,
+.edit-places__add .btn {
+  grid-row: 2;
+  min-inline-size: 0;
+  min-block-size: var(--alto-boton);
+}
+
+.edit-places__add .field__control {
+  grid-column: 1;
+}
+
+.edit-places__add .btn {
+  grid-column: 2;
+  padding-inline: var(--espacio-3);
+}
+
+.edit-places__add .field__error {
+  grid-row: 3;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .place-combobox__popup {
+    inset-block-end: 100%;
+    margin-block: 0 var(--espacio-1);
+    max-block-size: min(30dvh, calc(var(--alto-tactil) * 5));
+  }
+
+  .edit-places.dialog {
+    margin-block: var(--espacio-4) auto;
+    max-block-size: calc(var(--places-viewport-height, 100dvh) - 2 * var(--espacio-4));
+  }
+}

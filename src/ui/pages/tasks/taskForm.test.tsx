@@ -143,7 +143,8 @@ describe('Lugares del evento (spec 09)', () => {
     await waitFor(() => expect(within(dialog).queryByText('Casa Blanca')).toBeNull());
     expect(document.activeElement).toBe(name);
     expect((await services.tasks.getById(task))?.place).toBe('Casa Blanca');
-    dialog.close();
+    fireEvent.pointerDown(dialog, { clientX: 10, clientY: 10 });
+    fireEvent.click(dialog, { clientX: 10, clientY: 10 });
     await waitFor(() => expect(document.activeElement).toBe(pencil));
     fireEvent.focus(screen.getByRole('combobox', { name: 'Lugar o aula' }));
     expect(screen.getByRole('option', { name: 'Coliseo' })).toBeTruthy();

@@ -30,10 +30,6 @@ export function TaskPlaceField({ value, error, onChange }: {
     return () => { active = false; };
   }, [repository, attempt]);
 
-  useEffect(() => {
-    if (!open) trigger.current?.focus();
-  }, [open]);
-
   async function changeCatalog(change: () => Promise<void>) {
     try {
       await change();
@@ -51,6 +47,7 @@ export function TaskPlaceField({ value, error, onChange }: {
         aria-label={TASK_FORM.place.edit} aria-haspopup="dialog"
         onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }} />
       <EditPlacesDialog open={open} onClose={() => setOpen(false)} places={catalog} status={status}
+        onClosed={() => trigger.current?.focus()}
         onRetry={() => { setStatus('loading'); setAttempt((value) => value + 1); }}
         onAdd={(name) => changeCatalog(async () => {
           const place = await repository.add(name);

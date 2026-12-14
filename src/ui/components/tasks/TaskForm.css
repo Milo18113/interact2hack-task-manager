@@ -24,6 +24,17 @@
   color: var(--color-vencida);
 }
 
+.task-form input[type='date'],
+.task-form input[type='time'] {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.task-form input::-webkit-date-and-time-value {
+  text-align: start;
+}
+
 .task-form__actions {
   display: flex;
   flex-wrap: wrap;

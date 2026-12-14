@@ -12,8 +12,7 @@ export type StudentListState =
   | { status: 'ready'; students: UserProfile[]; taskCounts: ReadonlyMap<string, number> };
 
 /**
- * Estudiantes activos del staff con el número de tareas de cada uno (R24.2). Los dados de baja no
- * aparecen y no se pueden restaurar en esta versión (decisión de spec, spec 01 §5.4).
+ * Estudiantes del staff con sus estados de cuenta. El conteo de tareas se usa al dar de baja (R24.2).
  */
 export function useStudentList() {
   const { users, tasks } = useServices();
@@ -35,7 +34,7 @@ export function useStudentList() {
       try {
         // En paralelo: el conteo de tareas solo se usa en el diálogo de baja, pero pedirlo ahora
         // evita una espera justo cuando el administrador ya decidió.
-        const [students, board] = await Promise.all([users.listStudents({ activeOnly: true }), tasks.listForBoard()]);
+        const [students, board] = await Promise.all([users.listStudents({ activeOnly: false }), tasks.listForBoard()]);
         const ready: StudentListState = {
           status: 'ready',
           students: [...students].sort((a, b) => a.name.localeCompare(b.name, 'es')),
@@ -43,10 +42,12 @@ export function useStudentList() {
         };
         // Se guarda aunque la pantalla ya no esté: así la próxima visita la pinta al instante.
         cache.set('students', { students: ready.students, taskCounts: ready.taskCounts }, since);
-        if (!active) return;
+        if (!active || cache.generation() !== since) return;
         setState(ready);
       } catch (error) {
-        if (active) setState({ status: 'error', code: isAppError(error) ? error.code : 'desconocido' });
+        if (active && cache.generation() === since) {
+          setState({ status: 'error', code: isAppError(error) ? error.code : 'desconocido' });
+        }
       }
     })();
     return () => {
@@ -59,15 +60,15 @@ export function useStudentList() {
     setAttempt((value) => value + 1);
   }, []);
 
-  /** Quita de la lista a quien acaba de darse de baja, sin volver a pedir todo. */
-  const removeStudent = useCallback((id: string) => {
-    // El caché lo vació la baja (`clear`): al volver, la lista se pide de nuevo sin quien se fue.
+  /** Mueve a la sección de inactivos a quien acaba de darse de baja. */
+  const markStudentInactive = useCallback((id: string) => {
+    // El caché se invalidó en la baja. Al volver, se pide la lista con el estado actualizado.
     setState((previous) =>
       previous.status === 'ready'
-        ? { ...previous, students: previous.students.filter((student) => student.id !== id) }
+        ? { ...previous, students: previous.students.map((student) => student.id === id ? { ...student, active: false } : student) }
         : previous,
     );
   }, []);
 
-  return { state, reload, removeStudent };
+  return { state, reload, markStudentInactive };
 }

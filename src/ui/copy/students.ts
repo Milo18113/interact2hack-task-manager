@@ -5,6 +5,7 @@
  */
 
 export const STUDENTS = {
+  inactive: 'Estudiantes inactivos',
   title: 'Estudiantes',
   create: 'Crear estudiante',
   // Acción de arriba (spec 12): en escritorio dice «Nuevo»; en celular solo el ícono «+». El nombre
@@ -60,7 +61,7 @@ export const STUDENT_FORM = {
     phoneRequired: 'Escribe el teléfono.',
     passwordRequired: 'Escribe una contraseña inicial.',
     emailInvalid: 'Revisa el correo: debe tener la forma nombre@dominio.',
-    emailTaken: 'Ya hay un usuario con este correo.',
+    emailTaken: 'Ya hay una cuenta con este correo. Revisa también los estudiantes inactivos.',
     passwordTooShort: 'La contraseña necesita al menos 8 caracteres.',
   },
 } as const;

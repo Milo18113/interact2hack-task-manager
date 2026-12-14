@@ -131,4 +131,4 @@ Wireframes en [`02-acceso-y-usuarios/wireframes/`](02-acceso-y-usuarios/wirefram
 - **Equipo:** después de desplegar, comprobar con un enlace real de Supabase que la recuperación abre el formulario y que un enlace vencido o reutilizado muestra el aviso. Probar también una contraseña repetida y el aviso neutral cuando se alcanza el límite de envío.
 - **Juanda · back:** decidir si se borra la primera versión del login (`src/ui/pages/LoginPage.tsx`, `src/ui/authRoutes.ts`, `AuthRouteError.tsx`, `copy/login.ts`), que ya no usa `routes.tsx` pero sí usa `services/authService.ts`.
 - **Ambos · docs:** pasar a la spec 01 los textos marcados `[no está en la spec]` en `copy/auth.ts` y `copy/students.ts` («Ingresando…», «Dando de baja…», singular de la baja, etc.).
-- `[DECISIÓN DE SPEC]` sin revisar: los estudiantes dados de baja no aparecen en la lista de gestión (spec 01 §5.4); la contraseña inicial se ve en texto al crearla.
+- La lista de gestión muestra las cuentas dadas de baja en «Estudiantes inactivos». El correo permanece asociado a la cuenta por el historial. La decisión sobre mostrar la contraseña inicial en texto sigue pendiente de revisión.

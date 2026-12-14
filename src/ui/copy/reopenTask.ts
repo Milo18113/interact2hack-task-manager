@@ -1,7 +1,7 @@
 export const REOPEN_TASK = {
   action: 'Reabrir',
   title: '¿Reabrir la tarea?',
-  text: 'La tarea volverá a estar pendiente de confirmar. Se conserva quién la había confirmado.',
+  text: 'Se desmarcarán todos los pasos. Se conserva quién había confirmado la tarea.',
   cancel: 'Cancelar',
   error: 'No pudimos reabrir la tarea.',
   stale: 'La confirmación cambió. Vuelve a cargar la tarea.',

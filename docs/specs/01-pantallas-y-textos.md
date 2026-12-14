@@ -380,7 +380,7 @@ Una fecha en el pasado se permite (la tarea nace Vencida) y se avisa bajo el cam
 | Diálogo baja: botones | Peligro «Dar de baja» · Secundario «Cancelar» |
 | Éxito baja | Aviso «hecho»: «Diste de baja a {nombre}.» |
 
-Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en esta versión). `[DECISIÓN DE SPEC]`
+Los estudiantes dados de baja aparecen en «Estudiantes inactivos» sin acciones de cuentas activas. El selector de responsables sigue mostrando solo estudiantes activos.
 
 ### 5.5 `/estudiantes/nuevo` y `/estudiantes/:id/editar` (R3.3, R4)
 
@@ -393,7 +393,7 @@ Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en
 | Botón secundario | «Cancelar» |
 | Error: vacío | «Escribe el nombre.» · «Escribe el correo.» · «Escribe el teléfono.» · «Escribe una contraseña inicial.» |
 | Error: correo inválido | «Revisa el correo: debe tener la forma nombre@dominio.» |
-| Error: correo repetido (R4.3) | «Ya hay un usuario con este correo.» |
+| Error: correo repetido (R4.3) | «Ya hay una cuenta con este correo. Revisa también los estudiantes inactivos.» |
 | Error: contraseña corta | «La contraseña necesita al menos 8 caracteres.» |
 | Error: servicio de estudiantes inaccesible al guardar | «No pudimos comunicarnos con el servicio de estudiantes. Inténtalo de nuevo.» |
 | Éxito | Vuelve a `/estudiantes` con Aviso «hecho»: «Creaste a {nombre}.» · «Guardaste los cambios de {nombre}.» |
@@ -403,7 +403,12 @@ Los estudiantes dados de baja no aparecen en la lista (no se pueden restaurar en
 - Título y pasos bloqueados en ejecución: «No se puede cambiar mientras está en ejecución.»
 - Error por inicio de ejecución durante la edición: «La tarea está en ejecución. Vuelve al detalle y abre el formulario de nuevo.»
 - Acción: «Reabrir». Diálogo: «¿Reabrir la tarea?». Acción alternativa: «Cancelar».
-- Texto del diálogo: «La tarea volverá a estar pendiente de confirmar. Se conserva quién la había confirmado.»
+- Texto del diálogo: «Se desmarcarán todos los pasos. Se conserva quién había confirmado la tarea.»
 - Error al reabrir: «No pudimos reabrir la tarea.» Si cambió la confirmación: «La confirmación cambió. Vuelve a cargar la tarea.»
 - Historial: «Historial de reaperturas». Entrada: «Confirmó {nombre} · {fecha} {hh:mm} · Reabierta por {nombre} · {fecha} {hh:mm}».
 - Aviso: «Tarea reabierta». Texto: «Se reabrió «{titulo}»».
+
+## Ajustes de pruebas de administración
+
+- La lista de estudiantes incluye la sección «Estudiantes inactivos». Las filas muestran nombre y correo sin acciones de cuentas activas.
+- El editor de lugares se cierra al tocar fuera del diálogo. En celular, sus opciones y el campo de alta deben quedar visibles con el teclado abierto.

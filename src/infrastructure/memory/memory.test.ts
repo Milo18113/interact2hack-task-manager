@@ -452,10 +452,12 @@ describe('reapertura (AC-11-05–08)', () => {
     await services.tasks.reopen(completed.id, completed.confirmation!.at);
     const reopened = (await services.tasks.getById(completed.id))!;
     expect(computeStatus(reopened, START)).toBe('unassigned');
-    expect(reopened.steps).toEqual(completed.steps);
+    expect(reopened.steps).toEqual(completed.steps.map((step) => ({
+      ...step, checked: false, checkedBy: null, checkedAt: null,
+    })));
   });
 
-  it.each([true, false])('conserva pasos e historial y notifica a los encargados (vencida: %s)', async (expired) => {
+  it.each([true, false])('desmarca pasos, conserva el historial y avisa (vencida: %s)', async (expired) => {
     const { services, login, advance } = setup();
     await login(ADMIN);
     const completed = (await services.tasks.getById('t-kits'))!;
@@ -476,8 +478,10 @@ describe('reapertura (AC-11-05–08)', () => {
       .rejects.toMatchObject({ code: 'confirmacion_cambio' });
     const task = (await services.tasks.getById(completed.id))!;
     expect(computeStatus(task, expired ? new Date(completed.dueAt.getTime() + MINUTE) : START))
-      .toBe(expired ? 'overdue' : 'in_progress');
-    expect(task.steps).toEqual(completed.steps);
+      .toBe(expired ? 'overdue' : 'pending');
+    expect(task.steps).toEqual(completed.steps.map((step) => ({
+      ...step, checked: false, checkedBy: null, checkedAt: null,
+    })));
     expect(task.confirmation).toBeNull();
     expect(task.reopenings).toEqual([expect.objectContaining({
       confirmation,

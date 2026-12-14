@@ -179,6 +179,11 @@ export class MemoryTaskRepository implements TaskRepository {
       });
       task.confirmedBy = null;
       task.confirmedAt = null;
+      for (const step of task.steps) {
+        step.checked = false;
+        step.checkedBy = null;
+        step.checkedAt = null;
+      }
       for (const studentId of task.assigneeIds) {
         if (state.users.some((user) => user.id === studentId && user.active)) {
           addNotice(state, now, studentId, id, 'reopened', { title: task.title });

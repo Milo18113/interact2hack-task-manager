@@ -118,7 +118,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R14.2 | Al reagendar se conservan el avance del checklist y la confirmación registrada (R11.4). |
 | R14.3 | Una tarea completada que se reagenda **sigue Completada**. |
 | R14.4 | Una tarea vencida que se reagenda **recalcula su estado** según R9 con el nuevo vencimiento. |
-| R14.5 | El administrador puede reabrir una tarea completada. Se conservan los pasos marcados, se archiva la confirmación anterior con quién la reabrió y cuándo, se recalcula el estado por R9 y se avisa a los responsables. |
+| R14.5 | El administrador puede reabrir una tarea completada. Se desmarcan todos los pasos, se archiva la confirmación anterior con quién la reabrió y cuándo, se recalcula el estado por R9 y se avisa a los responsables. |
 | R14.6 | En una tarea En ejecución, el administrador puede cambiar el vencimiento, el lugar y los responsables. El título y los pasos se bloquean. Los cambios de asignación conservan el avance. |
 | **R15** | **Tareas vencidas** |
 | R15.1 | Una tarea **vencida no desaparece**: se muestra con prioridad alta (primera sección, R19.3). |
@@ -155,6 +155,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R24.2 | El estudiante dado de baja se **retira de la lista de responsables** de todas sus tareas, incluidas las completadas y las archivadas. |
 | R24.3 | Las tareas de las que se lo retira recalculan su estado según R9. |
 | R24.4 | Se conserva el registro de quién confirmó cada tarea (R11.4). |
+| R24.5 | El administrador puede consultar las cuentas dadas de baja en «Estudiantes inactivos». Solo las cuentas activas se ofrecen para asignación. |
 | **R25** | **Avisos de cambios en sus tareas** `[SUPUESTO S-20]` |
 | R25.1 | Un estudiante recibe un aviso cuando **otro responsable completa** una tarea que comparte con él. |
 | R25.2 | Un estudiante recibe un aviso cuando un administrador **cambia la fecha y hora de vencimiento o el lugar** de una tarea a su cargo. |

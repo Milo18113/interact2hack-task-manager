@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { closeAfterExit } from './closeAfterExit';
 import './Dialog.css';
 
@@ -8,6 +8,8 @@ interface DialogProps {
   /** Se llama al pulsar Esc; los botones de `actions` cierran por su cuenta cambiando `open`. */
   onClose: () => void;
   preventEscape?: boolean;
+  dismissOnBackdrop?: boolean;
+  className?: string;
   title: string;
   /** Texto del diálogo; se enlaza como descripción accesible. */
   children?: ReactNode;
@@ -20,13 +22,21 @@ interface DialogProps {
   onClosed?: () => void;
 }
 
+function isBackdrop(event: MouseEvent<HTMLDialogElement>): boolean {
+  if (event.target !== event.currentTarget) return false;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  return event.clientX < bounds.left || event.clientX > bounds.right
+    || event.clientY < bounds.top || event.clientY > bounds.bottom;
+}
+
 /**
  * Diálogo modal (DESIGN.md §7.6). Usa `<dialog>` nativo con `showModal()`: el navegador atrapa
  * el foco, inhabilita el resto de la página, cierra con Esc y devuelve el foco al control que
  * lo abrió. Es más fiable que reimplementarlo con un focus trap propio (H-01).
  */
-export function Dialog({ open, onClose, preventEscape = false, title, children, actions, onClosed }: DialogProps) {
+export function Dialog({ open, onClose, preventEscape = false, dismissOnBackdrop = false, className, title, children, actions, onClosed }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const startedOnBackdrop = useRef(false);
   const openRef = useRef(open);
   const wasOpen = useRef(false);
   const onClosedRef = useRef(onClosed);
@@ -53,7 +63,15 @@ export function Dialog({ open, onClose, preventEscape = false, title, children, 
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={className ? `dialog ${className}` : 'dialog'}
+      onPointerDown={(event) => {
+        startedOnBackdrop.current = dismissOnBackdrop && isBackdrop(event);
+      }}
+      onClick={(event) => {
+        const shouldDismiss = startedOnBackdrop.current && isBackdrop(event);
+        startedOnBackdrop.current = false;
+        if (shouldDismiss && open && !preventEscape) onClose();
+      }}
       aria-labelledby={titleId}
       aria-describedby={children ? textId : undefined}
       // Esc cierra el diálogo nativo y dispara `close`; avisamos al dueño solo si aún lo cree abierto

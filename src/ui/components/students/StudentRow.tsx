@@ -22,7 +22,7 @@ export function StudentRow({ student, onDisable }: StudentRowProps) {
           {student.email} · {student.phone}
         </p>
       </div>
-      <div className="student-row__actions">
+      {student.active && <div className="student-row__actions">
         {/* El nombre accesible empieza con el texto visible y agrega a quién afecta. */}
         <ButtonLink variant="secondary" to={`/estudiantes/${student.id}/editar`} aria-label={STUDENTS.editLabel(student.name)}>
           {STUDENTS.edit}
@@ -30,7 +30,7 @@ export function StudentRow({ student, onDisable }: StudentRowProps) {
         <Button variant="danger" aria-label={STUDENTS.disableLabel(student.name)} onClick={() => onDisable(student)}>
           {STUDENTS.disable}
         </Button>
-      </div>
+      </div>}
     </li>
   );
 }

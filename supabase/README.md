@@ -17,6 +17,7 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 11. `migrations/009_lugares.sql` para instalar el catálogo y sus RPC.
 12. `migrations/010_reabrir_y_bloqueo.sql` para limitar la edición en ejecución, reabrir tareas y guardar su historial.
 13. `migrations/011_recuperacion_sin_enumeracion.sql` para eliminar la RPC que revelaba qué correos tienen cuenta (DT-20). **En el proyecto alojado, aplícala después de publicar el frontend nuevo:** el bundle anterior todavía llama a esa RPC y `/recuperar` fallaría con un error genérico.
+14. `migrations/012_reabrir_reinicia_checklist.sql` para desmarcar todos los pasos al reabrir una tarea, conservando el historial y los avisos.
 
 El equipo reportó que el proyecto alojado ya tiene las migraciones aplicadas. Usa esta secuencia para inicializar una base nueva. La [verificación del proyecto alojado](../docs/specs/verificacion.md#recorrido-en-supabase-alojado) sigue pendiente.
 

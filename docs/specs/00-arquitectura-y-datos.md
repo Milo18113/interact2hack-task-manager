@@ -197,7 +197,7 @@ Todas validan `auth.uid()`, que el perfil esté `activo` y el perfil que corresp
 | `archivar_tarea(id)` | Admin | `archivada_en = now()`. Irreversible. | R17.1–R17.3 |
 | `guardar_tarea_con_descripcion(..., descripcion, original)` | Admin | Guarda la descripción en la misma transacción que la tarea, respetando el ID de solicitud y la comparación con el borrador original. | Spec 10 |
 | `guardar_avance(tarea_id, cambios jsonb, observaciones text)` | Responsable | Aplica **solo los pasos que el usuario cambió** (`[{paso_id, marcado}]`) y las observaciones. Rechaza si la tarea está archivada o completada. | R10, R12.1, R12.3, R13.1 |
-| `reabrir_tarea(tarea_id, confirmada_ms)` | Admin | Bloquea la fila y verifica la confirmación vigente. Guarda ambas autorías y fechas en `reaperturas_tarea` (lectura exclusiva del administrador por RLS), limpia la confirmación y crea avisos, en una transacción. | R14.5 |
+| `reabrir_tarea(tarea_id, confirmada_ms)` | Admin | Bloquea la fila y verifica la confirmación vigente. Guarda ambas autorías y fechas en `reaperturas_tarea` (lectura exclusiva del administrador por RLS), limpia la confirmación, desmarca todos los pasos y crea avisos en una transacción. | R14.5 |
 | `confirmar_tarea(tarea_id)` | Responsable | Rechaza si algún paso no está marcado, si ya está confirmada o si está archivada. Escribe `confirmada_por`, `confirmada_en` e inserta `completada_por_otro` para los demás responsables. | R11.1–R11.4, R15.2 |
 | `sincronizar_avisos()` | Estudiante (y `pg_cron`) | §3.3 | R23.2, R23.3 |
 | `marcar_avisos_leidos()` | Estudiante | `leido_en = now()` en sus avisos no leídos. | R26.4 |

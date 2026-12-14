@@ -55,6 +55,7 @@
 
 .steps__input {
   width: 100%;
+  min-inline-size: 0;
   min-height: var(--alto-tactil);
   padding: var(--espacio-2) var(--espacio-3);
   background: transparent;
@@ -84,6 +85,7 @@
   grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--espacio-2);
 }
 

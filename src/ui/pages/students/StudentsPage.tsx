@@ -14,13 +14,13 @@ import './StudentsPage.css';
 
 /**
  * `/estudiantes` (spec 01 §5.4, AC-E1-12, 18 y 21). Solo administradores (guard de la ruta).
- * La lista nunca incluye administradores (R2.3) ni estudiantes dados de baja.
+ * La lista nunca incluye administradores (R2.3). Las cuentas dadas de baja tienen su propia sección.
  */
 export function StudentsPage() {
   const { users } = useServices();
   // Tras escribir, las listas en caché ya no valen (spec 12).
   const screenCache = useScreenCache();
-  const { state, reload, removeStudent } = useStudentList();
+  const { state, reload, markStudentInactive } = useStudentList();
   const [target, setTarget] = useState<UserProfile | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export function StudentsPage() {
     try {
       await users.disableStudent(target.id);
       screenCache.clear();
-      removeStudent(target.id);
+      markStudentInactive(target.id);
       setDoneText(STUDENTS.disabledDone(target.name));
       setTarget(null);
     } catch (error) {
@@ -56,6 +56,8 @@ export function StudentsPage() {
   };
 
   const taskCount = target && state.status === 'ready' ? (state.taskCounts.get(target.id) ?? 0) : 0;
+  const activeStudents = state.status === 'ready' ? state.students.filter((student) => student.active) : [];
+  const inactiveStudents = state.status === 'ready' ? state.students.filter((student) => !student.active) : [];
 
   return (
     <section>
@@ -86,12 +88,20 @@ export function StudentsPage() {
       {state.status === 'ready' && state.students.length === 0 ? (
         <ScreenState kind="empty" text={STUDENTS.empty} />
       ) : null}
-      {state.status === 'ready' && state.students.length > 0 ? (
+      {activeStudents.length > 0 ? (
         <ul className="students__list" aria-label={STUDENTS.list}>
-          {state.students.map((student) => (
+          {activeStudents.map((student) => (
             <StudentRow key={student.id} student={student} onDisable={openDialog} />
           ))}
         </ul>
+      ) : null}
+      {inactiveStudents.length > 0 ? (
+        <section className="students__inactive">
+          <h2>{STUDENTS.inactive}</h2>
+          <ul className="students__list" aria-label={STUDENTS.inactive}>
+            {inactiveStudents.map((student) => <StudentRow key={student.id} student={student} onDisable={openDialog} />)}
+          </ul>
+        </section>
       ) : null}
 
       <DisableStudentDialog

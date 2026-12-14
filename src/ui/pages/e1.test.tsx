@@ -253,12 +253,15 @@ describe('Crear y editar estudiantes (AC-E1-07 a 10)', () => {
     await expect(memory.auth.signIn('ana.vega@ejemplo.edu', DEMO_PASSWORD)).resolves.toBeTruthy();
   });
 
-  it('la lista no muestra administradores ni estudiantes dados de baja, y un administrador no se edita (AC-E1-12)', async () => {
+  it('muestra por separado a los inactivos y no muestra administradores (AC-E1-12)', async () => {
     const { memory, router } = await renderApp('/estudiantes', ADMIN);
     expect(await screen.findByText('Ana Torres')).toBeTruthy();
     expect(screen.queryByText('Daniela Cruz')).toBeNull();
     expect(screen.queryByText('Marco Vega')).toBeNull();
-    expect(screen.queryByText('Diego Salazar')).toBeNull();
+    const inactive = screen.getByRole('list', { name: STUDENTS.inactive });
+    expect(within(inactive).getByText('Diego Salazar')).toBeTruthy();
+    expect(within(inactive).queryByRole('button')).toBeNull();
+    expect(within(inactive).queryByRole('link')).toBeNull();
     expect(router.state.location.pathname).toBe('/estudiantes');
 
     // Una URL de edición con el id de un administrador cae en «no encontrada»: nunca se edita (R2.3).
@@ -282,7 +285,9 @@ describe('Dar de baja (AC-E1-18, 21)', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: STUDENTS.disableDialog.confirm }));
     expect(await screen.findByText(STUDENTS.disabledDone('Ana Torres'))).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText('Ana Torres')).toBeNull());
+    const inactive = screen.getByRole('list', { name: STUDENTS.inactive });
+    expect(within(inactive).getByText('Ana Torres')).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: STUDENTS.list })).queryByText('Ana Torres')).toBeNull();
     await expect(memory.auth.signIn(ANA, DEMO_PASSWORD)).rejects.toMatchObject({ code: 'cuenta_deshabilitada' });
     // R24.2: ya no figura como responsable de ninguna tarea.
     const after = await memory.tasks.listForBoard();

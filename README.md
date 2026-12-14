@@ -11,7 +11,7 @@ La herramienta convierte cada tarea en un **checklist paso a paso**, con fecha y
 
 Proyecto final de Desarrollo Web 2 (USFQ), construido con un harness (`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`), specs y revisión adversarial.
 
-**Estado:** prototipo funcional presentado al cliente el 2 de diciembre de 2026 (ver [docs/cliente/demo-2-dic.md](docs/cliente/demo-2-dic.md)). **Sin URL publicada:** la demo es local. Presentación final: lunes 14 de diciembre de 2026.
+**Estado al 13 de diciembre de 2026:** las specs 06 y 08–11 están integradas en `master`. El recorrido de pruebas puede usar el proyecto Supabase alojado. La verificación automatizada pasó y quedan las pruebas con cuentas reales y la configuración de acceso. Consulta el [plan de verificación](docs/specs/verificacion.md).
 
 ### Stack
 
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Setup
 
-Requisitos: **Node 22** y npm 10.
+Instala las dependencias con npm. La verificación de la rama integrada se ejecutó con Node.js 24.
 
 ```sh
 npm install
@@ -93,7 +93,7 @@ Las fechas de demo son relativas a la hora actual. Agrega `?reset-demo` a la URL
 2. En Auth, apaga el registro público y pon la Site URL (`http://localhost:5173` en local).
 3. En `.env.local`: `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-Las cuentas del seed de Supabase (solo para una base local y descartable) están en [supabase/README.md](supabase/README.md). En este modo los avisos todavía no funcionan (ver [docs/deuda-tecnica.md](docs/deuda-tecnica.md), DT-02).
+Las cuentas del seed de Supabase (solo para una base local y descartable) están en [supabase/README.md](supabase/README.md). El modo Supabase incluye avisos, catálogo de lugares, descripción y reapertura. Usa las cuentas de prueba del proyecto alojado para el [recorrido de aceptación](docs/specs/verificacion.md#recorrido-en-supabase-alojado).
 
 ## Documentación
 
@@ -127,7 +127,7 @@ tablero (docs/backlog) → /siguiente-spec → rama spec/NN-slug → implementar
 → resultados y pendientes en la spec → PR con revisión humana → merge a master
 ```
 
-La rama principal es **`master`** (se decidió no renombrarla a `main` para no romper las ramas y las copias locales del equipo). El trabajo **hasta el 2 de diciembre inclusive**, incluida la navegación de la spec 07 (commit `beb7c1a`), entró directo a `master`. La entrega documental del Avance 3 va en la rama `entrega-avance-3`, con su PR y su revisión adversarial en [docs/entregas/avance-3/](docs/entregas/avance-3/). Desde la spec 08, cada spec va en su rama `spec/NN-slug` con su PR (ver DT-03 en la deuda técnica). Los commits y los push los hace el equipo, no el agente.
+La rama principal es **`master`** (se decidió no renombrarla a `main` para no romper las ramas y las copias locales del equipo). Las specs 06 y 08–11 se trabajaron en ramas `spec/NN-slug` y ya están en `master`. El [registro del Avance 3](docs/entregas/avance-3/) conserva la evidencia de la entrega anterior. Los commits y los push los hace el equipo, no el agente.
 
 ## Estructura del repositorio
 

@@ -11,23 +11,26 @@ En el SQL Editor del proyecto remoto, aplica los archivos en este orden:
 5. `migrations/003_admin_student_disable.sql` para instalar la baja transaccional de estudiantes.
 6. `migrations/004_admin_write_consistency.sql` para proteger altas y ediciones de tareas.
 7. `migrations/005_admin_account_consistency.sql` para guardar Auth y perfiles en la misma transacción.
+8. `migrations/006_password_recovery_profile.sql` para comprobar perfiles activos durante la recuperación.
+9. `migrations/007_avisos.sql` para instalar los avisos y sus RPC.
+10. `migrations/008_descripcion_tarea.sql` para guardar la descripción de la tarea.
+11. `migrations/009_lugares.sql` para instalar el catálogo y sus RPC.
+12. `migrations/010_reabrir_y_bloqueo.sql` para limitar la edición en ejecución, reabrir tareas y guardar su historial.
 
-8. `migrations/006_password_recovery_profile.sql` para comprobar el correo contra perfiles activos antes de solicitar el enlace de recuperación.
-9. `migrations/007_avisos.sql` para instalar los avisos y sus RPC. Aplícala antes de publicar
-   el frontend que conecta el Panel de avisos con Supabase.
+El equipo reportó que el proyecto alojado ya tiene las migraciones aplicadas. Usa esta secuencia para inicializar una base nueva. La [verificación del proyecto alojado](../docs/specs/verificacion.md#recorrido-en-supabase-alojado) sigue pendiente.
 
 Los avisos por hora se sincronizan mientras el estudiante tiene la aplicación abierta.
 Las asignaciones hechas antes de la migración conservan sus tareas y pueden generar avisos de
 vencimiento, sin crear avisos retroactivos de asignación.
 
-Aplica cada archivo una sola vez. Las siguientes migraciones siguen el orden numérico.
-Copia `.env.example` a `.env`, configura `VITE_DATA_SOURCE=supabase` y completa la URL y la clave pública del proyecto.
+Aplica cada archivo una sola vez.
+Copia `.env.example` a `.env.local`, configura `VITE_DATA_SOURCE=supabase` y completa la URL y la clave pública del proyecto.
 El inicio de sesión usa correo y contraseña y consulta el perfil en `public.perfiles`
-por ID de Auth. Deshabilita el registro público desde la configuración de Auth del proyecto.
+por ID de Auth. Deshabilita el registro público desde la configuración de Auth del proyecto. El 13 de diciembre de 2026, la consulta de solo lectura confirmó que seguía habilitado. Para verificar la recuperación, configura las URLs de redirección para el origen que se usa en pruebas.
 
 ## Gestión de estudiantes
 
-La función está implementada en `functions/admin-usuarios/` y se despliega por separado del frontend.
+La función está implementada en `functions/admin-usuarios/` y se despliega por separado del frontend. El proyecto alojado respondió `204` al preflight el 13 de diciembre. Los pasos siguientes sirven para desplegarla en otro proyecto o actualizarla.
 Confirma en el SQL Editor del proyecto de pruebas que están aplicadas las migraciones hasta
 `005_admin_account_consistency.sql`. Luego ejecuta desde la raíz del repositorio:
 
@@ -65,7 +68,7 @@ Las cuentas de demo usan `Interact2Hack-demo`.
 Para crear o editar una tarea, llama a `guardar_tarea` con `titulo`, `vence_en`, `lugar`,
 `pasos` como `[{ "texto": "Preparar el aula" }]` y `responsables` como un arreglo de UUID.
 En edición incluye `id` de la tarea y el `id` de cada paso existente para conservar su avance.
-La app usa `guardar_tarea_admin` para añadir el ID de solicitud en altas y los datos originales en ediciones.
+La app llama a `guardar_tarea_con_descripcion`. Esta delega en `guardar_tarea_admin` para aplicar el ID de solicitud en altas y comparar los datos originales en ediciones.
 Las RPC `guardar_avance_staff` y `confirmar_tarea_staff` devuelven la tarea actualizada.
 En `guardar_avance_staff`, `observaciones: null` conserva el valor actual y `""` lo borra.
 El tablero deriva sus estados y totales en el dominio, a partir de las tareas visibles.

@@ -1,6 +1,6 @@
 # Spec 08 · Un solo botón: guardar cambios y confirmar
 
-**Épica:** E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Must para la presentación final · **Estado:** En PR · revisión humana pendiente
+**Épica:** E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Must para la presentación final · **Estado:** integrada en `master` · verificación en Supabase alojado pendiente
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 1](../cliente/demo-2-dic.md) (profesor y cliente) y decisión de Milo sobre cómo se comporta el botón
 **Reemplaza:** el comportamiento de botones de la [spec 04](04-ejecucion-de-tareas.md) (AC-E3-21 a AC-E3-24) y el criterio D-14 de DESIGN.md
 **Backlog:** [Cambios del demo, H-CD-1](../backlog/E-cambios-demo-2-dic.md)
@@ -109,6 +109,6 @@ muestra la acción guardada en contorno para que el diálogo tenga la única acc
 
 ## Pendientes
 
-- **Equipo:** revisar el diff y las capturas antes del merge.
+- **Equipo:** verificar el flujo de guardar y confirmar con dos sesiones de staff en Supabase alojado. La spec ya está integrada en `master`.
 - **Equipo:** aprobar RP-08.1 a RP-08.4 antes de llevarlas al PRD.
 - `[DECISIÓN DE SPEC]` a revisar: AC-08-08 (editar observaciones devuelve «Guardar cambios») y AC-08-09 (abrir una tarea con todo marcado muestra «Confirmar ejecución» directamente).

@@ -1,6 +1,6 @@
 # Spec 11 · Edición de tareas en ejecución y reabrir completadas
 
-**Épica:** E2 (cambios pedidos en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase por verificar
+**Épica:** E2 (cambios pedidos en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** integrada en `master` · verificación en Supabase alojado pendiente
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambios 4 y 5](../cliente/demo-2-dic.md) (notas de Juanda; el profesor pidió confirmar el cambio 4)
 **Backlog:** [Cambios del demo, H-CD-7 y H-CD-8](../backlog/E-cambios-demo-2-dic.md)
 
@@ -103,5 +103,4 @@ Wireframes en [`11-edicion-en-ejecucion-y-reabrir/wireframes/`](11-edicion-en-ej
 
 ## Pendientes
 
-- Aplicar `010_reabrir_y_bloqueo.sql` en Supabase con `007_avisos.sql` ya aplicada. Verificar AC-11-03 y AC-11-08 con sesiones de administrador y de estudiante, y recorrer la reapertura y los avisos contra el remoto.
-- Revisar y consolidar las ramas de las specs previas al integrar en `master`. Esta rama incorpora el commit de la spec 06 por su dependencia de avisos.
+- Verificar AC-11-03 y AC-11-08 con sesiones de administrador y estudiante, y recorrer la reapertura y los avisos en el proyecto alojado. El equipo reportó aplicada la migración 010.

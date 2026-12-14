@@ -108,7 +108,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | **R13** | **Observaciones** |
 | R13.1 | Las **observaciones son opcionales** y no impiden confirmar una tarea. |
 | R13.2 | Hay **un solo campo** de observaciones por tarea, compartido por sus responsables `[SUPUESTO S-06]`. |
-| **R14** | **Reagendar** `[SUPUESTO S-08]` |
+| **R14** | **Reagendar, reabrir y editar en ejecución** |
 | R14.1 | Un administrador puede reagendar una tarea **completada o vencida** fijando una nueva fecha y hora de vencimiento. |
 | R14.2 | Al reagendar se conservan el avance del checklist y la confirmación registrada (R11.4). |
 | R14.3 | Una tarea completada que se reagenda **sigue Completada**. |
@@ -192,7 +192,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | S-05 | Se registra quién confirmó la tarea y cuándo (R11). | Con un checklist compartido (P-07), el administrador necesita saber quién la cerró. El historial completo de cambios es un extra (P-16). | ¿Necesitan ver quién completó cada tarea? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-06 | Un solo campo de observaciones por tarea, compartido (R13). | El checklist es uno solo para todos (P-07); seguimos la misma lógica. | ¿Cada responsable escribe sus propias observaciones o son unas solas para la tarea? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-07 | Una tarea vencida se puede seguir completando (R15). | El cliente dijo que «no desaparece» (P-14), pero no si se puede completar. Bloquearla impediría terminar trabajo atrasado. | ¿Una tarea vencida se puede completar? ¿Debe quedar marcada como completada con retraso? | `[SUPUESTO]` · validar en el Avance 3 |
-| S-08 | Un administrador puede reagendar una tarea completada o vencida con una nueva fecha y hora; se conservan el avance y la confirmación, (R14). La reapertura es una acción del administrador disponible para tareas completadas (R14.5). | El cliente no dijo qué pasa con una tarea completada por error o vencida. Reagendar permite corregir el plazo sin borrar lo que el estudiante confirmó (S-05). | Si una tarea se completa por error o vence, ¿basta con que el administrador la reagende, o necesita reabrirla? | `[SUPUESTO]` · validar en el Avance 3 |
+| S-08 | Un administrador puede reagendar una tarea completada o vencida con una nueva fecha y hora; se conservan el avance y la confirmación (R14.1–R14.4). | El cliente no dijo qué pasa con una tarea completada por error o vencida. Reagendar permite corregir el plazo sin borrar lo que el estudiante confirmó (S-05). | El equipo confirmó la reapertura explícita de tareas completadas (R14.5). | Aclarado en la spec 11 |
 | S-09 | «Próxima a vencer» = faltan 30 minutos o menos (R16). | La descripción habla de «tareas próximas a vencer» sin una cifra. El equipo fijó 30 minutos para que la marca señale solo lo inminente durante el evento. | ¿Con cuánta anticipación una tarea debe considerarse próxima a vencer? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-10 | Las tareas archivadas no las ve nadie y no se restauran (R17). | El cliente dijo «Que se archive nomas, no sea visible» (P-17), sin decir si alguien las consulta después. | ¿Un administrador necesita ver o recuperar las tareas archivadas? | `[SUPUESTO]` · validar en el Avance 3 |
 | S-11 | El tablero muestra todas las tareas no archivadas, y las Pendientes van después de En ejecución (R19). | El cliente dijo «las n tareas» y el orden «vencidas, … en ejecución, sin asignar, completadas» (P-04), sin mencionar las pendientes ni el valor de «n». | ¿El tablero muestra todas las tareas o un número fijo? ¿Dónde van las pendientes? | `[SUPUESTO]` · validar en el Avance 3 |
@@ -253,6 +253,7 @@ Cada regla (R1, R2…) agrupa sub-reglas (R2.1, R2.2…). **Cada sub-regla es un
 | R13.1 | P-01 |
 | R13.2 | S-06 |
 | R14.1 a R14.4 | Decisión del equipo sobre reagendar tareas completadas o vencidas (S-08) |
+| R14.5 y R14.6 | Cambios 4 y 5 del demo del 2 de diciembre y alcance acordado por el equipo en la spec 11 |
 | R15.1 | P-14 |
 | R15.2 | S-07 |
 | R16.1 | Descripción («tareas próximas a vencer») y decisión del equipo sobre el umbral de 30 minutos (S-09) |

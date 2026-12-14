@@ -1,6 +1,6 @@
 # Spec 10 · Descripción de la tarea
 
-**Épica:** E2 y E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase alojado por verificar
+**Épica:** E2 y E3 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** integrada en `master` · verificación en Supabase alojado pendiente
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 3](../cliente/demo-2-dic.md) (profesor y cliente)
 **Backlog:** [Cambios del demo, H-CD-5 y H-CD-6](../backlog/E-cambios-demo-2-dic.md)
 
@@ -86,5 +86,5 @@ el orden del wireframe. El botón de la captura corresponde a la base de esta ra
 
 ## Pendientes
 
-- **Juanda · back:** aplicar 008 y confirmar permisos, guardado y avisos en Supabase alojado.
+- **Juanda · back:** confirmar permisos, guardado y avisos tras la aplicación reportada de `008_descripcion_tarea.sql` en Supabase alojado.
 - **Preguntas abiertas para el cliente:** si la descripción es opcional u obligatoria y si cambiarla debe avisar a los responsables (RP-10.4).

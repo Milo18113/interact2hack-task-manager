@@ -115,8 +115,8 @@ Wireframes en [`03-gestion-de-tareas/wireframes/`](03-gestion-de-tareas/wirefram
 
 ## Pendientes
 
-- **Juanda · back:** verificar `guardar_tarea` y el archivo con RLS en el proyecto remoto; los avisos de AC-E2-10–12 y 18 esperan la tabla `avisos` (spec 06).
+- **Juanda · back:** verificar `guardar_tarea_con_descripcion`, archivo con RLS y avisos de AC-E2-10–12 y 18 en el proyecto alojado.
 - **Milo · front (bug de las capturas del 2 dic):** el diálogo «Archivar» pone la acción destructiva primero («Archivar», luego «Cancelar»), al revés que el wireframe y que el diálogo «Dar de baja» (spec 02), que pone «Cancelar» primero para que el foco inicial caiga en la opción segura. Unificar el orden.
-- **Milo · front:** los cambios del demo que tocan esta pantalla: lugar como combobox (spec 09), descripción (spec 10), no editar en ejecución y reabrir (spec 11).
+- Verificar en Supabase los cambios integrados de [lugares](09-lugares.md), [descripción](10-descripcion-de-tarea.md) y [edición y reapertura](11-edicion-en-ejecucion-y-reabrir.md).
 - **Ambos · docs:** DESIGN §7.12 no menciona los botones «Subir paso n» y «Bajar paso n»; spec 01 §5.3 no tiene los textos marcados `[DECISIÓN]` en `copy/taskForm.ts` (cancelar, error al guardar, sin estudiantes activos). Falta el token `--texto-chip` (13 px) para los chips del Selector.
 - `[DECISIÓN DE SPEC]` sin revisar: tarea con fecha pasada nace Vencida con advertencia (spec 01 §5.3); agregar un responsable a una completada no genera aviso; la hora que no se toca conserva el instante exacto para no disparar un «Cambió la hora» falso.

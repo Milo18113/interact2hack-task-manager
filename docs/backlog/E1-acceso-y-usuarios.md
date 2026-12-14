@@ -24,7 +24,7 @@ Más criterios: AC-E1-04 a AC-E1-06 en la spec 02.
 
 > Como administrador, quiero crear a los estudiantes del staff con una contraseña inicial, para que puedan entrar sin registrarse.
 
-**Prioridad:** Must · **Spec:** 02 · **Estado:** Hecha (memoria) · Edge Function por desplegar · **Responsable:** Milo (front), Juanda (Edge Function)
+**Prioridad:** Must · **Spec:** 02 · **Estado:** Hecha (memoria) · Edge Function desplegada · operaciones autenticadas por verificar · **Responsable:** Milo (front), Juanda (Edge Function)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |

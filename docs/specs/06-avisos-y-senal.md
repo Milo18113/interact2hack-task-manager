@@ -1,6 +1,6 @@
 # Spec 06 · Avisos, Señal de urgencia e historial
 
-**Épica:** E5 · **Prioridad:** Should · **Estado:** En PR · pendiente de verificar en Supabase alojado
+**Épica:** E5 · **Prioridad:** Should · **Estado:** integrada en `master` · verificación en Supabase alojado pendiente
 **Versión:** 1.2 · **Fecha:** 2 de diciembre de 2026 (la 1.1 del 1 dic, `E5-avisos.md`, reemplazó Novedades por avisos de cambios y la Señal de urgencia)
 **Pantallas y textos:** spec 01 §4.4–4.6 · **Datos:** spec 00 §3.1 (`avisos`), §3.2, §3.3, §4 (`sincronizar_avisos`, `marcar_avisos_leidos`)
 **Componentes:** Aviso, Señal de urgencia, Campana y contador, Panel de avisos (DESIGN.md)
@@ -157,7 +157,7 @@ estructura del wireframe con el tema oscuro y la lista real de demo.
 
 ## Pendientes
 
-- **Juanda · back:** aplicar `007_avisos.sql` y verificar Auth, PostgREST y las sesiones concurrentes en Supabase alojado.
+- **Juanda · back:** verificar la migración `007_avisos.sql` ya reportada como aplicada, junto con Auth, PostgREST y las sesiones concurrentes en Supabase alojado.
 - Los avisos por tiempo se crean al abrir la app y durante su sincronización periódica. `pg_cron` sigue siendo opcional.
 - `[DECISIÓN DE SPEC]` sin revisar: una tarea completada no cuenta como nueva aunque su aviso siga sin leer (spec 00 §3.2); los minutos de «Próxima a vencer» se cuentan desde que se creó el aviso.
 - Supuestos S-15, S-21 y S-22 sin objeción en el demo; confirmarlos por escrito con el cliente.

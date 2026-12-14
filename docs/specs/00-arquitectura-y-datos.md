@@ -187,6 +187,8 @@ No tiene tabla propia: se deriva en el domain cada vez que se carga «Mis tareas
 
 ## 4. RPC (funciones SQL `security definer`)
 
+El frontend usa `guardar_tarea_con_descripcion`, que delega en `guardar_tarea_admin` y `guardar_tarea`. La migración 010 aplica el bloqueo de título y pasos sobre la escritura compartida y conserva los avisos de la migración 007. El staff usa `guardar_avance_staff` y `confirmar_tarea_staff`, que devuelven la tarea actualizada.
+
 Todas validan `auth.uid()`, que el perfil esté `activo` y el perfil que corresponde. Devuelven un error con código legible (`no_autorizado`, `pasos_incompletos`, `ya_confirmada`, `tarea_archivada`, `sin_pasos`) que la UI traduce con los textos de la spec 01.
 
 | RPC | Quién | Qué hace | Reglas |
@@ -214,6 +216,8 @@ Funciones auxiliares `security definer`: `es_admin()` (perfil `administrador` y 
 | `tareas` | Admin: `archivada_en is null` (R17.2, R19.2, R19.4). Estudiante: `archivada_en is null and es_responsable(id)` (R18.1). | Nadie directo: solo por RPC. |
 | `pasos` | Igual que su tarea. | Nadie directo: solo por RPC. |
 | `responsables` | Admin: todas. Estudiante: las de sus tareas (R18.4). | Nadie directo: solo por `guardar_tarea`. |
+| `lugares` | Usuarios con perfil activo. | Solo admin por `agregar_lugar` y `quitar_lugar`. |
+| `reaperturas_tarea` | Solo administradores activos. | Por `reabrir_tarea`. |
 | `avisos` | Solo `estudiante_id = auth.uid()`. Un administrador no ve ninguno (R23.5). | Nadie directo: triggers y RPC. |
 
 El tablero (R19.1) no tiene tabla propia: un estudiante no puede ver tareas ajenas por RLS, y la ruta `/tablero` tiene guard de administrador.

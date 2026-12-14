@@ -9,7 +9,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como estudiante, quiero un solo botón claro en el detalle de mi tarea, para no dudar entre guardar y confirmar.
 
-**Prioridad:** Must · **Spec:** 08 · **Estado:** Pendiente · **Responsable:** Milo (front)
+**Prioridad:** Must · **Spec:** 08 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como estudiante que respondió «Aún no» al terminar todos los pasos, quiero poder confirmar después con un toque, para no tener que desmarcar y volver a marcar un paso.
 
-**Prioridad:** Must · **Spec:** 08 · **Estado:** Pendiente · **Responsable:** Milo (front)
+**Prioridad:** Must · **Spec:** 08 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero elegir el lugar de una lista, para escribirlo igual en todas las tareas y no equivocarme de nombre.
 
-**Prioridad:** Should · **Spec:** 09 · **Estado:** Pendiente · **Responsable:** Milo (front), Juanda (tabla `lugares`)
+**Prioridad:** Should · **Spec:** 09 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (tabla `lugares`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero agregar o quitar lugares de esa lista, para adaptarla a los espacios que de verdad usa el evento.
 
-**Prioridad:** Should · **Spec:** 09 · **Estado:** Pendiente · **Responsable:** Milo (front), Juanda (RPC de lugares)
+**Prioridad:** Should · **Spec:** 09 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (RPC de lugares)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero agregar una descripción a la tarea, para dar el contexto que no cabe en el título ni en los pasos.
 
-**Prioridad:** Should · **Spec:** 10 · **Estado:** Pendiente · **Responsable:** Milo (front), Juanda (columna `descripcion`)
+**Prioridad:** Should · **Spec:** 10 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (columna `descripcion`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como estudiante, quiero leer esa descripción en el detalle, junto al lugar y la hora, para entender la tarea antes de empezar.
 
-**Prioridad:** Should · **Spec:** 10 · **Estado:** Pendiente · **Responsable:** Milo (front)
+**Prioridad:** Should · **Spec:** 10 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero que una tarea en ejecución no se pueda cambiar, para no mover el trabajo que el staff ya empezó.
 
-**Prioridad:** Should · **Spec:** 11 · **Estado:** En PR · Supabase por verificar · **Responsable:** Milo (front), Juanda (validación en `guardar_tarea`)
+**Prioridad:** Should · **Spec:** 11 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (validación en `guardar_tarea`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ Las reglas que estas historias necesitan están **propuestas** en cada spec (`RP
 
 > Como administrador, quiero reabrir una tarea que se confirmó por error o que hay que repetir, para que el staff la vuelva a hacer sin crear una tarea nueva.
 
-**Prioridad:** Should · **Spec:** 11 · **Estado:** En PR · Supabase por verificar · **Responsable:** Milo (front), Juanda (`reabrir_tarea`)
+**Prioridad:** Should · **Spec:** 11 · **Estado:** Integrada en `master` · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (`reabrir_tarea`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |

@@ -9,7 +9,7 @@ Avisos dentro de la aplicación para el estudiante, historial de avisos con los 
 
 > Como estudiante, quiero enterarme cuando me asignan una tarea o cuando una de las mías está por vencer, para llegar a tiempo.
 
-**Prioridad:** Should · **Estado:** Hecha (memoria) · **Bloqueada por back** en Supabase · **Responsable:** Milo (front), Juanda (tabla `avisos` y sincronización)
+**Prioridad:** Should · **Estado:** Hecha (memoria) · implementada en Supabase · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (tabla `avisos` y sincronización)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Más criterios: AC-E5-03, 05 a 08 en la spec 06.
 
 > Como estudiante, quiero enterarme cuando cambian la hora o el lugar de una tarea mía, o cuando ya no es mía, para no llegar tarde ni al aula equivocada.
 
-**Prioridad:** Should · **Estado:** Hecha (memoria) · **Bloqueada por back** en Supabase · **Responsable:** Milo (front), Juanda (base)
+**Prioridad:** Should · **Estado:** Hecha (memoria) · implementada en Supabase · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (base)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Más criterios: AC-E5-18 a 20, 22, 23, 25 a 30 en la spec 06.
 
 > Como estudiante, quiero volver a leer avisos anteriores, para no perder uno que no vi a tiempo.
 
-**Prioridad:** Should · **Estado:** Hecha (memoria) · **Bloqueada por back** en Supabase · **Responsable:** Milo (front), Juanda (base)
+**Prioridad:** Should · **Estado:** Hecha (memoria) · implementada en Supabase · verificación alojada pendiente · **Responsable:** Milo (front), Juanda (base)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |

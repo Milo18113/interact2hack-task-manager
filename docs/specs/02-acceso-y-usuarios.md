@@ -127,7 +127,7 @@ Wireframes en [`02-acceso-y-usuarios/wireframes/`](02-acceso-y-usuarios/wirefram
 
 ## Pendientes
 
-- **Juanda · back:** verificar en el proyecto remoto que las migraciones `000`–`006` estén aplicadas y `admin-usuarios` desplegada; apagar «Allow new users to sign up» (AC-E1-04).
+- **Juanda · back:** verificar alta, edición, baja y recuperación con cuentas de prueba. El equipo reportó las migraciones aplicadas y el preflight de `admin-usuarios` respondió `204`. Desactivar «Allow new users to sign up», que seguía habilitado el 13 de diciembre (AC-E1-04).
 - **Juanda · back:** `updatePassword` con enlace vencido debe lanzar `AppError('sesion_vencida')`; idealmente un `isRecoverySession()` en `AuthService` en lugar de leer la URL.
 - **Juanda · back:** decidir si se borra la primera versión del login (`src/ui/pages/LoginPage.tsx`, `src/ui/authRoutes.ts`, `AuthRouteError.tsx`, `copy/login.ts`), que ya no usa `routes.tsx` pero sí usa `services/authService.ts`.
 - **Ambos · docs:** pasar a la spec 01 los textos marcados `[no está en la spec]` en `copy/auth.ts` y `copy/students.ts` («Ingresando…», «Dando de baja…», singular de la baja, etc.).

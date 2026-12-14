@@ -37,7 +37,7 @@ Más criterios: AC-E3-13 y 16 a 20 en la spec 04.
 
 > Como estudiante, quiero confirmar la ejecución cuando todos los pasos están hechos, para que el administrador sepa que la tarea se cumplió.
 
-**Prioridad:** Must · **Estado:** Hecha (memoria) · el comportamiento de los botones cambia con la spec 08 · **Responsable:** Milo (front), Juanda (`confirmar_tarea`)
+**Prioridad:** Must · **Estado:** Hecha (memoria) · el comportamiento de los botones actualizado por la spec 08 · **Responsable:** Milo (front), Juanda (`confirmar_tarea`)
 
 | Id | DADO | CUANDO | ENTONCES |
 | --- | --- | --- | --- |

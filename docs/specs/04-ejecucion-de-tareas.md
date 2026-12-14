@@ -32,6 +32,8 @@ Wireframes en [`04-ejecucion-de-tareas/wireframes/`](04-ejecucion-de-tareas/wire
 
 ## Criterios DADO / CUANDO / ENTONCES
 
+La [spec 08](08-guardar-y-confirmar.md) define el botón único del detalle que reemplazó el flujo original de los criterios de guardado y confirmación. La [spec 11](11-edicion-en-ejecucion-y-reabrir.md) define la reapertura por el administrador.
+
 ### Lista «Mis tareas»
 
 | Id | DADO | CUANDO | ENTONCES | Reglas |
@@ -140,7 +142,7 @@ Wireframes en [`04-ejecucion-de-tareas/wireframes/`](04-ejecucion-de-tareas/wire
 
 ## Pendientes
 
-- **Milo · front:** la spec 08 reemplaza los botones del detalle («Guardar cambios» siempre; «Confirmar ejecución» solo tras responder «Aún no» con todo marcado).
+- Verificar en Supabase la acción única de la spec 08 y la reapertura de la spec 11.
 - **Juanda · back:** pruebas de concurrencia y RLS en remoto (columna «Pendiente en Supabase»).
 - **Milo · front (capturas del 2 dic):** el diálogo «¿Confirmar la ejecución?» apila «Confirmar ejecución» arriba y «Aún no» abajo; el wireframe y el diálogo «Dar de baja» ponen la opción segura primero. Decidir un orden único para los diálogos al rehacer el detalle en la spec 08.
 - `[DECISIÓN DE SPEC]` sin revisar: «Ayer» y «Hace n días» para completadas (spec 00 §2.1); checklist de una completada en solo lectura (spec 00 §4); «Confirmó Ana Torres hoy a las 09:35» sin «el»; botón «Confirmar ejecución» dentro de la página además de la barra (D-14), que la spec 08 elimina.

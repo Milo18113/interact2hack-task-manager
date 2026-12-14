@@ -1,6 +1,6 @@
 # Spec 09 · Lugares del evento
 
-**Épica:** E2 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** En PR · Supabase alojado por verificar
+**Épica:** E2 (cambio pedido en el demo del 2 dic) · **Prioridad:** Should para la presentación final · **Estado:** integrada en `master` · verificación en Supabase alojado pendiente
 **Versión:** 1.0 · **Fecha:** 2 de diciembre de 2026 · **Origen:** [demo al cliente, cambio 2](../cliente/demo-2-dic.md) (profesor y cliente; Juanda anotó los lugares)
 **Backlog:** [Cambios del demo, H-CD-3 y H-CD-4](../backlog/E-cambios-demo-2-dic.md)
 
@@ -95,5 +95,5 @@ el diálogo estándar. El control de cierre dice «Cerrar».
 
 ## Pendientes
 
-- **Juanda · back:** aplicar `009_lugares.sql` después de 008 y verificar las RPC en Supabase alojado.
+- **Juanda · back:** verificar las RPC de `009_lugares.sql`, migración reportada como aplicada, en Supabase alojado.
 - **Preguntas abiertas para el cliente:** RP-09.4 (qué pasa con las tareas al quitar un lugar) y RP-09.5 (si «Otro» agrega el lugar a la lista); nombres oficiales de los cinco lugares.

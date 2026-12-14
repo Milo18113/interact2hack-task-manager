@@ -12,5 +12,9 @@ cuando `VITE_DATA_SOURCE=supabase`. El cliente usa la URL y la clave pública de
   migración `003_admin_student_disable.sql`.
 - `SupabaseNoticeRepository` lee el historial protegido por RLS y llama las RPC de la
   migración `007_avisos.sql`. Conserva la instantánea de los avisos de tareas retiradas o archivadas.
+- `SupabaseTaskRepository` guarda descripciones mediante la migración 008 y consulta el historial de reaperturas de la migración 010.
+- `SupabasePlaceRepository` administra el catálogo de la migración 009.
+
+El [índice de verificación](../../../docs/specs/verificacion.md) documenta el recorrido pendiente con cuentas reales.
 
 El [orden de aplicación en el SQL Editor](../../../supabase/README.md) está documentado junto a las migraciones.

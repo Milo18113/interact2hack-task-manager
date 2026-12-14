@@ -23,6 +23,12 @@
   list-style: none;
 }
 
+/* La franja ocupa toda la celda aunque su título tenga menos líneas que los de la misma fila. */
+.task-group__list > li {
+  display: grid;
+  min-width: 0;
+}
+
 @media (min-width: 641px) {
   .task-group__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

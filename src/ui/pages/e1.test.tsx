@@ -6,6 +6,7 @@ import { AuthProvider } from '../../app/AuthProvider';
 import { ServicesProvider } from '../../app/ServicesProvider';
 import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireRole } from '../../app/guards';
 import type { Services } from '../../app/services';
+import { AppError } from '../../application/errors';
 import { createMemoryServices, createMemoryStorage, DEMO_PASSWORD } from '../../infrastructure/memory';
 import { FlashNotice } from '../components';
 import { ACCOUNT, LOGIN, RECOVER, RESET } from '../copy/auth';
@@ -365,6 +366,16 @@ describe('Mi cuenta (AC-E1-11, 14, 15)', () => {
 });
 
 describe('Recuperar y restablecer contraseña (AC-E1-16, 17)', () => {
+  it('muestra un error de reintento cuando se supera el límite por IP', async () => {
+    const { memory } = await renderApp('/recuperar');
+    vi.spyOn(memory.auth, 'requestPasswordReset')
+      .mockRejectedValueOnce(new AppError('limite_solicitudes_recuperacion'));
+    type(RECOVER.email, ANA);
+    fireEvent.click(screen.getByRole('button', { name: RECOVER.submit }));
+    expect((await screen.findByRole('alert')).textContent).toContain(RECOVER.errors.rateLimited);
+    expect(screen.queryByText(RECOVER.successTitle)).toBeNull();
+  });
+
   it('responde con el mismo texto neutro a un correo registrado y a uno desconocido (AC-E1-16 y 17, DT-20)', async () => {
     await renderApp('/recuperar');
     type(RECOVER.email, ANA);

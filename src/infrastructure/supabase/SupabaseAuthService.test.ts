@@ -51,6 +51,15 @@ describe('Supabase password recovery', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('reports the request rate limit separately from the email rate limit', async () => {
+    resetPasswordForEmail.mockResolvedValueOnce({
+      error: new AuthApiError('Request rate limited', 429, 'over_request_rate_limit'),
+    });
+    await expect(
+      supabaseAuthService.requestPasswordReset('student@example.test', 'http://localhost/restablecer'),
+    ).rejects.toMatchObject({ code: 'limite_solicitudes_recuperacion' });
+  });
+
   it.each([
     [new AuthApiError('Same password', 422, 'same_password'), 'contrasena_repetida'],
     [new AuthSessionMissingError(), 'sesion_vencida'],

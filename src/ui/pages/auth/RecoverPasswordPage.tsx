@@ -47,7 +47,10 @@ export function RecoverPasswordPage() {
       await auth.requestPasswordReset(trimmed, `${window.location.origin}/restablecer`);
       setRequestedEmail(trimmed);
     } catch (caught) {
-      setFormError(genericErrorMessage(isAppError(caught) ? caught.code : 'desconocido'));
+      const code = isAppError(caught) ? caught.code : 'desconocido';
+      setFormError(code === 'limite_solicitudes_recuperacion'
+        ? RECOVER.errors.rateLimited
+        : genericErrorMessage(code));
     } finally {
       setSubmitting(false);
     }

@@ -72,8 +72,10 @@ export const supabaseAuthService: AuthService = {
     // staff. La pantalla responde igual exista o no; a una cuenta deshabilitada el enlace no le
     // sirve, porque al entrar se cierra su sesión (R24.1).
     const { error } = await client.auth.resetPasswordForEmail(correo, { redirectTo });
-    // El límite de envíos (429) solo salta con correos que sí tienen cuenta: avisarlo como error
-    // dejaría distinguirlos pidiendo dos veces seguidas. El aviso común no confirma el envío.
+    if (error?.code === 'over_request_rate_limit') {
+      throw new AppError('limite_solicitudes_recuperacion', undefined, { cause: error });
+    }
+    // Un límite de correo o un 429 sin código puede revelar si la cuenta existe.
     if (error?.code === 'user_not_found' || error?.code === 'over_email_send_rate_limit' || error?.status === 429) return;
     if (error) throw mapAuthError(error);
   },

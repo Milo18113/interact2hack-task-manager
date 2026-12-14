@@ -110,7 +110,8 @@ Sigue habiendo un solo botón primario por pantalla (D-08). Con el Tablero vací
 | Texto | «Solicita un enlace para cambiar tu contraseña con el correo de tu cuenta.» |
 | Campo | «Correo» |
 | Botón primario | «Enviar enlace» |
-| Aviso de solicitud | Título «Revisa tu correo» · texto «Si recibes un enlace de recuperación en {correo}, ábrelo para continuar. Si no llega, revisa el correo no deseado y espera unos minutos antes de volver a pedirlo.» Se usa el mismo aviso si la cuenta no existe o si Supabase limita el envío (DT-20). |
+| Aviso de solicitud | Título «Solicitud recibida» · texto «Si recibes un enlace de recuperación en {correo}, ábrelo para continuar. Si no llega, revisa el correo no deseado y espera unos minutos antes de volver a pedirlo.» Se usa el mismo aviso si la cuenta no existe, si Supabase limita el envío de correo o si devuelve un 429 sin código (DT-20). |
+| Error: límite de solicitudes por IP | «Demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.» |
 | Enlace | «Volver a ingresar» |
 
 La solicitud de recuperación se envía a Auth cuando el correo corresponde a un perfil activo.

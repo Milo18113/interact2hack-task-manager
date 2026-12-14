@@ -41,12 +41,13 @@ export const RECOVER = {
   submitting: 'Enviando…',
   back: 'Volver a ingresar',
   // Texto neutro (DT-20): no confirma si el correo tiene cuenta.
-  successTitle: 'Revisa tu correo',
+  successTitle: 'Solicitud recibida',
   success: (email: string): string =>
     `Si recibes un enlace de recuperación en ${email}, ábrelo para continuar. Si no llega, revisa el correo no deseado y espera unos minutos antes de volver a pedirlo.`,
 
   errors: {
     emailRequired: 'Escribe tu correo.',
+    rateLimited: 'Demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.',
     // Texto de spec 01 §5.5, reutilizado: la spec no define uno propio para esta pantalla.
     emailInvalid: 'Revisa el correo: debe tener la forma nombre@dominio.',
   },

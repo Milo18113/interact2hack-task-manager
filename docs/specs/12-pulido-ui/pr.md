@@ -20,6 +20,13 @@ Pulido de la entrega final ([spec 12](../12-pulido-ui.md), DESIGN.md v1.3).
 - **Caché de pantallas y scroll:** Mis tareas, el Tablero y Estudiantes vuelven al instante y en su scroll. Cualquier escritura propia vacía el caché.
 - **Extra, DT-20:** `/recuperar` responde siempre con el mismo aviso neutro y ya no consulta si el correo existe. La migración `011` elimina la RPC que lo revelaba.
 
+## También entra en este PR
+
+Commit posterior a la revisión adversarial, que no lo cubre:
+
+- **PRD v1.3:** los cambios del demo del 2 de diciembre como reglas (R5.3, R6.6, R6.7, R12.4, R12.5, R25.6, R28 y S-23 a S-25).
+- **Deploy:** `vercel.json` y el [checklist del README](../../../README.md#deploy-en-vercel).
+
 ## Cómo probarlo
 
 1. Corre `npm run dev` en modo memoria.
